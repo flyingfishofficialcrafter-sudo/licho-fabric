@@ -18,7 +18,9 @@ Use a separate Minecraft 1.21.11 instance. The release was tested with Fabric Lo
 
 ## Personal settings
 
-Open **Right Shift → FPS → Licho Tune**. Choose a priority, a palette and your motion preferences. Apply the result or restore the original settings. The local frame-time predictor uses online linear regression on resolution, loaded entities, render distance and the current reduction level. It adjusts the input to the FPS guard during gameplay. The samples and weights stay in game memory and reset on exit. This is a target, not a guaranteed frame rate.
+Open **Right Shift → FPS → Licho Tune**. Type a request into the chat, then press Enter. Try “More FPS in crowds, keep my style”, “Set 240 FPS”, “Sunset”, “Calm menu”, “Hardware”, “Status” or “Undo”. The on-device assistant is limited to game settings. It uses nearest-example classification with character trigrams and explicit settings for numbers, themes and undo. It has no remote API or general-purpose language model. Messages are held in memory while this menu is open. The chat can undo up to eight changes in the session.
+
+You can also configure it manually. Choose a priority, a palette and your motion preferences. Apply the result or restore the original settings. The local frame-time predictor uses online linear regression on resolution, loaded entities, render distance and the current reduction level. It adjusts the input to the FPS guard during gameplay. The samples and weights stay in game memory and reset on exit. This is a target, not a guaranteed frame rate.
 
 **FPS → Ready-made settings → Arena** uses a four-chunk render distance and limits distant passive animals, villagers, dropped items and frames. Disable Dense crowds to restore these details. The crowd filter does not apply to players.
 
@@ -34,7 +36,7 @@ The tests cover layout, profile import, tuning and undo, repeated teleports, ren
 
 ## Po polsku
 
-Wciśnij **prawy Shift → FPS → Licho Tune**. Wybierz priorytet, styl i ograniczenie ruchu. „Dopasuj i zastosuj” uruchamia lokalne dostrajanie. „Wróć do moich ustawień” przywraca poprzednią konfigurację. Ustawienia Arena ograniczają dalekie szczegóły. Cel FPS nie gwarantuje wyniku.
+Wciśnij **prawy Shift → FPS → Licho Tune**. Wpisz „Więcej FPS w tłumie, zostaw mój styl” i zatwierdź Enterem. Wypróbuj też „Ustaw 240 FPS”, „Włącz zorzę”, „Sprzęt”, „Status” oraz „Cofnij”. Lokalny klasyfikator obsługuje ustawienia gry. Możesz też skorzystać z kafelków. Wybierz priorytet, styl i ograniczenie ruchu. „Dopasuj i zastosuj” uruchamia lokalne dostrajanie. „Wróć do moich ustawień” przywraca poprzednią konfigurację. Ustawienia Arena ograniczają dalekie szczegóły. Cel FPS nie gwarantuje wyniku.
 
 ## License
 

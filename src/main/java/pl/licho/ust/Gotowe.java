@@ -12,7 +12,7 @@ public final class Gotowe {
     static JsonObject przed;
     private Gotowe() { }
 
-    private static JsonObject zbierz(Options o) {
+    static JsonObject zbierz(Options o) {
         JsonObject j = new JsonObject();
         j.addProperty("zasieg", o.renderDistance().get()); j.addProperty("symulacja", o.simulationDistance().get());
         j.addProperty("czastki", o.particles().get().ordinal()); j.addProperty("chmury", o.cloudStatus().get().ordinal());

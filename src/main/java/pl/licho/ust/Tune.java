@@ -79,7 +79,8 @@ public final class Tune {
         if (mp>3.5 || hz>=240 && cel!=2) moc=Math.max(0,moc-1);
         return cel==0 ? 0 : Math.min(3, moc+cel-1);
     }
-    static void zastosuj() {
+    static void zastosuj() { zastosuj(true); }
+    static void zastosuj(boolean powiadom) {
         Minecraft mc = Minecraft.getInstance();
         int cel=Moduly.TUNE_CEL.v, styl=Moduly.TUNE_STYL.v;
         int hz=Ekran.hz(mc), watki=Runtime.getRuntime().availableProcessors();
@@ -101,6 +102,14 @@ public final class Tune {
                 if (m == Moduly.MENU && !Moduly.TUNE_RUCH.v) Moduly.MENU_ANIM.v=!o.has("anim")||o.get("anim").getAsBoolean();
             }
         }
+        sceneria(styl, cel, p);
+        Moduly.PILN_CEL.ustaw(cel==0 ? 1000 : Math.clamp(hz,60,360));
+        Moduly.PILNUJ.ustaw(true); Moduly.ARENA.ustaw(cel!=2);
+        Moduly.ARENA_AUTO.v=true; Moduly.ARENA_ODL.ustaw(cel==0 ? 7 : 12);
+        aktywny=true; takt=-1; Konfig.zmieniono();
+        if (powiadom) toast("Licho Tune · "+(int)Moduly.PILN_CEL.v+" FPS "+Jezyk.t("(cel)"),mc.options.renderDistance().get()+" chunks · "+hz+" Hz · "+watki+" CPU");
+    }
+    static void sceneria(int styl, int cel, int p) {
         if (styl>0) {
             Moduly.AKCENT.tryb=Opcja.Kolor.WLASNY; Moduly.AKCENT.argb=KOLORY[styl]; Moduly.WYGLAD.poZmianie.run();
             if (!Moduly.TUNE_MAPA.v) Moduly.START_TAPETA.v=TAPETY[styl];
@@ -111,13 +120,8 @@ public final class Tune {
             if (!Moduly.TUNE_WALKA.v) { Moduly.FIN_STYL.v=DOBICIA[styl]; Moduly.FINISHER.ustaw(true); }
         }
         if (Moduly.TUNE_RUCH.v) { Moduly.START_PLATKI.v=1; Moduly.START_DESZCZ.v=2; Moduly.START_RUCH.v=false; Moduly.START_BURZA.v=false; Moduly.MENU_ANIM.v=false; }
-        Moduly.PILN_CEL.ustaw(cel==0 ? 1000 : Math.clamp(hz,60,360));
-        Moduly.PILNUJ.ustaw(true); Moduly.ARENA.ustaw(cel!=2);
-        Moduly.ARENA_AUTO.v=true; Moduly.ARENA_ODL.ustaw(cel==0 ? 7 : 12);
-        aktywny=true; takt=-1; Konfig.zmieniono();
-        toast("Licho Tune · "+(int)Moduly.PILN_CEL.v+" FPS "+Jezyk.t("(cel)"),mc.options.renderDistance().get()+" chunks · "+hz+" Hz · "+watki+" CPU");
     }
-    private static Modul[] wyglad() { return new Modul[]{Moduly.WYGLAD,Moduly.START,Moduly.MENU,Moduly.NIEBO,Moduly.FINISHER,Moduly.PELERYNA,Moduly.OKO,Moduly.SLEPIA}; }
+    static Modul[] wyglad() { return new Modul[]{Moduly.WYGLAD,Moduly.START,Moduly.MENU,Moduly.NIEBO,Moduly.FINISHER,Moduly.PELERYNA,Moduly.OKO,Moduly.SLEPIA}; }
     static void przywroc(JsonObject j) {
         if (!(j.get("stylTune") instanceof JsonObject stan)) return;
         for (Modul m : wyglad()) if (stan.get(m.id) instanceof JsonObject o) { Konfig.doModulu(m,o); m.poZmianie.run(); }

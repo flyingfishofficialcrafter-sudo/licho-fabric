@@ -568,6 +568,72 @@ public final class Menu extends Screen {
         .mapToObj(i -> Styl.id("textures/tapety/" + pl.licho.ust.Tune.tapeta(i) + ".png"))
         .toArray(net.minecraft.resources.Identifier[]::new);
 
+    private final pl.licho.ust.Rozmowa rozmowa = new pl.licho.ust.Rozmowa();
+    private record Wpis(String pytanie, String odpowiedz) {}
+    private final ArrayList<Wpis> historia = new ArrayList<>();
+    private String wiadomosc = "";
+    private int wpis = -1;
+
+    private void wyslij(String s) {
+        if (s.isBlank()) return;
+        String pytanie = s.strip();
+        historia.add(new Wpis(pytanie, rozmowa.odpowiedz(pytanie)));
+        if (historia.size() > 12) historia.removeFirst();
+        wpis = historia.size() - 1;
+        wiadomosc = "";
+        przewU = celU = 0;
+    }
+    private void dopisz(String tekst) {
+        int limit = Math.max(0, 180 - wiadomosc.length());
+        StringBuilder b = new StringBuilder(wiadomosc);
+        tekst.codePoints().limit(limit).filter(c -> c >= 32 && c < 0xffff && c != 167 && !Character.isISOControl(c)
+            && Character.getType(c) != Character.FORMAT && !Character.isSurrogate((char)c)).forEach(b::appendCodePoint);
+        wiadomosc = b.toString().stripLeading();
+        celU = 0;
+    }
+    private int czat(int x, int y, int w) {
+        boolean en = pl.licho.Jezyk.angielski();
+        boolean maly = w < 700;
+        int bw = maly ? 100 : 138;
+        int pw = w - bw * 2 - 20;
+        String powitanie = en ? "Tell me what to change. Press Enter to apply or type undo." :
+            "Napisz, co mam zmienić. Enter zastosuje ustawienia. Możesz napisać „cofnij”.";
+        String odp = wpis < 0 ? powitanie : historia.get(wpis).odpowiedz;
+        var linie = zawin(pl.licho.Jezyk.surowy(odp), w - 136, Styl.DUZA);
+        int h = 30 + linie.size() * 23 + (wpis >= 0 ? 34 : 0);
+        kafel(x, y, w, h, 0xF21B170D);
+        int a = y + 17;
+        if (wpis >= 0) {
+            r.duzy(en ? "You" : "Ty", x + 18, a, Styl.SZARY);
+            r.wytnij(x + 112, a - 5, w - 255, 26);
+            r.duzy(pl.licho.Jezyk.surowy(historia.get(wpis).pytanie), x + 112, a, Styl.BIEL);
+            r.koniecWycinania();
+            int bx = x + w - 118;
+            r.srodek((wpis+1) + "/" + historia.size(), Styl.MALA, bx + 46, a + 3, Styl.SZARY);
+            for (int d : new int[]{-1, 1}) {
+                int px = bx + (d == 1 ? 76 : 0);
+                if (wpis + d < 0 || wpis + d >= historia.size()) continue;
+                r.obraz(d == 1 ? Obrazki.STRZALKA : Obrazki.STRZALKA_L, px, a, 3,
+                    nad(px - 6, a - 8, 30, 30) ? Styl.BIEL : Styl.akcent);
+                strefa(px - 6, a - 8, 30, 30, (b,c,e) -> wpis += d);
+            }
+            a += 34;
+        }
+        r.duzy("Licho", x + 18, a, Styl.akcent);
+        for (String l : linie) { r.duzy(l, x + 112, a, Styl.BIEL); a += 23; }
+        y += h + 8;
+        String widok = wiadomosc;
+        while (!widok.isEmpty() && r.szer(pl.licho.Jezyk.surowy(widok), Styl.DUZA) > pw - 98)
+            widok = widok.substring(1);
+        String podpowiedz = maly ? (en ? "Chat" : "Czat") :
+            (en ? "Chat · More FPS in crowds, keep my style" : "Czat · Więcej FPS w tłumie, zostaw mój styl");
+        if (r.szer(podpowiedz, Styl.DUZA) > pw - 56) podpowiedz = en ? "Chat" : "Czat";
+        pole(pl.licho.Jezyk.surowy(widok), podpowiedz, Obrazki.PIORO, x, y, pw, () -> wiadomosc = "");
+        guzikDuzy(en ? "Send" : "Wyślij", x + pw + 10, y, bw, true, () -> wyslij(wiadomosc));
+        guzikDuzy(en ? "Undo" : "Cofnij", x + w - bw, y, bw, false, () -> wyslij(en ? "undo" : "cofnij"));
+        return y + 46;
+    }
+
     private void ustawieniaTune() {
         Modul m = Moduly.TUNE;
         int x = W0 + 44, w = W - x - 44;
@@ -578,8 +644,7 @@ public final class Menu extends Screen {
         y += 48;
         wielki(m.nazwa, x, y, Styl.BIEL);
         y += 48;
-        for (String l : zawin(m.opis, w, Styl.DUZA)) { r.duzy(l, x, y, Styl.SZARY); y += 22; }
-        y += 26;
+        y = czat(x, y, w) + 26;
         var cel = Moduly.TUNE_CEL;
         r.duzy(cel.nazwa, x, y, Styl.BIEL);
         y += 32;
@@ -640,7 +705,8 @@ public final class Menu extends Screen {
         y += 48;
         for (String l : dwaRazy(m.nazwa, w / 2)) { wielki(l, x, y, Styl.akcent); y += 40; }
         y += 6;
-        for (String l : zawin(m.opis, w, Styl.DUZA)) { r.duzy(l, x, y, Styl.SZARY); y += 22; }
+        if (m == Moduly.TUNE) y = czat(x, y, w);
+        else for (String l : zawin(m.opis, w, Styl.DUZA)) { r.duzy(l, x, y, Styl.SZARY); y += 22; }
         y += 14;
         if (!m.stala) {
             boolean n = nad(x, y, w, 52); int ty = y;
@@ -1375,6 +1441,21 @@ public final class Menu extends Screen {
             czekaNa = null; Konfig.zmieniono(); Dzwieki.klik();
             return true;
         }
+        if (wybrany == Moduly.TUNE && !ustawiaHud) {
+            if (k == GLFW.GLFW_KEY_ENTER || k == GLFW.GLFW_KEY_KP_ENTER) { wyslij(wiadomosc); return true; }
+            if (k == GLFW.GLFW_KEY_ESCAPE && !wiadomosc.isEmpty()) { wiadomosc = ""; return true; }
+            if (k == GLFW.GLFW_KEY_BACKSPACE) {
+                if (!wiadomosc.isEmpty()) wiadomosc = e.hasControlDown() ? "" : wiadomosc.substring(0, wiadomosc.length()-1);
+                return true;
+            }
+            if (k == GLFW.GLFW_KEY_V && e.hasControlDown()) { dopisz(minecraft.keyboardHandler.getClipboard()); return true; }
+            if (k == GLFW.GLFW_KEY_UP || k == GLFW.GLFW_KEY_DOWN) {
+                if (!historia.isEmpty()) wpis = Mth.clamp(wpis + (k == GLFW.GLFW_KEY_UP ? -1 : 1),0,historia.size()-1);
+                celU = 0;
+                return true;
+            }
+            if (k != GLFW.GLFW_KEY_ESCAPE && k != Moduly.MENU_KL.v) return true;
+        }
         if (k == GLFW.GLFW_KEY_ESCAPE && ustawiaHud) { ustawiaHud = false; wejscieKart = pl.licho.Zegar.nano(); return true; }
         if (k == GLFW.GLFW_KEY_ESCAPE && wybrany != null && !odRazu) { wybierz(null); Dzwieki.klik(); return true; }
         if (k == GLFW.GLFW_KEY_ESCAPE && wybrany == null && !szukaj.isEmpty()) { szukaj = ""; return true; }
@@ -1397,6 +1478,7 @@ public final class Menu extends Screen {
     }
     @Override public boolean charTyped(CharacterEvent e) {
         if (czekaNa != null || ustawiaHud || !e.isAllowedChatCharacter()) return false;
+        if (wybrany == Moduly.TUNE) { dopisz(e.codepointAsString()); return true; }
         if (wybrany != null) { if (e.codepoint() == ' ') return false; szukaj = ""; wybierz(null); }
         if (szukaj.length() > 24) return false;
         if (szukaj.isEmpty() && nazwaProfilu.isEmpty() && e.codepoint() == ' ') return false;
