@@ -1,0 +1,2 @@
+{ "schemaVersion": 1, "id": "licho-test", "version": "1", "name": "Licho sprawdziany", "environment": "client",
+  "entrypoints": { "fabric-client-gametest": ["pl.licho.ust.Regresja"] }, "mixins": ["licho-jazda.mixins.json"] }

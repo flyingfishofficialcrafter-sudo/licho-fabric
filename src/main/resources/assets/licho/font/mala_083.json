@@ -1,0 +1,1 @@
+{"providers": [{"type": "ttf", "file": "licho:jersey10.ttf", "size": 18.6667, "oversample": 0.83333, "shift": [0, 0]}, {"type": "reference", "id": "minecraft:include/unifont"}]}

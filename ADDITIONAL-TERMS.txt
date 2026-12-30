@@ -1,0 +1,6 @@
+Additional terms for Licho Client, under section 7 of the GNU General Public License, version 3
+Copyright (c) 2026 Licho Client
+
+1. Copies and changed versions must keep the notice "Based on Licho Client, https://licho-klient.pages.dev" in the README and in a place in the program where players can see it (section 7b).
+2. Changed versions must be clearly marked as different from the original. You may not present this work as your own (section 7c).
+3. This license gives no right to the name "Licho", "Licho Client" or the logo (section 7e).

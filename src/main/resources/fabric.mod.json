@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "licho",
+  "version": "${version}",
+  "name": "Licho Client",
+  "license": "GPL-3.0-only",
+  "description": "Klient do Minecrafta: ładne menu, HUD, efekty i dużo ustawień. Licho nie śpi.",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.licho.Licho"] },
+  "mixins": ["licho.mixins.json", "licho-sodium.mixins.json"],
+  "depends": { "fabricloader": ">=0.17.0", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}

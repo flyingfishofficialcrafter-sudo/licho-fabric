@@ -1,0 +1,9 @@
+.gradle/
+build/
+run/
+mods-dev/
+*.log
+*.env
+.env
+.idea/
+.vscode/

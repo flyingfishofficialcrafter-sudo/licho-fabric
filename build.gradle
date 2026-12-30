@@ -1,0 +1,73 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7'
+}
+version = project.mod_version + '+' + project.minecraft_version
+group = 'pl.licho'
+base { archivesName = 'licho' }
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+loom {
+    runs {
+        client { vmArgs '-Xmx4G' }
+    }
+}
+
+// Sprawdziany w prawdziwej grze: ./gradlew runClientGameTest -PacceptEula -Pmody
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'licho-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = project.hasProperty('acceptEula')
+    }
+}
+afterEvaluate {
+    loom.runs.named('clientGameTest') {
+        vmArg '-Xmx4G'
+        vmArg '-XX:ActiveProcessorCount=4' // sprawdzian nie zabiera całego komputera
+        vmArg '-Dlicho.bezMuzyki=true' // testy nie czytają, czego słucha właściciel komputera
+        vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+        vmArg '-Dlicho.scena=regresja'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    // Tylko do kompilacji naszego dodatku do Sodium. Wersja 0.8.12 dla Minecrafta 1.21.11.
+    if (fileTree(dir: 'mods-dev', include: 'sodium-*.jar').isEmpty())
+        modCompileOnly 'maven.modrinth:sodium:NFkjnzWE'
+    else modCompileOnly fileTree(dir: 'mods-dev', include: 'sodium-*.jar')
+    // -Pmody: sprawdzian razem z Sodium, Lithium i resztą, tak jak w gotowym kliencie
+    if (project.hasProperty('mody')) modLocalRuntime fileTree(dir: 'mods-dev', include: '*.jar')
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+    from('licencje') { into 'META-INF/licencje' }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+
+// Separate regression test mod.
+tasks.register('sprawdzianDev', Jar) { archiveClassifier = 'sprawdzian-dev'; destinationDirectory = layout.buildDirectory.dir('devlibs'); from sourceSets.gametest.output }
+tasks.register('sprawdzianJar', net.fabricmc.loom.task.RemapJarTask) {
+    archiveClassifier = 'sprawdzian'; inputFile = sprawdzianDev.archiveFile; classpath.from sourceSets.gametest.compileClasspath
+}

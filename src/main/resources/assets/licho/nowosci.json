@@ -1,0 +1,453 @@
+[
+ {
+  "wersja": "0.9.2-rc.2",
+  "tytul": "Licho Tune i Arena",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "blyskawica",
+    "tytul": "Na Twoim sprzęcie",
+    "opis": "Otwórz Licho Tune w zakładce FPS. Wybierz priorytet, kolory i ilość ruchu. Model dopasuje płynność podczas gry."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Arena i tłum",
+    "opis": "W dziale FPS ogranicz odległe detale i liczbę modeli w stosach przedmiotów. Ustawienia możesz cofnąć."
+   }
+  ]
+ },
+ {
+  "wersja": "0.9.2-rc.1",
+  "tytul": "Turniej i trzy finishery",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "blyskawica",
+    "tytul": "Tryb Turniej",
+    "opis": "Prawy Shift → FPS → Gotowe ustawienia. Wrócisz do swoich ustawień przyciskiem na dole."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Po ostatnim trafieniu",
+    "opis": "Wybierz Zaćmienie, Kwiat lotosu albo Bliźniacze komety w ustawieniach Finishera."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Menu i stabilność",
+    "opis": "Poprawione odstępy na ekranie startowym, import profili i obsługa znikających sekcji w Sodium 0.8.12."
+   }
+  ]
+ },
+ {
+  "wersja": "0.9.0",
+  "tytul": "Powtórki i filmy",
+  "bronie": false,
+  "stroj": true,
+  "zmiany": [
+   {
+    "znak": "blyskawica",
+    "tytul": "FPS bez limitu od razu",
+    "opis": "Licho samo zdejmuje limit klatek i synchronizację z ekranem. Nic nie klikasz."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Powtórki i filmy",
+    "opis": "Nagraj grę, obejrzyj ją z każdej strony i zapisz film w 16:9 albo 9:16. Włączysz to w Grze."
+   },
+   {
+    "znak": "swiat",
+    "tytul": "Wolna kamera i ujęcia",
+    "opis": "Ustaw kilka ujęć, a kamera sama przeleci między nimi. Czas zwolnisz do 0,1×."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Party ze znajomymi i rozmowa",
+    "opis": "Tworzysz party w menu głównym i wszyscy stoją obok siebie. Rozmawiacie i wchodzicie razem na serwer.",
+    "lobby": true
+   },
+   {
+    "znak": "licho",
+    "tytul": "Licho nad głową",
+    "opis": "Kto gra na Lichu, ma ikonkę przy nicku i na liście graczy.",
+    "lobby": true
+   }
+  ]
+ },
+ {
+  "wersja": "0.8.2",
+  "tytul": "Prawdziwe nieba i elytry",
+  "bronie": false,
+  "stroj": true,
+  "zmiany": [
+   {
+    "znak": "swiat",
+    "tytul": "Nowe, prawdziwe nieba",
+    "opis": "Galaktyka, mgławica, planeta, krwawy księżyc i fioletowa zorza. Oko w Nocy Licha patrzy tam, gdzie Ty."
+   },
+   {
+    "znak": "plecak",
+    "tytul": "Elytry, czapki i zwierzaki",
+    "opis": "8 własnych elytr, 7 nowych czapek i 4 zwierzaki na ramię. Znajdziesz je w dziale Postać."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Licznik przedmiotów",
+    "opis": "Koksy, złote jabłka, totemy i perły w jednym miejscu. Liczba miga, gdy coś się kończy."
+   },
+   {
+    "znak": "zwoj",
+    "tytul": "Sortowanie ekwipunku",
+    "opis": "Klawisz R układa plecak albo skrzynię. Włączysz je w Grze. Niektóre serwery tego zabraniają."
+   },
+   {
+    "znak": "licho",
+    "tytul": "Po polsku i po angielsku",
+    "opis": "Gra i launcher mają oba języki. W grze zmienisz go w dziale Menu i okna."
+   },
+   {
+    "znak": "blyskawica",
+    "tytul": "Aktualizacja bez błędu",
+    "opis": "Launcher nie pisze już, że Licho jest włączone, gdy gra jest zamknięta."
+   }
+  ]
+ },
+ {
+  "wersja": "0.8.1",
+  "tytul": "Nowe zabójstwa i rozglądanie",
+  "bronie": false,
+  "stroj": true,
+  "zmiany": [
+   {
+    "znak": "miecz",
+    "tytul": "12 nowych efektów zabójstwa",
+    "opis": "Feniks, supernowa, ognisty wir, zorza polarna, kryształy, anielskie pióra i inne. Prawdziwy ogień, dym i światło."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Rozglądanie",
+    "opis": "Trzymaj lewy Alt i obracaj kamerę wokół siebie, a postać dalej biegnie prosto. Na Hypixelu się nie włącza, bo tam tego zabraniają."
+   },
+   {
+    "znak": "plecak",
+    "tytul": "Małe aury",
+    "opis": "17 rodzajów w 5 układach: ogniki ze świetlnymi ogonami, płomyki, płatki, pióra, bańki, runy i inne. Znajdziesz je w Stroju."
+   },
+   {
+    "znak": "licho",
+    "tytul": "Czysty widok z oczu",
+    "opis": "Aury, smugi i dodatki na Tobie widać tylko w F5. Wyłączysz to w Efektach."
+   },
+   {
+    "znak": "blyskawica",
+    "tytul": "TNT, tarcza i życie mobów",
+    "opis": "Sekundy do wybuchu nad TNT, znak przebitej tarczy i pasek życia moba, którego bijesz."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Pod Twój komputer",
+    "opis": "Jeden przycisk w dziale FPS patrzy na Twoją kartę i procesor i sam ustawia grę."
+   },
+   {
+    "znak": "zwoj",
+    "tytul": "Woda i przedmioty",
+    "opis": "Pod wodą widać daleko. Wyrzucone rzeczy mogą leżeć na ziemi, włączysz to w Grze."
+   },
+   {
+    "znak": "swiat",
+    "tytul": "Linux i macOS",
+    "opis": "Licho ma już swój launcher na te systemy. To wersja testowa."
+   }
+  ]
+ },
+ {
+  "wersja": "0.8.0",
+  "tytul": "Nowe kosmetyki, muzyka i pogoda",
+  "bronie": false,
+  "stroj": true,
+  "zmiany": [
+   {
+    "znak": "plecak",
+    "tytul": "Kosmetyki od nowa",
+    "opis": "10 czapek, 7 par skrzydeł i 4 rzeczy na plecy. Każda wyrzeźbiona w Blenderze, w pikselach i z własnym ruchem."
+   },
+   {
+    "znak": "licho",
+    "tytul": "Wyspa u góry ekranu",
+    "opis": "Mała tabliczka z zegarem, która rozwija się przy nowej piosence, wygranej walce, pękniętym totemie i kończącej się miksturze."
+   },
+   {
+    "znak": "nuta",
+    "tytul": "Muzyka ze Spotify",
+    "opis": "Widzisz, co leci. Wciśnij M i zmień piosenkę bez wychodzenia z gry."
+   },
+   {
+    "znak": "blyskawica",
+    "tytul": "Własna pogoda",
+    "opis": "12 pogód: od burzy z piorunami po wiśnie na wietrze i noc lampionów. Każda dobiera sobie niebo."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Sześć nowych aur",
+    "opis": "Ogień, cień z oczami, runy, dusze, wir wiśni i burza. Wszystkie od nowa, z pikseli i w ruchu."
+   },
+   {
+    "znak": "miecz",
+    "tytul": "Trafienia w stylu gry",
+    "opis": "Błysk cięcia, iskry i prąd są teraz z pikseli. Trafiony przeciwnik gaśnie płynnie w Twoim kolorze."
+   }
+  ]
+ },
+ {
+  "wersja": "0.7.0",
+  "tytul": "Nowy launcher",
+  "bronie": false,
+  "zmiany": [
+   {
+    "znak": "licho",
+    "tytul": "Launcher wygląda jak gra",
+    "opis": "Cały launcher stoi teraz w jednym świecie 3D. Napisy i przyciski są większe i rosną razem z oknem."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Twoja postać na każdej stronie",
+    "opis": "Widzisz swój skin i pelerynę bez otwierania gry. Najedź na pelerynę, a postać od razu ją przymierzy."
+   },
+   {
+    "znak": "flaga",
+    "tytul": "Każda wersja ma swój świat",
+    "opis": "Najedź na wersję Minecrafta, a tło launchera się zmieni."
+   },
+   {
+    "znak": "plecak",
+    "tytul": "Prostsze mody",
+    "opis": "Na początku są gotowe zestawy, a popularne mody mają opisy po polsku."
+   },
+   {
+    "znak": "serwery",
+    "tytul": "Szybki powrót do gry",
+    "opis": "Na stronie Start czekają trzy ostatnie światy i serwery."
+   }
+  ]
+ },
+ {
+  "wersja": "0.6.1",
+  "tytul": "Logowanie i nowe menu",
+  "bronie": false,
+  "zmiany": [
+   {
+    "znak": "serwery",
+    "tytul": "Logowanie kupionym kontem",
+    "opis": "Zaloguj się w launcherze na stronie Microsoftu i wchodź na serwery premium prosto z Licho. Launcher Minecrafta nie jest już potrzebny."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Pierwsza strona z kafelkami",
+    "opis": "Prawy Shift i od razu widzisz pelerynę, skrzydła, broń, celownik, niebo i resztę. Niżej stoi to, co było zmieniane ostatnio."
+   },
+   {
+    "znak": "zwoj",
+    "tytul": "Wszystko o Twojej postaci w jednym dziale",
+    "opis": "Peleryny, czapki, skrzydła i efekty na postaci leżą teraz w dziale Postać. Szukanie rozumie też „peleryny” albo „czapki”."
+   },
+   {
+    "znak": "flaga",
+    "tytul": "Peleryna z launchera wchodzi od razu",
+    "opis": "Wybierz ją w launcherze przy włączonej grze i wróć do gry. Nie trzeba jej uruchamiać ponownie."
+   },
+   {
+    "znak": "blyskawica",
+    "tytul": "Szybszy las i lot",
+    "opis": "Procesor ma tam około 5% mniej roboty w każdej klatce, a obraz jest ten sam."
+   },
+   {
+    "znak": "licho",
+    "tytul": "Lżejsza poświata",
+    "opis": "Smugi, iskry i światła układają się 240 razy na sekundę. Przy większym FPS nie spowalniają już każdej klatki."
+   }
+  ]
+ },
+ {
+  "wersja": "0.6.0",
+  "tytul": "Jeszcze szybciej",
+  "bronie": false,
+  "zmiany": [
+   {
+    "znak": "blyskawica",
+    "tytul": "Lżejsza każda klatka",
+    "opis": "Procesor ma mniej roboty przy rysowaniu, a gra wygląda tak samo. Najwięcej zyskuje się w ruchu i w tłumie."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Szybszy tłum i bazy",
+    "opis": "Przedmioty w rękach, na ziemi i w ramkach rysują się dużo taniej. Tabliczki i napisy układają się tylko po zmianie."
+   },
+   {
+    "znak": "zwoj",
+    "tytul": "Nowsza Java",
+    "opis": "Launcher sam pobiera nowszą Javę od Mojanga, bo gra liczy na niej szybciej. Gdyby nie ruszyła, wróci do poprzedniej."
+   }
+  ]
+ },
+ {
+  "wersja": "0.5.0",
+  "tytul": "Paczki, dźwięki i efekty",
+  "bronie": false,
+  "zmiany": [
+   {
+    "znak": "flaga",
+    "tytul": "Paczki z serwerów działają",
+    "opis": "Pytanie o paczkę nie znika przy zmianie świata, a miecze, jabłka i paski z paczki serwera wygrywają z wyglądem Licha."
+   },
+   {
+    "znak": "zwoj",
+    "tytul": "Nowe dźwięki",
+    "opis": "Wszystkie stare dźwięki klienta poszły do kosza. Teraz grają prawdziwe nagrania z Minecrafta, ciszej i krócej."
+   },
+   {
+    "znak": "licho",
+    "tytul": "Pustka od nowa",
+    "opis": "W postaci widać ruszającą się galaktykę. Zaćmienie wiruje i nie zasłania już głowy."
+   },
+   {
+    "znak": "miecz",
+    "tytul": "Mocniejsze trafienie",
+    "opis": "Zakrzywione cięcie i iskry, które lecą za ciosem. Nic nie błyska już tuż przed oczami."
+   },
+   {
+    "znak": "blyskawica",
+    "tytul": "Ślepia i kręgi",
+    "opis": "W nocy patrzy coś z żywym okiem i dymem zamiast żółtych kropek. Kręgi mają prawdziwe runy."
+   }
+  ]
+ },
+ {
+  "wersja": "0.4.0",
+  "tytul": "Twoja nowa postać",
+  "bronie": false,
+  "zmiany": [
+   {
+    "znak": "licho",
+    "tytul": "Ruchome peleryny",
+    "opis": "Dziewięć wzorów, od czarnej dziury po płynne złoto. Możesz zatrzymać animację, zmienić kolor albo wgrać własny obrazek."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Efekty na postaci",
+    "opis": "Skóra z wody, lawy i dymu, świecący obrys, skrzydła ze światła, aureole, karty i kometa krążące wokół Ciebie."
+   },
+   {
+    "znak": "blyskawica",
+    "tytul": "Gotowe wyglądy",
+    "opis": "Sześć całych zestawów za jednym kliknięciem. Jedno kliknięcie przywraca też Twoje ustawienia."
+   },
+   {
+    "znak": "miecz",
+    "tytul": "Finishery",
+    "opis": "Jedenaście animacji po zabiciu przeciwnika, każda z własnym dźwiękiem."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Nametagi",
+    "opis": "Siedem stylów nicków z twarzą ze skina i pingiem. Kolegów oznaczysz własnym kolorem."
+   },
+   {
+    "znak": "plecak",
+    "tytul": "Rogi i dwa nowe nieba",
+    "opis": "Sześć rodzajów rogów z żarzącymi się końcami oraz nieba Toń i Srebrna burza."
+   },
+   {
+    "znak": "zwoj",
+    "tytul": "Nowe menu i launcher",
+    "opis": "W menu grupy są pod ręką u góry. W launcherze zobaczysz peleryny na swojej postaci."
+   },
+   {
+    "znak": "blyskawica",
+    "tytul": "Lżejszy tłum graczy",
+    "opis": "Postacie i nicki na dużych serwerach mniej obciążają procesor. Wygląd się nie zmienił."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Świecąca obwódka wróciła",
+    "opis": "Gracz trafiony widmową strzałą albo podświetlony przez serwer znowu ma obwódkę."
+   },
+   {
+    "znak": "zwoj",
+    "tytul": "Powrót do zwykłej czcionki",
+    "opis": "Wybranie z powrotem czcionki Minecrafta nie zamyka już gry."
+   }
+  ]
+ },
+ {
+  "wersja": "0.3.0",
+  "tytul": "",
+  "bronie": false,
+  "zmiany": [
+   {
+    "znak": "miecz",
+    "tytul": "Mniejsze bronie na ekranie",
+    "opis": "Broń w ręce zajmuje dużo mniej miejsca i stoi bliżej rogu, więc nie zasłania przeciwnika."
+   },
+   {
+    "znak": "licho",
+    "tytul": "Podgląd na żywo",
+    "opis": "Okienka i karty w ustawieniach pokazują grę z Twoją bronią, kolorami i strojem. Zmieniasz opcję i od razu widzisz efekt."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Wejście na kupione konto",
+    "opis": "Gdy serwer nie wpuszcza na samym nicku, Licho mówi dlaczego i jednym kliknięciem przełącza na Twoje kupione konto."
+   }
+  ]
+ },
+ {
+  "wersja": "0.2.0",
+  "tytul": "",
+  "bronie": true,
+  "zmiany": [
+   {
+    "znak": "miecz",
+    "tytul": "Nowe bronie 3D",
+    "opis": "Osiemnaście broni od nowa: ikona w pasku, a w ręce i na F5 ta sama broń jako duży model 3D z klocków."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Ciosy i triki na F5",
+    "opis": "Z oczu gracza widzisz samą broń. Na F5 postać naprawdę tnie, kłuje i kręci bronią, a za ostrzem leci smuga."
+   },
+   {
+    "znak": "blyskawica",
+    "tytul": "Mniej przycięć",
+    "opis": "Broń nie robi już skoków przy ciosach i zmianie przedmiotu, a gracze i ich przedmioty mniej obciążają grę."
+   },
+   {
+    "znak": "licho",
+    "tytul": "Nowe menu",
+    "opis": "Menu główne i ESC są prostsze i mają własne znaki. Pod ESC nic już nie zasłania ekranu."
+   },
+   {
+    "znak": "serwery",
+    "tytul": "Spokojniejszy ekran gry",
+    "opis": "FPS i ping w jednym rzędzie, zbroja obok paska, serca i udka z gry. Własne paski włączysz w ustawieniach."
+   },
+   {
+    "znak": "zwoj",
+    "tytul": "Okno z nowościami",
+    "opis": "Po każdej aktualizacji zobaczysz tu raz, co się zmieniło. Potem znajdziesz je w menu głównym pod Co nowego."
+   }
+  ]
+ },
+ {
+  "wersja": "0.1.0",
+  "tytul": "",
+  "bronie": false,
+  "zmiany": [
+   {
+    "znak": "flaga",
+    "tytul": "Pierwsze Licho",
+    "opis": "Własny launcher, tapety 3D, efekty, czapki, peleryny i ustawienia pod PvP."
+   }
+  ]
+ }
+]

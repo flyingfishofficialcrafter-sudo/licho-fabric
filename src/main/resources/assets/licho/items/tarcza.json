@@ -1,0 +1,1 @@
+{"model": {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": {"type": "minecraft:special", "base": "minecraft:item/shield", "model": {"type": "licho:tarcza"}}, "on_true": {"type": "minecraft:special", "base": "minecraft:item/shield_blocking", "model": {"type": "licho:tarcza"}}}}

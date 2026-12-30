@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "package": "pl.licho.mixin.sodium",
+  "plugin": "pl.licho.mixin.sodium.TylkoZnaneSodium",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BezDrugiegoPlotu",
+    "ClonedChunkSectionCacheMixin",
+    "ItemRendererMixin",
+    "MutableMeshImplMixin",
+    "SodiumWorldRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -1,0 +1,23 @@
+[
+ {"id": "swiatynia", "nazwa": "Świątynia w deszczu", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.5978, "deszcz": 1, "chmury": [0.16, 0.2, 0.28, 0.7], "mgla": [0.22, 0.28, 0.36, 0.6]},
+ {"id": "tokio", "nazwa": "Tokio nocą", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.6778, "deszcz": 1, "chmury": [0.26, 0.16, 0.34, 0.6], "mgla": [0.4, 0.24, 0.46, 0.5]},
+ {"id": "jezioro", "nazwa": "Brama na jeziorze", "ksiezyc": [0.655, 0.225, 0.21], "horyzont": 0.66, "platki": 1, "chmury": [0.16, 0.18, 0.28, 0.3], "mgla": [0.2, 0.24, 0.36, 0.4]},
+ {"id": "wioska", "nazwa": "Zimowa wioska", "ksiezyc": [0.62, 0.135, 0.12], "horyzont": 0.3133, "platki": 3, "chmury": [0.16, 0.22, 0.34, 0.3], "mgla": [0.34, 0.42, 0.58, 0.4]},
+ {"id": "arena", "nazwa": "Arena po walce", "ksiezyc": [0.7, 0.17, 0.13], "horyzont": 0.6067, "platki": 2, "chmury": [0.14, 0.14, 0.2, 0.3], "mgla": [0.3, 0.24, 0.18, 0.4]},
+ {"id": "wisnie", "nazwa": "Wiśnie o zachodzie", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.6778, "platki": 1, "chmury": [1, 0.66, 0.55, 0.3], "mgla": [1, 0.66, 0.52, 0.35]},
+ {"id": "dachy", "nazwa": "Ucieczka po dachach", "ksiezyc": [0.83, 0.13, 0.12], "horyzont": 0.2689, "chmury": [0.16, 0.24, 0.38, 0.4], "mgla": [0.24, 0.34, 0.5, 0.4]},
+ {"id": "zaulek", "nazwa": "Zaułek z ramenem", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.5889, "deszcz": 1, "chmury": [0.24, 0.18, 0.28, 0.5], "mgla": [0.44, 0.28, 0.34, 0.5]},
+ {"id": "wyspy", "nazwa": "Podniebne wyspy", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.5533, "chmury": [1, 1, 1, 0.3], "mgla": [0.85, 0.95, 1, 0.25]},
+ {"id": "kres", "nazwa": "Wyspy Kresu", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.6067, "platki": 2, "chmury": [0.26, 0.12, 0.4, 0.4], "mgla": [0.36, 0.18, 0.52, 0.35]},
+ {"id": "nether", "nazwa": "Twierdza w Netherze", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.6244, "platki": 2, "chmury": [0.6, 0.2, 0.1, 0.4], "mgla": [0.8, 0.3, 0.12, 0.4]},
+ {"id": "jaskinia", "nazwa": "Katana w jaskini", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.6422, "platki": 4, "chmury": [0.3, 0.6, 0.55, 0.3], "mgla": [0.36, 0.66, 0.58, 0.35]},
+ {"id": "podwodne", "nazwa": "Zatopione miasto", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.7133, "platki": 5, "chmury": [0.3, 0.75, 0.78, 0.3], "mgla": [0.2, 0.6, 0.64, 0.45]},
+ {"id": "bramy", "nazwa": "Tysiąc bram", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.7133, "platki": 6, "chmury": [0.5, 0.34, 0.34, 0.35], "mgla": [0.62, 0.4, 0.34, 0.4]},
+ {"id": "bambusy", "nazwa": "Bambusowa ścieżka", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.6422, "platki": 6, "chmury": [0.9, 1, 0.75, 0.3], "mgla": [0.82, 0.96, 0.66, 0.45]},
+ {"id": "pustynia", "nazwa": "Posąg na pustyni", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.7311, "platki": 2, "chmury": [0.8, 0.44, 0.34, 0.35], "mgla": [0.9, 0.5, 0.32, 0.4]},
+ {"id": "latarnia", "nazwa": "Latarnia na klifie", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.7667, "deszcz": 1, "chmury": [0.26, 0.3, 0.38, 0.7], "mgla": [0.34, 0.38, 0.44, 0.6]},
+ {"id": "wodospad", "nazwa": "Wodospad w dżungli", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.7667, "platki": 4, "chmury": [1, 1, 1, 0.3], "mgla": [0.8, 0.95, 0.95, 0.35]},
+ {"id": "jesien", "nazwa": "Jesienny strumień", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.66, "platki": 6, "chmury": [1, 0.92, 0.76, 0.3], "mgla": [1, 0.8, 0.54, 0.35]},
+ {"id": "swit", "nazwa": "Świt nad jeziorem", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.6778, "chmury": [1, 0.8, 0.74, 0.3], "mgla": [1, 0.8, 0.7, 0.4]},
+ {"id": "zorza", "nazwa": "Zorza nad lodem", "ksiezyc": [0.655, 0.2, 0], "horyzont": 0.6778, "platki": 3, "chmury": [0.1, 0.24, 0.28, 0.2], "mgla": [0.22, 0.42, 0.46, 0.35]}
+]

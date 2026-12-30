@@ -1,0 +1,154 @@
+package pl.licho.ust;
+
+import java.util.Arrays;
+import java.util.Locale;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import pl.licho.efekt.Finisher;
+import pl.licho.efekt.WOknie;
+import pl.licho.start.Start;
+
+public final class Regresja implements FabricClientGameTest {
+    private ClientGameTestContext c;
+    private void zdj(String n) { c.takeScreenshot(TestScreenshotOptions.of(n).disableCounterPrefix().withTickDelta(1)); }
+
+    private static void klatki(Minecraft mc, int n, String etykieta) {
+        var cel = mc.getMainRenderTarget();
+        long[] czasy = new long[n];
+        org.lwjgl.opengl.GL11.glFinish();
+        long poczatek = System.nanoTime(), ost = poczatek;
+        for (int i = 0; i < n; i++) {
+            RenderSystem.executePendingTasks();
+            RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(cel.getColorTexture(), 0, cel.getDepthTexture(), 1);
+            mc.gameRenderer.render(DeltaTracker.ONE, true);
+            cel.blitToScreen();
+            mc.getWindow().updateDisplay(null);
+            if (i == n - 1) org.lwjgl.opengl.GL11.glFinish();
+            long t = System.nanoTime();
+            czasy[i] = t - ost; ost = t;
+        }
+        Arrays.sort(czasy);
+        if (!etykieta.isEmpty()) System.out.printf(Locale.ROOT, "RENDER %s %dx%d frames=%d avg=%.1f FPS p99=%.3f ms%n",
+            etykieta, cel.width, cel.height, n, n * 1e9 / (ost - poczatek), czasy[n * 99 / 100] / 1e6);
+    }
+
+    @Override public void runTest(ClientGameTestContext ctx) {
+        c = ctx;
+        var in = c.getInput();
+        c.runOnClient(mc -> {
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
+            for (Modul m : Moduly.WSZYSTKIE) { m.domyslne(); m.ustaw(m.domyslnieWl); }
+            Moduly.TLO_FPS.ustaw(false);
+            Konfig.ostatniIp = "example.invalid"; Konfig.ostatniNazwa = "Test";
+            Moduly.START_OSTATNI.v = true;
+            mc.options.renderDistance().set(8);
+            mc.options.guiScale().set(3);
+            mc.options.hideGui = false;
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+            mc.setScreen(new Start());
+        });
+        for (int[] wh : new int[][]{{854,480},{1280,720},{1920,1080}}) {
+            in.resizeWindow(wh[0], wh[1]);
+            c.waitTicks(16);
+            c.runOnClient(mc -> pl.licho.start.TestListy.sprawdz(mc));
+            c.waitTicks(12); zdj("menu_" + wh[0]);
+        }
+        c.setScreen(() -> {
+            var m = pl.licho.gui.Menu.naStart(null); pl.licho.gui.Menu.pokaz(Moduly.TUNE); return m;
+        }); c.waitTicks(22); zdj("tune");
+        c.runOnClient(mc -> {
+            String nazwa="LichoTest123456789012345";
+            if (nazwa.length()!=24 || !Profile.utworz(nazwa)) throw new AssertionError("Nazwa");
+            String kod=Profile.kod(nazwa);
+            if(!Profile.zKodu(kod,nazwa)||Profile.obecny.equals(nazwa)||Profile.obecny.length()>24) throw new AssertionError("Import");
+            if(Profile.zKodu("licho1:x","wadliwy")||Profile.utworz("NUL")) throw new AssertionError("Walidacja");
+            Profile.usun(Profile.obecny); Profile.usun(nazwa);
+            double res=0; for(int i=0;i<36;i++) res=Tune.probka(2,2073600,120,5,0);
+            if(Math.abs(res-2)>.01 || Tune.poziom(2,16,6144,120,2,"RTX 5070")<=Tune.poziom(2,4,2048,60,2,"Intel")) throw new AssertionError("Model");
+            int akcent=Moduly.AKCENT.argb;
+            String tapeta=Moduly.START_TAPETA.v;
+            Moduly.TUNE_STYL.v=1; Moduly.TUNE_RUCH.v=true; Tune.zastosuj();
+            if(!Tune.aktywny || !Moduly.ARENA.wl || Moduly.MENU_ANIM.v || Moduly.AKCENT.argb==akcent || mc.options.renderDistance().get()!=4) throw new AssertionError("Dopasowanie");
+            Gotowe.cofnij();
+            if(Tune.aktywny || Moduly.ARENA.wl || !Moduly.MENU_ANIM.v || Moduly.AKCENT.argb!=akcent || !Moduly.START_TAPETA.v.equals(tapeta)) throw new AssertionError("Cofanie Tune");
+            Moduly.TUNE.domyslne();
+            System.out.println("TUNE OK");
+        });
+        c.setScreen(() -> pl.licho.gui.Menu.naStart(null)); c.waitTicks(16); zdj("skroty");
+        c.setScreen(() -> null);
+        try (var w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(u -> {
+            u.setSeed("licho5"); u.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE); u.setAllowCommands(true);
+        }).create()) {
+            var s = w.getServer();
+            s.runCommand("gamerule advance_time false"); s.runCommand("gamerule spawn_mobs false");
+            s.runCommand("time set 6000"); s.runCommand("weather clear");
+            s.runCommand("tp @p 0.5 120 0.5 0 7");
+            c.waitTicks(45);
+            s.runCommand("fill -10 119 -10 10 119 10 grass_block");
+            s.runCommand("tp @p 0.5 120 0.5 0 7");
+            s.runCommand("setblock 3 120 6 chest");
+            s.runCommand("item replace entity @p weapon.mainhand with diamond_sword");
+            c.waitTicks(35);
+            c.runOnClient(mc -> {mc.gui.getChat().clearMessages(true); mc.getToastManager().clear();});
+            c.runOnClient(mc -> Gotowe.zestaw(0)); c.waitTicks(60);
+            for (int j = 0; j < 5; j++) { c.runOnClient(mc -> klatki(mc, 600, "")); c.waitTicks(3); }
+            for (int i : new int[]{0,1,1,0}) {
+                c.runOnClient(mc -> { if (i == 0) Gotowe.zestaw(0); else Gotowe.turniej(); });
+                c.waitTicks(60);
+                c.runOnClient(mc -> klatki(mc, 400, ""));
+                c.waitTicks(4);
+                c.runOnClient(mc -> klatki(mc, 1200, i == 0 ? "FPS8" : "TURNIEJ5"));
+                zdj("pomiar_" + i);
+            }
+            in.resizeWindow(1280,720);
+            for (int i : new int[]{0,1}) {
+                c.runOnClient(mc -> { if (i == 0) Gotowe.zestaw(0); else Gotowe.turniej(); });
+                c.waitTicks(60);
+                c.runOnClient(mc -> klatki(mc, 400, ""));
+                c.runOnClient(mc -> klatki(mc, 1200, i == 0 ? "FPS8" : "TURNIEJ5"));
+            }
+            in.resizeWindow(1920,1080);
+            c.runOnClient(mc -> {
+                Gotowe.cofnij();
+                if (mc.options.renderDistance().get() != 8 || !Moduly.NIEBO.wl) throw new AssertionError("Cofanie grafiki");
+                mc.options.hideGui = true; mc.options.fov().set(60);
+                Moduly.FINISHER.ustaw(true);
+            });
+            s.runCommand("item replace entity @p weapon.mainhand with air"); s.runCommand("time set 13200");
+            c.waitTicks(24);
+            for (int i = 24; i <= 26; i++) {
+                int nr = i;
+                s.runCommand("summon mannequin 0.5 120 4.5 {Rotation:[180f,0f]}"); c.waitTicks(7);
+                c.runOnClient(mc -> {
+                    Moduly.FIN_STYL.v = nr;
+                    for (var e : mc.level.entitiesForRendering()) if (e.getType() == net.minecraft.world.entity.EntityType.MANNEQUIN && e instanceof net.minecraft.world.entity.LivingEntity l && !l.isDeadOrDying()) {
+                        pl.licho.Zegar.film = System.nanoTime(); Finisher.start(l); return;
+                    }
+                    throw new AssertionError("Brak celu");
+                });
+                s.runCommand("kill @e[type=mannequin]");
+                for (int k = 1; k < 44; k++) { c.runOnClient(mc -> pl.licho.Zegar.film += 50_000_000L); c.waitTick(); if (k % 5 == 0) zdj("efekt_" + i + "_" + k); }
+                c.runOnClient(mc -> { WOknie.wyczysc(); pl.licho.Zegar.film = 0; });
+            }
+            c.runOnClient(mc -> Gotowe.arena());
+            s.runCommand("summon sheep 1 120 12");
+            c.waitTicks(12);
+            c.runOnClient(mc -> {
+                if (!Tune.tlum || !Moduly.ARENA.wl) throw new AssertionError("Arena");
+                Gotowe.cofnij();
+            });
+            s.runCommand("gamemode spectator @p");
+            for (int i = 0; i < 16; i++) {
+                s.runCommand("tp @p " + (i % 2 == 0 ? 245 : 0) + " 120 0 " + (i*37%360) + " 20");
+                c.waitTicks(8);
+            }
+            c.waitTicks(30);
+            System.out.println("REGRESJA OK");
+        }
+    }
+}
