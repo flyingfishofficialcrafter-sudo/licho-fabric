@@ -70,6 +70,8 @@ public final class Tune {
         toast(gpu + " · " + Ekran.hz(mc) + " Hz", Runtime.getRuntime().availableProcessors() + " CPU · " +
             (Runtime.getRuntime().maxMemory() >> 20) + " MiB JVM · " + (probki == 0 ? Jezyk.t("Brak próbek") : String.format(java.util.Locale.ROOT,"%.2f ms (%d)",ms,probki)));
     }
+    public static String tapeta(int i) { return TAPETY[i]; }
+
     static int poziom(int cel,int watki,long mb,int hz,double mp,String karta) {
         String gpu = karta.toLowerCase(java.util.Locale.ROOT);
         int moc = watki >= 12 && mb >= 4096 ? 2 : watki >= 6 && mb >= 3000 ? 1 : 0;

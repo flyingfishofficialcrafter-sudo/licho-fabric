@@ -121,6 +121,8 @@ public final class Menu extends Screen {
         strona += ((karty ? 0 : 1) - strona) * (Moduly.MENU_ANIM.v ? Math.min(1, 16f / Math.max(20, minecraft.getFps())) : 1);
         if (Math.abs((karty ? 0 : 1) - strona) < .01f) strona = karty ? 0 : 1;
         ux = W0; ly = 0; uh = H;
+        boolean tune = wybrany == Moduly.TUNE && W >= 1000;
+        if (tune) strona = 0;
         if (!ustawiaHud) tlo(t);
         hudRamki(s);
         Zbrojownia.podgladRodzaj = wybrany == Moduly.KOLORKI ? kolRodzaj : -1;
@@ -131,6 +133,7 @@ public final class Menu extends Screen {
 
         if (ustawiaHud) { pasekHudu(); r.koniec(); return; }
         if (karty) { if (widok == PROFILE && szukaj.isEmpty()) profile(); else if (widok == SKROTY && szukaj.isEmpty()) skroty(); else karty(); }
+        else if (tune) ustawieniaTune();
         else {
             float u = gladko(sek(zmianaWyboru) / .2f);
             if (u < 1) r.wytnij(ux, 0, Math.round(W2 * u), H);
@@ -545,12 +548,7 @@ public final class Menu extends Screen {
     }
 
     // ------------------------------------------------------------------ ustawienia wybranej funkcji
-    private void ustawienia(float d) {
-        Modul m = wybrany;
-        r.prost(ux, 0, W2, H, 0xF514110A);
-        celU = Mth.clamp(celU, 0, Math.max(0, wysU - uh));
-        przewU = plyn(przewU, celU);
-        int y = 30 - Math.round(przewU), x = ux + BOK, w = W2 - 2 * BOK - 6, y0 = y;
+    private void powrotDoKart(Modul m, int x, int y, int w) {
         // powrót do kart, serce i ustawienia fabryczne
         String dokad = !szukaj.isEmpty() ? "Wyniki" : NAZWY_DZIALOW[widok]; boolean nadW = nad(x - 8, y - 14, r.szer(dokad, Styl.DUZA) + 48, 42);
         r.obraz(Obrazki.STRZALKA_L, x, y - 1, 3, nadW ? Styl.akcent : Styl.SZARY); r.duzy(dokad, x + 24, y, nadW ? Styl.akcent : Styl.SZARY);
@@ -564,6 +562,81 @@ public final class Menu extends Screen {
             if (nz) r.prawy("Przywróć domyślne", Styl.MALA, ps - 50, y + 3, Styl.BIEL);
             strefa(ps - 44, y - 14, 34, 42, (b, a, e) -> { m.domyslne(); otwarty = null; Dzwieki.klik(); });
         }
+    }
+
+    private static final net.minecraft.resources.Identifier[] SCENY = java.util.stream.IntStream.rangeClosed(1,4)
+        .mapToObj(i -> Styl.id("textures/tapety/" + pl.licho.ust.Tune.tapeta(i) + ".png"))
+        .toArray(net.minecraft.resources.Identifier[]::new);
+
+    private void ustawieniaTune() {
+        Modul m = Moduly.TUNE;
+        int x = W0 + 44, w = W - x - 44;
+        celU = Mth.clamp(celU, 0, Math.max(0, wysU - uh));
+        przewU = plyn(przewU, celU);
+        int y = 30 - Math.round(przewU), start = y;
+        powrotDoKart(m, x, y, w);
+        y += 48;
+        wielki(m.nazwa, x, y, Styl.BIEL);
+        y += 48;
+        for (String l : zawin(m.opis, w, Styl.DUZA)) { r.duzy(l, x, y, Styl.SZARY); y += 22; }
+        y += 26;
+        var cel = Moduly.TUNE_CEL;
+        r.duzy(cel.nazwa, x, y, Styl.BIEL);
+        y += 32;
+        int bw = (w - ODST * 2) / 3;
+        for (int n = 0; n < 3; n++) {
+            int nr = n;
+            guzikDuzy(cel.nazwy[n], x + n * (bw + ODST), y, bw, cel.v == n,
+                () -> { cel.v = nr; zmiana(m); Dzwieki.probka(cel); });
+        }
+        y += 80;
+        var styl = Moduly.TUNE_STYL;
+        r.duzy(styl.nazwa, x, y + 16, Styl.BIEL);
+        int reset = r.szer(styl.nazwy[0], Styl.DUZA) + 40;
+        guzikDuzy(styl.nazwy[0], x + w - reset, y, reset, styl.v == 0,
+            () -> { styl.v = 0; zmiana(m); });
+        y += 64;
+        int kolumny = w >= 940 ? 4 : 2;
+        int kw = (w - (kolumny - 1) * ODST) / kolumny;
+        int ph = Math.min(256, kw * 9 / 16);
+        for (int n = 0; n < SCENY.length; n++) {
+            int nr = n + 1, bx = x + n % kolumny * (kw + ODST);
+            int by = y + n / kolumny * (ph + PASEK + ODST);
+            int h = ph + PASEK;
+            boolean wybrana = styl.v == nr, nad = nad(bx, by, kw, h);
+            if (nad || wybrana) kafel(bx - 3, by - 3, kw + 6, h + 6, Styl.akcent);
+            kafel(bx, by, kw, h, wybrana ? Styl.akcent : nad ? 0xFF2B2415 : 0xFF1B170D);
+            int cw = nad && Moduly.MENU_ANIM.v ? 236 : 256;
+            int ch = Math.max(1, cw * ph / kw);
+            r.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SCENY[n],
+                bx, by, (256 - cw) / 2f, (144 - ch) / 2f, kw, ph, cw, ch, 256, 144);
+            int kolor = wybrana ? Styl.naTle(Styl.akcent) : nad ? Styl.akcent : Styl.BIEL;
+            r.duzy(styl.nazwy[nr], bx + 16, by + ph + 18, kolor);
+            r.obraz(Obrazki.STRZALKA, bx + kw - 26, by + ph + 17, 3, kolor);
+            strefa(bx, by, kw, h, (b, a, e) -> {
+                styl.v = b == 1 || styl.v == nr ? 0 : nr;
+                zmiana(m); Dzwieki.probka(styl);
+            });
+        }
+        y += (4 / kolumny) * (ph + PASEK + ODST) + 12;
+        int pol = (w - ODST) / 2;
+        kafel(x, y, pol, 174, 0xF21B170D);
+        int lewa = y + 18, prawa = y - 4;
+        for (Opcja o : m.opcje) {
+            if (o instanceof Opcja.Tak) lewa = opcja(m, o, x + 20, lewa, pol - 40);
+            if (o instanceof Opcja.Akcja) prawa = opcja(m, o, x + pol + ODST, prawa, pol);
+        }
+        wysU = Math.max(lewa, prawa) - start + 54;
+        suwakBoczny(W - 14, 10, H - 20, wysU, przewU, v -> celU = przewU = v);
+    }
+
+    private void ustawienia(float d) {
+        Modul m = wybrany;
+        r.prost(ux, 0, W2, H, 0xF514110A);
+        celU = Mth.clamp(celU, 0, Math.max(0, wysU - uh));
+        przewU = plyn(przewU, celU);
+        int y = 30 - Math.round(przewU), x = ux + BOK, w = W2 - 2 * BOK - 6, y0 = y;
+        powrotDoKart(m, x, y, w);
         y += 48;
         for (String l : dwaRazy(m.nazwa, w / 2)) { wielki(l, x, y, Styl.akcent); y += 40; }
         y += 6;
@@ -1288,7 +1361,7 @@ public final class Menu extends Screen {
         if (sy == 0) return true;
         float s = Styl.SKALE[skala()];
         if (wybrany == null && !ustawiaHud) celSz -= (float) sy * 130;
-        else if (!ustawiaHud && mx < ux + W2) celU -= (float) sy * 70;
+        else if (!ustawiaHud && (mx < ux + W2 || wybrany == Moduly.TUNE && W >= 1000)) celU -= (float) sy * 70;
         else if (minecraft.player != null) {
             Element h = hudPod(mx, my, s);
             if (h != null) { h.rozmiar.v = Mth.clamp(h.rozmiar.v + (sy > 0 ? 1 : -1), 0, h.rozmiar.nazwy.length - 1); Konfig.zmieniono(); }

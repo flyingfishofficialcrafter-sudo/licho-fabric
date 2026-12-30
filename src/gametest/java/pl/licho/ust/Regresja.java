@@ -61,6 +61,8 @@ public final class Regresja implements FabricClientGameTest {
         c.setScreen(() -> {
             var m = pl.licho.gui.Menu.naStart(null); pl.licho.gui.Menu.pokaz(Moduly.TUNE); return m;
         }); c.waitTicks(22); zdj("tune");
+        in.resizeWindow(854,480); c.waitTicks(14); zdj("tune_854");
+        in.resizeWindow(1920,1080); c.waitTicks(14);
         c.runOnClient(mc -> {
             String nazwa="LichoTest123456789012345";
             if (nazwa.length()!=24 || !Profile.utworz(nazwa)) throw new AssertionError("Nazwa");
