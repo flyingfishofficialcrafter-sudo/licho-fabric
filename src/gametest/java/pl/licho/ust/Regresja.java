@@ -265,6 +265,8 @@ public final class Regresja implements FabricClientGameTest {
             s.runCommand("item replace entity @p weapon.mainhand with diamond_sword");
             c.waitTicks(35);
             c.runOnClient(mc -> {mc.gui.getChat().clearMessages(true); mc.getToastManager().clear();});
+            boolean capture=Boolean.getBoolean("licho.captureOnly");
+            if(!capture){
             c.runOnClient(mc -> Gotowe.zestaw(0)); c.waitTicks(60);
             for (int j = 0; j < 5; j++) { c.runOnClient(mc -> klatki(mc, 600, "")); c.waitTicks(3); }
             for (int i : new int[]{0,1,1,0}) {
@@ -283,16 +285,43 @@ public final class Regresja implements FabricClientGameTest {
                 c.runOnClient(mc -> klatki(mc, 1200, i == 0 ? "FPS8" : "TURNIEJ5"));
             }
             in.resizeWindow(1920,1080);
+            }
             c.runOnClient(mc -> {
-                Gotowe.cofnij();
-                if (mc.options.renderDistance().get() != 8 || !Moduly.NIEBO.wl) throw new AssertionError("Cofanie grafiki");
+                if(!capture)Gotowe.cofnij();
+                if (!capture && (mc.options.renderDistance().get() != 8 || !Moduly.NIEBO.wl)) throw new AssertionError("Cofanie grafiki");
                 mc.options.hideGui = true; mc.options.fov().set(60);
                 Moduly.FINISHER.ustaw(true);
             });
             s.runCommand("item replace entity @p weapon.mainhand with air"); s.runCommand("time set 13200");
-            c.waitTicks(24);
+            boolean showcase=Boolean.getBoolean("licho.testAllFinishers");
+            if(showcase){
+                in.resizeWindow(960,540);
+                s.runCommand("time set 13750");
+                s.runCommand("setblock 3 120 6 air");
+                s.runCommand("fill -15 119 -10 15 119 22 deepslate_tiles");
+                s.runCommand("fill -5 119 -1 5 119 9 polished_andesite");
+                s.runCommand("fill -4 119 0 4 119 8 polished_deepslate");
+                s.runCommand("fill -3 119 1 3 119 7 smooth_stone");
+                s.runCommand("fill -2 119 2 2 119 6 stone_bricks");
+                s.runCommand("fill -15 120 14 15 122 15 deepslate_bricks");
+                for(int x=-12;x<=12;x+=4){
+                    int h=(x==0?123:126);
+                    s.runCommand("fill "+x+" 120 13 "+x+" "+h+" 13 polished_blackstone_bricks");
+                    s.runCommand("setblock "+x+" "+(h+1)+" 13 lantern");
+                }
+                for(int x:new int[]{-5,5}) for(int z:new int[]{3,8}){
+                    s.runCommand("fill "+x+" 120 "+z+" "+x+" 121 "+z+" polished_deepslate");
+                    s.runCommand("setblock "+x+" 122 "+z+" lantern");
+                }
+                s.runCommand("fill -2 118 2 2 118 6 sea_lantern");
+                for(int x:new int[]{-2,2})for(int z:new int[]{2,6}) s.runCommand("setblock "+x+" 119 "+z+" ochre_froglight");
+                c.runOnClient(mc->mc.options.fov().set(56));
+                s.runCommand("tp @p 0.5 120 0.5 0 6");
+            }
+            c.waitTicks(55);
             for (int i = Boolean.getBoolean("licho.testAllFinishers")?0:24; i <= 26; i++) {
                 if(i==11) continue;
+                if(Boolean.getBoolean("licho.sample") && !java.util.Set.of(0,4,6,13,16,20,26).contains(i))continue;
                 int nr = i;
                 s.runCommand("summon mannequin 0.5 120 4.5 {Rotation:[180f,0f]}"); c.waitTicks(7);
                 c.runOnClient(mc -> {
@@ -303,8 +332,27 @@ public final class Regresja implements FabricClientGameTest {
                     throw new AssertionError("Brak celu");
                 });
                 s.runCommand("kill @e[type=mannequin]");
-                for (int k = 1; k < 44; k++) { c.runOnClient(mc -> pl.licho.Zegar.film += 50_000_000L); c.waitTick(); if (k % (Boolean.getBoolean("licho.testAllFinishers")?4:5) == 0) zdj("efekt_" + i + "_" + k); }
+                for (int k = 1; k < 44; k++) { c.runOnClient(mc -> pl.licho.Zegar.film += 50_000_000L); c.waitTick(); if (k % (showcase?2:5) == 0) zdj("efekt_" + i + "_" + k); }
                 c.runOnClient(mc -> { WOknie.wyczysc(); pl.licho.Zegar.film = 0; });
+            }
+            if(showcase){
+                for(int style:new int[]{6,13,25}){
+                    s.runCommand("tp @p 0.5 120 0.5 0 6");
+                    s.runCommand("summon mannequin 0.5 120 4.5 {Rotation:[180f,0f]}"); c.waitTicks(7);
+                    c.runOnClient(mc->{
+                        Moduly.FIN_STYL.v=style;
+                        for(var e:mc.level.entitiesForRendering()) if(e.getType()==net.minecraft.world.entity.EntityType.MANNEQUIN && e instanceof net.minecraft.world.entity.LivingEntity l && !l.isDeadOrDying()){
+                            pl.licho.Zegar.film=System.nanoTime(); Finisher.start(l); return;
+                        }
+                        throw new AssertionError("Missing second target");
+                    });
+                    s.runCommand("kill @e[type=mannequin]");
+                    s.runCommand("tp @p 3.5 120 1.5 45 7");
+                    for(int k=0;k<19;k++){c.runOnClient(mc->pl.licho.Zegar.film+=50_000_000L);c.waitTick();}
+                    zdj("side_"+style);
+                    c.runOnClient(mc->{WOknie.wyczysc();pl.licho.Zegar.film=0;});
+                }
+                in.resizeWindow(1920,1080);
             }
             c.runOnClient(mc -> Gotowe.arena());
             s.runCommand("summon sheep 1 120 12");

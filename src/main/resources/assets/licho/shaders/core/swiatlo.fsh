@@ -367,33 +367,48 @@ void main() {
     float v = uv.y;
     vec4 o;
     if (rodz == 20) {
-        float l=abs(v);
-        float core=1.0-smoothstep(0.06,0.22,l);
-        float rim=(1.0-l)*(1.0-l);
+        float d=abs(v);
+        float hot=exp(-d*d*135.),light=exp(-d*4.8)*(1.-d);
         vec3 hue=mix(kol.rgb,kol2,uv.x);
-        o=vec4((hue*(0.78*rim+0.38*core)+vec3(0.48*core)),0.56*rim+0.24*core)*kol.a;
+        o=vec4(hue*(.86*light+.44*hot)+vec3(.75*hot),.21*light+.62*hot)*kol.a;
     } else if (rodz == 21) {
-        vec2 q=abs(uv);
-        float radial=max(0.0,1.0-dot(q,q));
-        float spoke=max(0.0,1.0-min(q.x,q.y)*17.0);
-        float glow=radial*radial;
-        float pin=glow*glow*glow;
-        float k=0.28*glow+0.65*spoke*spoke*radial+pin;
-        o=vec4(k*mix(kol.rgb,kol2,pin),min(1.0,k*.46))*kol.a;
+        float d=dot(uv,uv),radius=max(0.,1.-d);
+        float energy=radius*radius/(1.+8.*d);
+        o=vec4(kol.rgb*energy+kol2*energy*energy*.17,.09*energy)*kol.a;
     } else if (rodz == 22) {
-        vec2 q=abs(uv);
-        float d=q.x+q.y;
-        float mask=1.0-smoothstep(.86,1.0,d);
-        vec3 flank=mix(kol.rgb,kol2,0.2+0.55*step(0.0,uv.x)+.20*uv.y);
-        float ridge=1.0-smoothstep(.0,.14,q.x);
-        o=vec4(flank*(.74+.26*q.y)+vec3(.44*ridge),.83)*mask*kol.a;
+        float r2=dot(uv,uv);
+        if(r2>=1.)discard;
+        float age=wiek, id=par*37.;
+        vec2 st=uv*1.72+vec2(id,-age*3.5-id);
+        float n=szum(st);
+        vec2 curl=vec2(n,szum(st.yx*1.8+vec2(11.9,age*3.0)))-.5;
+        float billow=fbm(st*1.76+curl*1.47+vec2(0.,age*1.53));
+        float turbulence=.53*n+.47*billow;
+        float mass=1.-r2;
+        if(ziarno==0.){
+            // Backlit smoke. The core is dense, the outer wisps catch the flash.
+            float f=smoothstep(.03,.71,mass+.84*(turbulence-.55))*smoothstep(0.,.26,mass);
+            float light=smoothstep(.31,.93,billow*.85+.18*uv.y+.21*mass);
+            vec3 c=mix(kol.rgb,kol2,light*light);
+            o=vec4(c*f,f)*kol.a;
+        }else if(ziarno==1.){
+            // Fire tongues advect upwards. The two noise scales shear in opposite directions.
+            float tip=.5+.5*uv.y;
+            float fuel=mass-.32*tip+1.24*(turbulence-.53)-abs(uv.x)*tip*.58;
+            float shell=smoothstep(.05,.35,fuel)*smoothstep(0.,.26,mass);
+            float heat=smoothstep(.30,.96,fuel+.14*billow);
+            vec3 c=mix(kol.rgb*.73,kol2,heat);
+            c+=vec3(.7,.57,.30)*heat*heat*heat;
+            o=vec4(c*shell+.074*kol.rgb*mass*mass,.8*shell)*kol.a;
+        }else{
+            float haze=smoothstep(.09,.8,mass+.64*(billow-.52))*mass;
+            o=vec4(mix(kol.rgb,kol2,n)*haze,.25*haze)*kol.a;
+        }
     } else if (rodz == 23) {
-        float d=length(uv);
-        float edge=abs(d-.74);
-        float halo=max(0.0,1.0-edge*3.9);
-        float disk=1.0-smoothstep(.72,.76,d);
-        float rim=1.0-smoothstep(.0,.05,edge);
-        o=vec4(kol.rgb*disk+kol2*(.49*halo*halo+rim)+.36*rim,disk+.32*(1.0-disk)*halo)*kol.a;
+        float len=max(0.,1.-abs(uv.y)),d=abs(uv.x);
+        float core=(1.-smoothstep(.0,.32,d))*len;
+        float bloom=max(0.,1.-d)*len;
+        o=vec4(kol.rgb*(bloom*bloom*.65+core)+kol2*(core*.83),.54*core)*kol.a;
     } else if (rodz >= 24) {
         // ModelOffset.y: swiatla z pikseli. Liczba to ile pikseli ma obrazek w poprzek.
         float ile = ModelOffset.y < 0.5 ? 0.0 : rodz == 40 ? 3.0 : rodz == 41 ? 9.0 : rodz == 48 ? 11.0 : rodz == 49 ? 44.0 : rodz == 50 ? 29.0 : rodz >= 54 && rodz <= 56 ? 40.0 : 0.0;

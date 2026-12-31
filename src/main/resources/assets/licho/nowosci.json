@@ -1,5 +1,23 @@
 [
  {
+  "wersja": "0.9.6",
+  "tytul": "Po starciu",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "miecz",
+    "tytul": "26 scen po trafieniu",
+    "opis": "Ogień, dym, burze i rozpad postaci. W Studiu kliknij podgląd, by powiększyć obraz lub zatrzymać animację."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Podgląd w ruchu",
+    "opis": "W launcherze naciśnij Ctrl+K i wpisz „efekty”. Strzałkami przełączysz animacje. Kliknij Zapisz, by wybrać swoją."
+   }
+  ]
+ },
+ {
   "wersja": "0.9.5",
   "tytul": "Po ostatnim ciosie",
   "bronie": false,

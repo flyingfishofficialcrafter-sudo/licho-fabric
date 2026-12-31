@@ -58,7 +58,7 @@ public final class Finisher {
             ostatni = wynik;
             s = wynik < LOSOWO ? wynik : wynik + 1;
         }
-        if (s > LOSOWO) { ZGry.pokaz(s - ZGry.OD, e); return; }
+        if (s > LOSOWO && Moduly.FIN_KLASYCZNE.v) { ZGry.pokaz(s - ZGry.OD, e); return; }
         var w = e.getDimensions(net.minecraft.world.entity.Pose.STANDING); // umierający gracz ma już wymiary leżącego
         Pokaz p = nowy(e.getX(), e.getY(), e.getZ(), w.width() / 2, w.height(), s);
         p.id = e.getId();
@@ -70,13 +70,20 @@ public final class Finisher {
         Pokaz p = P[nr++ & N - 1];
 
         p.classic=Moduly.FIN_KLASYCZNE.v; p.rodz = s; p.ziarno = (int) (Iskry.los() * 1000); p.od = Zegar.ms(); p.x = x; p.y = y; p.z = z; p.r = Math.max(.2f, r); p.h = Math.max(.4f, h);
+        if (s > LOSOWO) {
+            p.kol=0xff000000|Finale.primary(s);
+            p.kol2=0xff000000|Finale.secondary(s);
+            p.roz=Moduly.FIN_MC_ROZM.f()/100*Mth.clamp(p.h/1.8f,.55f,1.9f);
+            p.tempo=1; p.glos=Moduly.FIN_MC_GLOS.f()/100;
+        } else {
         p.kol = 0xFF000000 | Moduly.FIN_KOL[s].kolor(); p.kol2 = 0xFF000000 | Moduly.FIN_KOL2[s].kolor();
         p.roz = Moduly.FIN_ROZM[s].f() / 100 * Mth.clamp(p.h / 1.8f, .55f, 1.8f); p.tempo = 100 / Moduly.FIN_CZAS[s].f(); p.glos = Moduly.FIN_GLOS[s].f() / 100;
+        }
         p.kat = 0; p.pop = -1; p.ma = false; p.stan = null; p.id = -1; p.swiatlo = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
         return p;
     }
     /** Podgląd w menu: ciało pokonanego to model ustawiony przez podgląd. */
-    static float wOknie(double x, double y, double z, float kat) { if (Moduly.FIN_STYL.v > LOSOWO) return ZGry.wOknie(Moduly.FIN_STYL.v - ZGry.OD, x, y, z, kat); Pokaz p = nowy(x, y, z, .3f, 1.8f, Moduly.FIN_STYL.v == LOSOWO ? 0 : Moduly.FIN_STYL.v); p.kat = kat; return DLUGO[p.rodz] / p.tempo; }
+    static float wOknie(double x, double y, double z, float kat) { if (Moduly.FIN_STYL.v > LOSOWO && Moduly.FIN_KLASYCZNE.v) return ZGry.wOknie(Moduly.FIN_STYL.v - ZGry.OD, x, y, z, kat); Pokaz p = nowy(x, y, z, .3f, 1.8f, Moduly.FIN_STYL.v == LOSOWO ? 0 : Moduly.FIN_STYL.v); p.kat = kat; return duration(p) / p.tempo; }
     static Cialo.Kopia doZdjecia() { for (Pokaz p : P) if (p.rodz >= 0 && !p.ma && p.id < 0) { p.ma = true; return p.cialo; } return null; }
 
     // ------------------------------------------------------------------ prawdziwe ciało znika, zostaje jego kopia
@@ -115,6 +122,44 @@ public final class Finisher {
     private static float x, y, z, t, dt, R;
     private static Pokaz p;
 
+    private static float duration(Pokaz q) { return q.classic ? DLUGO[q.rodz] : 2.15f; }
+    private static void cinematicBody(int style,float age) {
+        if(!p.ma)return;
+        float h=p.h;
+        switch(style){
+            case 0 -> {
+                float sink=od(.36f,1.17f);
+                if(sink<1)cialo(Cialo.ZAPAD,sink,1,0,0,y+.016f,0,0,0,-h*1.2f*sink,0);
+            }
+            case 2,7 -> {
+                float cut=od(.22f,1.29f),dx=-.45f*Mth.sin(p.kat),dz=.45f*Mth.cos(p.kat);
+                if(cut<1){
+                    cialo(Cialo.CIECIE,cut,1,0,dx,.82f,dz,h*.43f,-dx*cut,.19f*cut,-dz*cut);
+                    cialo(Cialo.CIECIE,cut,1,0,-dx,-.82f,-dz,-h*.43f,dx*cut,-.19f*cut,dz*cut);
+                }
+            }
+            case 4,15,24 -> {
+                if(t<.27f)cialo(Cialo.WYPAL,0,1,0,0,0,0,0,0,0,0);
+                else if(t<1.46f)cialo(Cialo.BLYSK,li(.27f,1.46f),1,0,0,0,0,0,0,0,0);
+            }
+            case 5,14,26 -> {
+                if(t<1.46f)cialo(Cialo.WIR,li(.16f,1.46f),1,0,0,h*.53f,0,0,0,0,0);
+            }
+            case 6,22 -> {
+                float crack=li(.76f,1.85f);
+                if(t<1.85f)cialo(Cialo.LOD,crack*1.29f,od(.02f,.58f),1.42f,0,1.14f,0,4.7f,0,0,0);
+            }
+            case 10,17,19,23 -> {
+                if(t<1.62f)cialo(Cialo.DUSZA,li(.19f,1.62f),1,0,0,0,0,0,0,1.08f*age,0);
+            }
+            case 1,8,9,12,18,20,21,25 -> {
+                boolean shock=style==18||style==20;
+                float step=li(shock?.32f:.05f,shock?1.31f:1.88f);
+                if(step<1)cialo(Cialo.ROZLOT,1.81f*step,1,shock?1.7f:.72f,.24f,shock?.87f:1.43f,.03f,shock?2.45f:.14f,0,0,0);
+            }
+            default -> {if(t<1.45f)cialo(Cialo.WYPAL,li(.16f,1.45f),1,0,0,0,0,0,0,0,0);}
+        }
+    }
     static void rysuj(Matrix4f widok, long ms, float d) {
         if (!jest()) return;
         wid = widok; ile = 0; dt = d;
@@ -122,14 +167,19 @@ public final class Finisher {
         for (Pokaz q : P) {
             if (q.rodz < 0) continue;
             p = q; R = q.roz; t = (ms - q.od) / 1000f * q.tempo;
-            if (t >= DLUGO[q.rodz] || t < 0) { q.rodz = -1; q.stan = null; q.id = -1; continue; }
+            if (t >= duration(q) || t < 0) { q.rodz = -1; q.stan = null; q.id = -1; continue; }
             x = (float) (q.x - kx); y = (float) (q.y - ky); z = (float) (q.z - kz);
             if (x * x + y * y + z * z > 80 * 80) continue;
             if (!p.classic) {
-                float age=t/DLUGO[p.rodz];
-                if (p.id>=0) dzwiek(.08f,SOUNDS[p.rodz],1,.78f);
-                if (age<.29f) cialo(Cialo.WYPAL,od(.02f,DLUGO[p.rodz]*.28f),1,0,0,0,0,0,0,0,0);
-                Finale.draw(p.rodz,p.x,p.y,p.z,R,p.kat,age,p.ziarno,p.kol,p.kol2);
+                int style=q.rodz;
+                float age=t/duration(q);
+                if(p.id>=0){
+                    if(style<LOSOWO) dzwiek(style==0?.46f:.08f,SOUNDS[style],1,.78f);
+                    else if(raz(.09f))ZGry.sound(style-ZGry.OD,q.x,q.y,q.z);
+                    if(style==0)dzwiek(0,"cien",.91f,.72f);
+                }
+                cinematicBody(style,age);
+                Finale.draw(style,p.x,p.y,p.z,R,p.kat,age,p.ziarno,p.kol,p.kol2);
                 q.pop=t;
                 continue;
             }

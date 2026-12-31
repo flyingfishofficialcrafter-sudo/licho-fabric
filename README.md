@@ -1,18 +1,18 @@
 # Licho Client
 
-**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.5
+**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.6
 
 Choose a game version, manage your add-ons and customize your character in **Licho Launcher**. Once you’re in the game, press **Right Shift** to customize your HUD, equip cosmetics, set up replays or tune performance with **Licho Tune**.
 
-### Licho Client 0.9.5 for Windows, Linux and macOS
+### Licho Client 0.9.6 for Windows, Linux and macOS
 
 Extract the complete ZIP and keep the included folders together. The Linux and macOS builds require .NET Runtime 8 or later and still need testing on those systems. The Mac app is unsigned.
 
-### Navigation and combat in 0.9.5
+### Navigation and combat in 0.9.6
 
 Use Ctrl+K in the launcher to jump to a page. In the game menu, use Ctrl+F to search, the arrow keys to select a card and Enter to open it. Home and End select the first and last cards.
 
-All 26 finishers have new animations. Your selected effect stays the same. Enable Classic animations in the finisher settings to switch back. Studio only overrides the effect colour when tinting is enabled.
+All 26 finishers use the defeated character’s captured model. Fire, frost, wind and lightning affect the silhouette in different ways. Effect geometry stays client-side. In the launcher, open the Combat tab under Style, click the preview and use the arrow keys to browse. The enlarged viewer also lets you pause a clip. Your selected effect stays the same. Enable Classic animations in the finisher settings to switch back. Studio only overrides the effect colour when tinting is enabled.
 
 ### HUD controls
 
@@ -90,13 +90,15 @@ Use a graphical machine with OpenGL. If you have read and agree to the [Minecraf
 ./gradlew runClientGameTest -PacceptEula -Pmody
 ~~~
 
+Use -Dlicho.testAllFinishers=true on the game test JVM to capture the complete set and three side angles. Add -Dlicho.captureOnly=true to skip the static rendering benchmark during captures.
+
 The tests cover layout, profile import, tuning and undo, repeated teleports, rendering and finishers. RENDER lines measure a static render loop and exclude ordinary game logic. They do not predict frame rates on live servers.
 
 ## Po polsku
 
 Licho Client to launcher i klient Minecraft Java. W launcherze wybierasz wersję gry, zarządzasz dodatkami i zmieniasz wygląd postaci. Na GitHubie znajdziesz kod klienta działającego w grze. Launcher dla Windows, Linuksa i macOS jest rozwijany osobno.
 
-W wydaniu 0.9.5 rozpakuj cały ZIP launchera dla swojego systemu. Na Linuksie i macOS zainstaluj .NET Runtime 8 lub nowszy. Obie wersje czekają na testy na docelowych systemach. Aplikacja na Maca nie ma podpisu.
+W wydaniu 0.9.6 rozpakuj cały ZIP launchera dla swojego systemu. Na Linuksie i macOS zainstaluj .NET Runtime 8 lub nowszy. Obie wersje czekają na testy na docelowych systemach. Aplikacja na Maca nie ma podpisu.
 
 Naciśnij **T**, żeby przeciągnąć element HUD, tablicę wyników serwera lub uchwyt **TAB**. Kółko myszy zmienia rozmiar, a prawy przycisk przywraca ustawienie. Więcej opcji znajdziesz pod **prawym Shiftem → HUD**.
 
