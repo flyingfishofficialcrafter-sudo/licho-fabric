@@ -48,7 +48,9 @@ final class Lista {
     int piksel, gora;
     boolean pelny;
     void dopasuj(int W, int H, int sk, boolean pauza, boolean komunikat) {
-        skala = Math.min(Styl.SKALE[sk], Math.min(W / 650f, H / 720f));
+        wiersz = BELKA;
+        int miejsca = wysokosc() + 21 + 8 * 7 + (pauza ? 54 : 33) + (komunikat ? 51 : 21) + 45 + 6;
+        skala = Math.min(Styl.SKALE[sk], Math.min(W / 650f, (float)H / Math.max(720,miejsca)));
         int uw = Math.round(W / skala), uh = Math.round(H / skala);
         x = Math.max(24, Math.round(uw * .05f) / 3 * 3);
         dolY = uh - 45;

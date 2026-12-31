@@ -16,7 +16,7 @@ public final class TestListy {
                 for (int h = 240; h <= 2160; h += 5)
                     for (int i = 0; i < 3; i++) {
                         Lista q = new Lista();
-                        for (int j = 0; j < 9; j++) { if (j == 1 || j == 6 || j == 8) q.przerwa(); q.dodaj(null, "test", () -> {}); }
+                        for (int j = 0; j < (i==1?12:10); j++) { if (j == 1 || j == 6 || j == 8) q.przerwa(); q.dodaj(null, "test", () -> {}); }
                         q.dopasuj(w,h,pl.licho.Styl.skala(Math.min(h,w*3/4),1),i==1,i==2);
                         if (q.gora < 2*q.piksel || q.y + q.wysokosc() > q.dolY - (i==2 ? 51 : 21)) throw new AssertionError(w+"x"+h);
                     }

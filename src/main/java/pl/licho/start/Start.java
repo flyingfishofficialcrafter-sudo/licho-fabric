@@ -45,6 +45,7 @@ public final class Start extends TitleScreen {
         if (siec) lista.dodaj(Ikony.SERWERY, "Serwery", () -> mc.setScreen(mc.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this)));
         else powod = "To konto nie może teraz grać na serwerach.";
         if (siec && pl.licho.siec.Lobby.jest()) lista.dodaj(Ikony.DYMEK, "Party", party, () -> mc.setScreen(new pl.licho.siec.EkranParty(this)));
+        lista.dodaj(Ikony.MIECZ, "Arena Licho", () -> mc.setScreen(new pl.licho.arena.Panel(this)));
         lista.dodaj(Ikony.GRAJ, "Powtórki", () -> mc.setScreen(new pl.licho.powtorki.EkranPowtorek(this)));
         lista.przerwa();
         lista.dodaj(Ikony.LICHO, "Ustawienia Licha", () -> { mc.setScreen(Menu.naStart(this)); Dzwieki.powieka(true); });
@@ -58,7 +59,7 @@ public final class Start extends TitleScreen {
     }
 
     /** Po aktualizacji najpierw widać, co się zmieniło. Tylko raz. */
-    @Override public void tick() { super.tick(); if (lobby != pl.licho.siec.Lobby.jest() || !party.equals(pl.licho.siec.Party.podpis())) init(); if (Nowosci.poAktualizacji()) minecraft.setScreen(new Nowosci(this)); else EkranSesji.dokoncz(this); }
+    @Override public void tick() { super.tick(); if(pl.licho.arena.Arena.auto(minecraft))return; if (lobby != pl.licho.siec.Lobby.jest() || !party.equals(pl.licho.siec.Party.podpis())) init(); if (Nowosci.poAktualizacji()) minecraft.setScreen(new Nowosci(this)); else EkranSesji.dokoncz(this); }
 
     private void wroc() {
         ServerData d = new ServerData(Konfig.ostatniNazwa, Konfig.ostatniIp, ServerData.Type.OTHER);

@@ -42,6 +42,25 @@ public final class Gotowe {
         Konfig.zmieniono();
         System.out.println("[Licho] " + tryb + " / " + Minecraft.getInstance().options.renderDistance().get() + " chunks");
     }
+    public static String aktualny(){
+        return switch(System.getProperty("licho.tempo","moje")){
+            case "turbo" -> "Turbo";
+            case "sprint" -> "Sprint";
+            case "pvp" -> "PvP";
+            default -> pl.licho.Jezyk.angielski()?"Custom":"Moje";
+        };
+    }
+    public static void nastepny(){
+        zmien(switch(System.getProperty("licho.tempo","moje")){
+            case "turbo" -> "sprint"; case "sprint" -> "pvp"; case "pvp" -> "moje"; default -> "turbo";
+        });
+    }
+    public static void zmien(String t){
+        if(!java.util.Set.of("turbo","sprint","moje","pvp").contains(t))return;
+        System.setProperty("licho.tempo",t);
+        zLaunchera();
+        Minecraft.getInstance().options.broadcastOptions();
+    }
     private Gotowe() { }
 
     static JsonObject zbierz(Options o) {

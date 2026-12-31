@@ -37,6 +37,7 @@ public final class Licho implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         pierwszeUstawienia();
+        pl.licho.arena.Arena.register();
         pl.licho.bron.Bron.wczytaj();
         Moduly.start();
         Konfig.wczytaj();
@@ -91,6 +92,7 @@ public final class Licho implements ClientModInitializer {
         pl.licho.start.Tapety.takt(); Menu.takt();
         // Po powrocie z launchera peleryna i zestaw wchodzą od razu, bez ponownego uruchamiania gry.
         boolean okno = mc.isWindowActive(); if (okno && !oknoBylo) pl.licho.konto.ZLaunchera.wczytaj(); oknoBylo = okno;
+        pl.licho.arena.Arena.flush(mc);
     }
 
     private static boolean oknoBylo = true;
@@ -98,6 +100,7 @@ public final class Licho implements ClientModInitializer {
     public static boolean klawisz(Minecraft mc, int k) {
         if (mc.level == null || k == GLFW.GLFW_KEY_UNKNOWN) return false;
         if (k == Moduly.MENU_KL.v) { otworzMenu(mc); return true; }
+        if (k == GLFW.GLFW_KEY_F8) { mc.setScreen(new pl.licho.arena.Panel(null)); return true; }
         boolean cos = k == Moduly.RUCHY_KL.v && Moduly.RUCHY.wl && pl.licho.bron.Zbrojownia.pokaz();
         cos |= k == Moduly.SKRZYDLA_KL.v && pl.licho.stroj.Stroj.popis();
         if (k == Moduly.POW_KL.v && pl.licho.powtorki.Nagrywanie.znacznik("moment")) { Dzwieki.klik(); cos = true; }

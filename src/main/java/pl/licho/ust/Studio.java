@@ -29,6 +29,38 @@ public final class Studio {
     public static boolean dynamic, highlights;
     public static int target=240, sound, kills, motion;
     private static int check, seconds, lastTotems, lastPearls, lastApples, usedT,usedP,usedA;
+    private static final Path LIVE=ROOT.resolve("profil-live.txt");
+    private static String seen;
+    private static long liveStamp;
+    private static final java.util.Set<String> SWITCHES=java.util.Set.of("crowd","smart","stats","trails","low","evolve","dynamic");
+    public static boolean enabled(String k){return SWITCHES.contains(k) && on(k);}
+    public static void toggle(String key){
+        if(!SWITCHES.contains(key))return;
+        load();
+        var copy=cfg.deepCopy();
+        copy.addProperty(key,on(key)?0:1);
+        try{
+            Files.createDirectories(ROOT);
+            Konfig.podmien(INPUT,copy.toString(),true);
+            modified=-1;
+            load();
+        }catch(java.io.IOException e){
+            org.slf4j.LoggerFactory.getLogger("Licho").warn("Studio",e);
+        }
+    }
+    private static void poll(){
+        try{
+            if(!Files.isRegularFile(LIVE)||Files.size(LIVE)>128)return;
+            long timestamp=Files.getLastModifiedTime(LIVE).toMillis();
+            if(timestamp==liveStamp)return;
+            liveStamp=timestamp;
+            var msg=Files.readString(LIVE).strip();
+            if(msg.equals(seen))return;
+            seen=msg;
+            var parts=msg.split(" ");
+            if(parts.length==3 && parts[0].equals(Long.toString(ProcessHandle.current().pid())))Gotowe.zmien(parts[2]);
+        }catch(java.io.IOException ignored){}
+    }
     private static long modified=-1, begin, last, pending, prev, window;
     private static int frames, windowFrames, step, slower, faster;
     private static final int[] times=new int[131072];
@@ -110,7 +142,7 @@ public final class Studio {
     public static int finish(int chosen){return evolve && kills>=3 ? 24+((kills/3-1)%3) : chosen;}
     public static float pitch(){return sound==1?1.32f:sound==2?.76f:1;}
     public static void tick(Minecraft mc){
-        if((check++%40)==0)load();
+        if((check++%20)==0){poll();load();}
         if(mc.player==null||mc.level==null||Powtorka.trwa()){
             lastTotems=lastPearls=lastApples=-1;usedA=usedT=usedP=0;kills=0;seconds=0;return;
         }

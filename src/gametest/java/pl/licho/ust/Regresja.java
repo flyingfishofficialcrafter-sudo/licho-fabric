@@ -37,8 +37,68 @@ public final class Regresja implements FabricClientGameTest {
             etykieta, cel.width, cel.height, n, n * 1e9 / (ost - poczatek), czasy[n * 99 / 100] / 1e6);
     }
 
+    private void arena(){
+        var ready=new java.util.concurrent.atomic.AtomicBoolean();
+        for(int i=0;i<500&&!ready.get();i++){
+            c.waitTicks(4);
+            c.runOnClient(mc->ready.set(pl.licho.arena.Arena.running() && mc.player!=null && mc.screen==null));
+        }
+        if(!ready.get())throw new AssertionError("Arena did not open");
+        c.waitTicks(110);zdj("cele");
+        c.runOnClient(mc->mc.options.hideGui=true);
+        c.waitTicks(20);zdj("widok");
+        c.runOnClient(mc->mc.options.hideGui=false);
+        c.runOnClient(mc->{
+            if(mc.player.getMainHandItem().isEmpty())throw new AssertionError("Kit");
+            if(!pl.licho.Licho.klawisz(mc,org.lwjgl.glfw.GLFW.GLFW_KEY_F8))throw new AssertionError("F8");
+        });
+        c.waitTicks(5);zdj("panel");
+        c.runOnClient(mc->pl.licho.arena.Arena.enter(mc,2));
+        c.waitTicks(86);zdj("pojedynek");
+        c.waitTicks(86);
+        c.runOnClient(mc->{
+            if(mc.player.getHealth()>=20)throw new AssertionError("Guard did not attack");
+            System.out.println("ARENA ATTACK OK hp="+mc.player.getHealth());
+            pl.licho.arena.Arena.enter(mc,3);
+        });
+        c.waitTicks(85);zdj("fale");
+        c.runOnClient(mc->{
+            try{java.nio.file.Files.writeString(mc.gameDirectory.toPath().resolve("launcher/profil-live.txt"), ProcessHandle.current().pid()+" 1 sprint");}
+            catch(java.io.IOException e){throw new AssertionError(e);}
+        });
+        c.waitTicks(25);
+        c.runOnClient(mc->{
+            if(!"sprint".equals(System.getProperty("licho.tempo"))||mc.options.renderDistance().get()!=4)throw new AssertionError("live profile");
+            boolean before=Studio.enabled("crowd");
+            Studio.toggle("crowd");
+            if(before==Studio.enabled("crowd"))throw new AssertionError("Studio switch");
+            Studio.toggle("crowd");
+            System.out.println("ARENA LIVE OK");
+            mc.level.disconnect(net.minecraft.network.chat.Component.literal(""));
+            mc.disconnect(new Start(),false);
+        });
+        c.waitTicks(45);
+        c.runOnClient(mc->{
+            if(mc.getSingleplayerServer()!=null||pl.licho.arena.Arena.running())throw new AssertionError("Arena exit");
+            mc.setScreen(new Start());
+            pl.licho.start.TestListy.sprawdz(mc);
+            pl.licho.arena.Arena.enter(mc,1);
+        });
+        c.waitTicks(140);
+        c.runOnClient(mc->{
+            if(mc.player==null||!pl.licho.arena.Arena.running())throw new AssertionError("Arena rejoin");
+            System.out.println("ARENA REJOIN OK");
+            mc.level.disconnect(net.minecraft.network.chat.Component.literal(""));
+            mc.disconnect(new Start(),false);
+        });
+        c.waitTicks(30);
+    }
     @Override public void runTest(ClientGameTestContext ctx) {
         c = ctx;
+        if(Boolean.getBoolean("licho.testArena")){
+            arena();
+            return;
+        }
         var in = c.getInput();
         c.runOnClient(mc -> {
             // A launcher preset may already own the graphics snapshot. Check and close it

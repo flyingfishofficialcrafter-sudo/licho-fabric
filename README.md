@@ -1,6 +1,6 @@
 # Licho Client
 
-**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.2
+**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.3
 
 Choose a game version, manage your add-ons and customize your character in **Licho Launcher**. Once you’re in the game, press **Right Shift** to customize your HUD, equip cosmetics, set up replays or tune performance with **Licho Tune**.
 
@@ -24,7 +24,7 @@ Use a separate Minecraft 1.21.11 instance. The release was tested with Fabric Lo
 
 ## Launcher profiles
 
-In Licho Launcher 0.9.2, select the FPS button above **Play**. The client recognizes four startup choices. Window sizes apply in windowed mode.
+In Licho Launcher, select the FPS button above **Play**. The client recognizes four startup choices. Window sizes apply in windowed mode.
 
 | Profile | Window | Terrain | Trade-off |
 | --- | --- | --- | --- |
@@ -92,7 +92,13 @@ W profilu Licho FPS gra automatycznie wczytuje wszystkie 13 dodatków. Sprint up
 
 Based on Licho Client, https://licho-klient.pages.dev
 
-## Studio in 0.9.2
+## Arena and live controls in 0.9.3
+
+Choose **Arena Licho** from the game title screen. Training uses a separate local adventure world with a random folder name under saves. The launcher can start it directly with a choice of stationary targets, a melee duel or increasingly difficult waves with archers. These opponents use Minecraft mob AI. No remote server is needed.
+
+Press **F8** or open **Licho Studio** from the pause menu to change the session graphics preset and edit Studio switches without exiting the game. Selecting an arena mode starts a new round and resets your training kit. Return to the game title screen before leaving another world for training. Window dimensions and JVM flags apply at the next launch.
+
+## Studio
 
 The client can read optional local preferences from the game directory under
 `launcher/studio.json`. Without this file the game uses the in-game settings.

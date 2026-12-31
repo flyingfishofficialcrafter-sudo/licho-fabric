@@ -45,6 +45,7 @@ public final class Pauza extends PauseScreen {
         boolean sam = mc.isLocalServer(), lan = mc.hasSingleplayerServer() && !mc.getSingleplayerServer().isPublished();
         lista.dodaj(Ikony.GRAJ, "Wróć do gry", this::onClose);
         lista.przerwa();
+        lista.dodaj(Ikony.MIECZ, "Licho Studio", "F8", () -> mc.setScreen(new pl.licho.arena.Panel(this)));
         lista.dodaj(Ikony.LICHO, "Ustawienia Licha", () -> { mc.setScreen(Menu.naStart(this)); Dzwieki.powieka(true); });
         lista.dodaj(Ikony.TRYB, "Ustawienia gry", () -> mc.setScreen(new OptionsScreen(this, mc.options)));
         lista.przerwa();
