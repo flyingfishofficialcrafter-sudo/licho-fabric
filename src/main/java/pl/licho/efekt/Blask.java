@@ -168,7 +168,7 @@ public final class Blask {
         Energia.dodaj(t);
         if (Moduly.WYSOKO.wl) Powietrze.wysoko(p);
         if (Moduly.POWIETRZE.wl) Powietrze.blisko(p);
-        if (!skryj && (Moduly.SLAD.wl || Energia.smuga())) Smuga.dodaj(p, pt, t, pierwsza); else Smuga.wyczysc();
+        if (!skryj && Moduly.SLAD.wl) Smuga.dodaj(p, pt, t, pierwsza); else Smuga.wyczysc();
         Iskry.dodaj(dt); ZGry.dodaj(dt);
         wyslij(widok);
         nowych++;

@@ -133,7 +133,12 @@ public final class Wyspa extends Element {
         float p = Mth.clamp((t - rozmiarOd) / (dw * dh > zw * zh ? 140f : 110f), 0, 1); p = 1 - (1 - p) * (1 - p) * (1 - p);
         cw = Math.round((zw + (dw - zw) * p) / 2) * 2; ch = Math.round(zh + (dh - zh) * p); w = cw; h = ch;
         if (cw < 12 || ch < 12) return;
-        plakat(r, 0, 0, cw, ch);
+        boolean mini=stan==SPOKOJ && Hud.W_STYL.v!=2 && Hud.W_SPOKOJ.v<2;
+        if(!mini)plakat(r,0,0,cw,ch);
+        else if(Hud.W_STYL.v==0){
+            r.prost(0,0,cw,ch,0x990e0c09);
+            r.prost(0,0,3,ch,kolEtykiety.kolor());
+        }
         float a = Mth.clamp((t - stanOd - 45) / 100f, 0, 1);
         if (a <= .02f || stan == NIC) return;
         r.wytnij(B, B, cw - 2 * B, ch - 2 * B);
@@ -156,7 +161,9 @@ public final class Wyspa extends Element {
 
     private void zmierz(Rys r, Utwor u) {
         switch (stan) {
-            case SPOKOJ -> { String s = napisSpokoju(); szer = 15 + 28 + 15 + (s.isEmpty() ? 0 : 12 + (r.szer(s, Styl.DUZA) + 5) / 6 * 6); wys = 39; }
+            case SPOKOJ -> { String s = napisSpokoju();
+                if(Hud.W_STYL.v!=2&&Hud.W_SPOKOJ.v<2){szer=r.szer(s,Styl.DUZA)+24;wys=29;break;}
+                szer = 15 + 28 + 15 + (s.isEmpty() ? 0 : 12 + (r.szer(s, Styl.DUZA) + 5) / 6 * 6); wys = 39; }
             case MALA -> { szer = 10 + 24 + 12 + Math.min(210, r.szer(u.tytul(), Styl.DUZA)) + 14 + 22 + 14; wys = 42; }
             case DUZA -> { szer = 14 + 60 + 16 + Mth.clamp(Math.max(r.szer(u.tytul(), Styl.DUZA), r.szer(u.wykonawca(), Styl.MALA)), 130, 270) + 16 + 22 + 16; wys = 88; }
             case ZDARZENIE, SERWER -> { Zdarzenie z = KOLEJKA.peek(); String a = stan == SERWER ? "Serwer nie odpowiada" : z == null ? "" : z.tytul, b = stan == SERWER ? "Cisza od 00,0 s" : z == null ? "" : z.pod.get(); szer = 14 + 32 + 14 + Mth.clamp(Math.max(r.szer(a, Styl.DUZA), r.szer(b, Styl.MALA)), 90, 420) + 18; wys = 58; }
@@ -168,6 +175,10 @@ public final class Wyspa extends Element {
         int gl = kolEtykiety.kolor(), jasny = kolWartosci.kolor(), x0 = (cw - szer) / 2, y0 = (ch - wys) / 2;
         switch (stan) {
             case SPOKOJ -> {
+                if(Hud.W_STYL.v!=2&&Hud.W_SPOKOJ.v<2){
+                    r.cien(Styl.napis(napisSpokoju(),Styl.DUZA,r.skala),Styl.DUZA,x0+12,y0+7,Styl.alfa(jasny,a),cien.v);
+                    break;
+                }
                 if (mrugOd == 0) mrugOd = t;
                 r.oko(x0 + 15, y0 + 13, 2, Rys.mrug(mrugOd), Mth.sin(t % 600_000 / 1900f) * .8f, Styl.alfa(gl, a), Styl.alfa(Styl.CZERN, a));
                 r.duzy(napisSpokoju(), x0 + 55, y0 + 12, Styl.alfa(jasny, a));

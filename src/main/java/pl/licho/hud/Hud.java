@@ -48,6 +48,7 @@ public final class Hud {
     public static final Modul WYSPA = hud("wyspa", "Wyspa u góry", true, "Mała tabliczka na środku u góry: zegar, muzyka i to, co ważne w grze. Rozwija się, gdy coś się dzieje.", "dynamic island notch powiadomienia wiadomosci");
     public static final Opcja.Wybor W_SPOKOJ = WYSPA.wybor("spokoj", "Gdy nic się nie dzieje", 0, "Zegar", "FPS i ping", "Samo oko", "Schowaj");
     public static final Opcja.Tak W_WALKA = WYSPA.tak("walka", "Zabójstwa i Twoje totemy", true), W_EFEKT = WYSPA.tak("efekt", "Koniec mikstury", true), W_CZAT = WYSPA.tak("czat", "Ktoś pisze Twój nick", true), W_ZDJECIE = WYSPA.tak("zdjecie", "Zapisane zdjęcie", true), W_SERWER = WYSPA.tak("serwer", "Serwer nie odpowiada", true);
+    public static final Opcja.Wybor W_STYL = WYSPA.wybor("stylZegara","Styl zegara",0,"Lekki","Sam tekst","Klasyczny");
     public static final Modul MUZYKA = hud("muzyka", "Muzyka ze Spotify", true, "Na wyspie widzisz, co leci, a pod klawiszem masz okienko z przyciskami. Bez logowania: Licho pyta o to Windowsa.", "spotify piosenka utwor music song odtwarzacz");
     public static final Opcja.Klawisz M_OKNO = MUZYKA.klawisz("okno", "Otwórz okienko", org.lwjgl.glfw.GLFW.GLFW_KEY_M), M_PAUZA = MUZYKA.klawisz("pauza", "Pauza albo dalej", org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN), M_DALEJ = MUZYKA.klawisz("dalej", "Następna piosenka", org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN), M_WSTECZ = MUZYKA.klawisz("wstecz", "Poprzednia piosenka", org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN);
     public static final Opcja.Tak M_DUZE = MUZYKA.tak("duze", "Rozwiń wyspę przy nowej piosence", true), M_KOLOR = MUZYKA.tak("kolor", "Kolory z okładki", true), M_WSZYSTKO = MUZYKA.tak("wszystko", "Także z przeglądarki i innych programów", false);
@@ -87,7 +88,7 @@ public final class Hud {
     static { Paski.ustaw(ZYCIE, GLOD, PANCERZ, POWIETRZE, DOSW); }
     public static final Modul TABLICA = hud("tablica", "Tablica wyników", true, "Tablica z serwera po prawej stronie.", "scoreboard sidebar");
     public static final Opcja.Tak TAB_UKRYJ = TABLICA.tak("ukryj", "Schowaj całkiem", false);
-    public static final Opcja.Liczba TAB_SKALA = TABLICA.liczba("skala", "Wielkość", 40, 120, 5, 100, "%"), TAB_Y = TABLICA.liczba("y", "Przesuń w pionie", -200, 200, 5, 0, "");
+    public static final Opcja.Liczba TAB_SKALA = TABLICA.liczba("skala", "Wielkość", 30, 150, 5, 100, "%"), TAB_Y = TABLICA.liczba("y", "Przesuń w pionie", -200, 200, 5, 0, "");
 
     private static final long[] LEWE = new long[64], PRAWE = new long[64];
     private static int li, pi;
@@ -396,7 +397,23 @@ public final class Hud {
         budujElementy();
     }
 
+    public static final Opcja.Liczba TAB_X=TABLICA.liczba("x","Odstęp od prawej",0,95,1,0,"%");
+    public static final Opcja.Liczba TAB_PION=TABLICA.liczba("pion","Dodatkowe przesunięcie",-50,50,1,0,"%");
+    public static final Modul GRACZE=hud("listatab","Lista graczy TAB",true,"Zmień wielkość i miejsce listy graczy.","player list tab ping");
+    public static final Opcja.Liczba GR_SKALA=GRACZE.liczba("skala","Wielkość",30,150,5,100,"%"),
+        GR_X=GRACZE.liczba("x","Poziomo",-48,48,1,0,"%"),GR_Y=GRACZE.liczba("y","Od góry",0,88,1,0,"%");
+    public static final Opcja.Tak GR_UKRYJ=GRACZE.tak("ukryj","Schowaj listę",false);
+    public static final Modul CZAT_HUD=hud("czathud","Przesuwanie HUD na czacie",true,"T otwiera czat. Przeciągnij element, kółkiem zmień rozmiar, prawym przywróć ustawienia.","chat drag resize");
+    static {
+        TABLICA.akcja("Przywróć położenie i rozmiar",()->ChatHud.reset(true));
+        GRACZE.akcja("Przywróć położenie i rozmiar",()->ChatHud.reset(false));
+    }
     public static void rejestruj() {
+        ChatHud.register();
+        HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST,old->(g,d)->{
+            if(!GRACZE.wl){old.render(g,d);return;}
+            if(!GR_UKRYJ.v)ChatHud.transformed(g,false,()->old.render(g,d));
+        });
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Styl.id("hud"), Hud::rysuj);
         HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, Styl.id("ostrzezenie"), Ostrzezenia::rysuj);
         HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, stary -> (g, d) -> Wyspa.boss(g, () -> stary.render(g, d)));
@@ -409,25 +426,19 @@ public final class Hud {
         HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, stary -> (g, d) -> {
             if (!TABLICA.wl) { stary.render(g, d); return; }
             if (TAB_UKRYJ.v) return;
-            float s = TAB_SKALA.f() / 100;
-            if (s == 1 && TAB_Y.v == 0) { stary.render(g, d); return; }
-            g.pose().pushMatrix();
-            g.pose().translate(g.guiWidth(), g.guiHeight() / 2f - TAB_Y.f() / 2);
-            g.pose().scale(s, s);
-            g.pose().translate(-g.guiWidth(), -g.guiHeight() / 2f);
-            stary.render(g, d);
-            g.pose().popMatrix();
+            tabNowa=0;
+            ChatHud.transformed(g,true,()->stary.render(g,d));
         });
     }
 
     /** Gdzie w pikselach okna stoi tablica wyników serwera i kiedy była ostatnio narysowana. */
-    private static float tabX0, tabY0, tabX1, tabY1;
-    private static long tabKiedy, tabNowa;
+    static float tabX0, tabY0, tabX1, tabY1;
+    static long tabKiedy, tabNowa;
     public static void tablica(GuiGraphics g, int x0, int y0, int x1, int y1) {
         int gs = MC.getWindow().getGuiScale();
         var a = g.pose().transformPosition(x0, y0, new org.joml.Vector2f()).mul(gs); var b = g.pose().transformPosition(x1, y1, new org.joml.Vector2f()).mul(gs);
         long n = System.nanoTime();
-        if (n - tabNowa > 1_000_000L) { tabX0 = a.x; tabY0 = a.y; tabX1 = b.x; tabY1 = b.y; } else { tabX0 = Math.min(tabX0, a.x); tabY0 = Math.min(tabY0, a.y); tabX1 = Math.max(tabX1, b.x); tabY1 = Math.max(tabY1, b.y); }
+        if (tabNowa==0) { tabX0 = a.x; tabY0 = a.y; tabX1 = b.x; tabY1 = b.y; } else { tabX0 = Math.min(tabX0, a.x); tabY0 = Math.min(tabY0, a.y); tabX1 = Math.max(tabX1, b.x); tabY1 = Math.max(tabY1, b.y); }
         tabNowa = n; tabKiedy = n;
     }
     /** Zbroja, klawisze i reszta prawej strony stają obok tablicy serwera, a nie na niej. */

@@ -29,7 +29,7 @@ public final class Energia {
     static void wyczysc() { java.util.Arrays.fill(od, 0); pelny = false; bieg = 0; }
     static boolean jest() { if (!Moduly.ENERGIA.wl) return false; if (pelny) return true; for (long l : od) if (l != 0) return true; return false; }
     /** Rozpędzony na tyle, że zwykła smuga zmienia się w ślad pazurów. */
-    static boolean smuga() { return pelny && Moduly.ENERGIA.wl && Moduly.ENE_SMUGA.v; }
+    static boolean smuga() { return pelny && Moduly.SLAD.wl && Moduly.ENERGIA.wl && Moduly.ENE_BIEG.v && Moduly.ENE_SMUGA.v; }
     private static int ktory() { return Moduly.ENE_STYL.v == 3 ? kolejny++ % 3 : Moduly.ENE_STYL.v; }
     static int kolor() { return 0xFF000000 | Moduly.ENE_KOL.kolor(); }
     static int drugiKolor() { return drugi(Moduly.ENE_KOL2_WL, Moduly.ENE_KOL2, kolor()); }

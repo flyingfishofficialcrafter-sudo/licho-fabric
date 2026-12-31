@@ -23,6 +23,7 @@ public abstract class Element {
     public int w = 40, h = 15;
     /** Ostatnie położenie w pikselach okna. */
     public float px, py, pw, ph;
+    boolean visible;
     private long nastepne;
 
     protected Element(Modul m, int kx, int ky, int dx, int dy) {
@@ -49,7 +50,8 @@ public abstract class Element {
 
     final void klatka(Rys r, net.minecraft.client.gui.GuiGraphics g, int baza, int oknoW, int oknoH, long teraz, boolean ustawianie) {
         if (teraz >= nastepne) { nastepne = teraz + coIleMs(); odswiez(); }
-        if (!ustawianie && !pokaz()) return;
+        visible=ustawianie || pokaz();
+        if (!visible) return;
         int sk = Math.clamp(baza + rozmiar.v - 1, 0, Styl.SKALE.length - 1);
         float s = Styl.SKALE[sk], sb = Styl.SKALE[baza];
         int m = tlo.v > 0 ? 8 : 0;

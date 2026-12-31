@@ -63,7 +63,7 @@ public final class Moduly {
     public static final Liczba ENE_ROZM = ENERGIA.liczba("rozm", "Wielkość znaku", .4, 2, .1, 1, "×"), ENE_CZAS = ENERGIA.liczba("czas", "Czas znaku", .3, 1.5, .05, .75, " s").gdyTak(() -> ENE_CIOS.v);
     public static final Tak ENE_BIEG = ENERGIA.tak("bieg", "Ładowanie w biegu", true);
     public static final Liczba ENE_LADUJ = ENERGIA.liczba("laduj", "Ile trzeba biec", .5, 5, .5, 1.5, " s").gdyTak(() -> ENE_BIEG.v);
-    public static final Tak ENE_SMUGA = ENERGIA.tak("smuga", "Smuga zmienia się w pazury z prądem", true).gdyTak(() -> ENE_BIEG.v), ENE_ODCISK = ENERGIA.tak("odcisk", "Znaki wypalone w ziemi", true).gdyTak(() -> ENE_BIEG.v), ENE_START = ENERGIA.tak("start", "Dźwięk naładowania", true).gdyTak(() -> ENE_BIEG.v);
+    public static final Tak ENE_SMUGA = ENERGIA.tak("smugaBieg", "Zastąp smugę pazurami po naładowaniu", false).gdyTak(() -> ENE_BIEG.v), ENE_ODCISK = ENERGIA.tak("odcisk", "Znaki wypalone w ziemi", true).gdyTak(() -> ENE_BIEG.v), ENE_START = ENERGIA.tak("start", "Dźwięk naładowania", true).gdyTak(() -> ENE_BIEG.v);
     public static final Liczba ENE_CO = ENERGIA.liczba("co", "Co ile kratek znak", 3, 20, 1, 7, "").gdyTak(() -> ENE_BIEG.v && ENE_ODCISK.v), ENE_ZOSTAJE = ENERGIA.liczba("zostaje", "Jak długo zostaje", .5, 5, .5, 2, " s").gdyTak(() -> ENE_BIEG.v && ENE_ODCISK.v);
     public static final Kolor ENE_KOL = ENERGIA.kolor("kolor", "Kolor", 0xFF);
     public static final Tak ENE_KOL2_WL = ENERGIA.tak("kolor2wl", "Własny kolor brzegu", false);

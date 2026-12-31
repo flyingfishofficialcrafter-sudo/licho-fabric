@@ -1,5 +1,7 @@
 package pl.licho.ust;
 
+import pl.licho.hud.ChatHud;
+import pl.licho.hud.Hud;
 import java.util.Arrays;
 import java.util.Locale;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -45,6 +47,34 @@ public final class Regresja implements FabricClientGameTest {
         }
         if(!ready.get())throw new AssertionError("Arena did not open");
         c.waitTicks(110);zdj("cele");
+        c.runOnClient(mc->{
+            var server=mc.getSingleplayerServer();
+            server.execute(()->{
+                for(String cmd:new String[]{"scoreboard objectives add trainer dummy Licho","scoreboard objectives setdisplay sidebar trainer","scoreboard players set Arena trainer 10"})
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),cmd);
+            });
+            mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen("",false));
+        });
+        c.waitTicks(10);
+        c.runOnClient(mc->{
+            var s=mc.screen;
+            if(ChatHud.press(s,10,s.height-6,0))throw new AssertionError("Chat stolen");
+            if(!ChatHud.resize(s,s.width/2,31,-1)||Hud.GR_SKALA.i()!=95)throw new AssertionError("TAB zoom");
+            if(!ChatHud.press(s,s.width/2,31,0))throw new AssertionError("TAB drag");
+            ChatHud.move(s,s.width*.7,50);
+            if(Hud.GR_X.i()<17)throw new AssertionError("TAB position");
+            boolean board=false;
+            for(int y=30;y<s.height-20;y++)
+                if(ChatHud.resize(s,s.width-9,y,-1)&&Hud.TAB_SKALA.i()==95){board=true;break;}
+            if(!board)throw new AssertionError("Scoreboard zoom");
+            System.out.println("[Licho] HUD drag and resize OK");
+        });
+        c.waitTicks(5);zdj("chat-hud");
+        c.runOnClient(mc->{
+            mc.setScreen(null);
+            var server=mc.getSingleplayerServer();
+            server.execute(()->server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"scoreboard objectives remove trainer"));
+        });
         c.runOnClient(mc->mc.options.hideGui=true);
         c.waitTicks(20);zdj("widok");
         c.runOnClient(mc->mc.options.hideGui=false);

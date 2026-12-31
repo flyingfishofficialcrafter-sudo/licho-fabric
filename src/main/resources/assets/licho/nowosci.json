@@ -1,5 +1,28 @@
 [
  {
+  "wersja": "0.9.4",
+  "tytul": "HUD po Twojemu",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "tryb",
+    "tytul": "Przeciągaj na czacie",
+    "opis": "Naciśnij T i przesuń elementy HUD. Kółko zmienia wielkość, a prawy przycisk przywraca ustawienie."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Tablica i TAB",
+    "opis": "Zmień skalę i położenie tablicy wyników oraz listy graczy niezależnie."
+   },
+   {
+    "znak": "blyskawica",
+    "tytul": "Stała smuga",
+    "opis": "Energia zmienia smugę po biegu tylko na Twoje życzenie."
+   }
+  ]
+ },
+ {
   "wersja": "0.9.3",
   "tytul": "Arena Licho",
   "bronie": false,
