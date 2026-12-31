@@ -42,7 +42,7 @@ public final class Dzwieki {
         }
     }
     public static void bron(String n, float wys, float glos) { graj("bron." + n, SoundSource.PLAYERS, wys, glos * Moduly.BRON_DZW.f() / 100); }
-    public static void licho(String n, float wys, float glos) { graj(n, SoundSource.UI, wys, glos); }
+    public static void licho(String n, float wys, float glos) { if (pl.licho.ust.Studio.sound!=3) graj(n, SoundSource.UI, wys * pl.licho.ust.Studio.pitch(), glos); }
     public static void pogoda(String n, float wys, float glos) { graj(n, SoundSource.WEATHER, wys, glos); }
     /** Otwarcie menu klienta. */
     public static void powieka(boolean otwiera) { if (Moduly.MENU_DZW.v) licho(otwiera ? "otworz" : "wylacz", 1, 1); }

@@ -48,7 +48,7 @@ public final class Finisher {
     // ------------------------------------------------------------------ początek
     public static boolean pasuje(LivingEntity e) { return Moduly.FINISHER.wl && (!Moduly.FIN_GRACZE.v || e instanceof Player) && !Potoki.SWIATLO.zle; }
     public static void start(LivingEntity e) {
-        int s = Moduly.FIN_STYL.v;
+        int s = pl.licho.ust.Studio.finish(Moduly.FIN_STYL.v);
         if (s == LOSOWO) {
             // Losuj tylko raz, z pominięciem ostatnio wyświetlonej animacji.
             int ile = LOSOWO + ZGry.ZABOJSTWA.length;

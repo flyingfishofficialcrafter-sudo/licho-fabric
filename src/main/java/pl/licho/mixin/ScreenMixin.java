@@ -14,10 +14,21 @@ import pl.licho.ust.Moduly;
 
 @Mixin(Screen.class)
 abstract class ScreenMixin {
+    @org.spongepowered.asm.mixin.Unique private long licho$wejscie;
+    @org.spongepowered.asm.mixin.Unique private boolean licho$ruch;
     @Inject(method = "renderWithTooltipAndSubtitles", at = @At("HEAD"))
-    private void licho$klatka(GuiGraphics g, int x, int y, float d, CallbackInfo ci) { licho$bylo = false; if ((Object) this instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) Okna.otwarte((Screen) (Object) this); if (Moduly.NAJAZD.wl) Najazd.ramka(); }
+    private void licho$klatka(GuiGraphics g, int x, int y, float d, CallbackInfo ci) { licho$bylo = false; if ((Object) this instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) Okna.otwarte((Screen) (Object) this);
+        if(pl.licho.ust.Studio.motion!=0 && (Object)this instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>){
+            long now=System.nanoTime(); if(licho$wejscie==0)licho$wejscie=now;
+            float w=1-(now-licho$wejscie)/160000000f;
+            if(w>0){
+                licho$ruch=true;g.pose().pushMatrix();
+                g.pose().translate(pl.licho.ust.Studio.motion==2?-16*w*w:0,pl.licho.ust.Studio.motion==1?14*w*w:0);
+            }
+        }
+        if (Moduly.NAJAZD.wl) Najazd.ramka(); }
     @Inject(method = "renderWithTooltipAndSubtitles", at = @At("RETURN"))
-    private void licho$iskry(GuiGraphics g, int x, int y, float d, CallbackInfo ci) { Okna.napisy = false; if (Moduly.NAJAZD.wl) Najazd.rysujIskry(g); }
+    private void licho$iskry(GuiGraphics g, int x, int y, float d, CallbackInfo ci) { if(licho$ruch){g.pose().popMatrix();licho$ruch=false;} Okna.napisy = false; if (Moduly.NAJAZD.wl) Najazd.rysujIskry(g); }
 
     /** Gra pozwala rozmyć obraz raz na klatkę, a wąski ekwipunek z księgą rysuje tło dwa razy. */
     @org.spongepowered.asm.mixin.Unique private static boolean licho$bylo;

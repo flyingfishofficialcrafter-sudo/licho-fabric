@@ -29,11 +29,44 @@ import pl.licho.ust.Moduly;
 
 @Mixin(GameRenderer.class)
 abstract class GameRendererMixin {
+    @org.spongepowered.asm.mixin.Unique
+    private com.mojang.blaze3d.pipeline.TextureTarget licho$obraz;
+    @org.spongepowered.asm.mixin.Unique
+    private void licho$zwolnij() {
+        if (licho$obraz != null) { licho$obraz.destroyBuffers(); licho$obraz=null; }
+    }
+
+    @Inject(method="close",at=@At("HEAD"))
+    private void licho$koniec(CallbackInfo ci){licho$zwolnij();}
+
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method="render",at=@At(value="INVOKE",
+        target="Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V"))
+    private void licho$skala(GameRenderer r, DeltaTracker tracker,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+        int percent=pl.licho.ust.Studio.scale();
+        var out=minecraft.getMainRenderTarget();
+        if(percent>=100 || minecraft.screen!=null || minecraft.level==null || Shadery.wl() ||
+           pl.licho.Plotno.inne!=null || pl.licho.powtorki.Powtorka.trwa() || out.width<854 || out.height<480){
+            if(percent>=100)licho$zwolnij();
+            original.call(r,tracker); return;
+        }
+        int w=out.width*percent/100,h=out.height*percent/100;
+        if(licho$obraz==null || licho$obraz.width!=w || licho$obraz.height!=h){
+            licho$zwolnij();
+            licho$obraz=new com.mojang.blaze3d.pipeline.TextureTarget("Licho Studio",w,h,true);
+        }
+        com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder()
+            .clearColorAndDepthTextures(licho$obraz.getColorTexture(),0xff000000,licho$obraz.getDepthTexture(),1);
+        pl.licho.Plotno.inne=licho$obraz;
+        try { original.call(r,tracker); } finally { pl.licho.Plotno.inne=null; }
+        licho$obraz.blitAndBlendToTexture(out.getColorTextureView());
+    }
+
     @Shadow @Final private Camera mainCamera;
     @Shadow @Final Minecraft minecraft;
 
     @Inject(method = "render", at = @At("HEAD"))
-    private void licho$klatka(DeltaTracker d, boolean b, CallbackInfo ci) { pl.licho.Pismo.klatka(minecraft); Shadery.klatka(); Hud.klatka(); pl.licho.szybko.Straz.klatka(minecraft); pl.licho.szybko.Scianki.klatka(minecraft); pl.licho.szybko.Tlum.klatka(minecraft); pl.licho.szybko.Kolejka.klatka(); PamiecHud.klatka(minecraft); }
+    private void licho$klatka(DeltaTracker d, boolean b, CallbackInfo ci) { pl.licho.Pismo.klatka(minecraft); Shadery.klatka(); pl.licho.ust.Studio.frame(minecraft); Hud.klatka(); pl.licho.szybko.Straz.klatka(minecraft); pl.licho.szybko.Scianki.klatka(minecraft); pl.licho.szybko.Tlum.klatka(minecraft); pl.licho.szybko.Kolejka.klatka(); PamiecHud.klatka(minecraft); }
     /** Gdy tapeta zakrywa cały ekran, świat i HUD pod nią nie są rysowane. */
     @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true)
     private boolean licho$zaslonieta(boolean swiat) { pl.licho.gui.Okna.klatka(minecraft); return swiat && !pl.licho.gui.Okna.zaslania(); }

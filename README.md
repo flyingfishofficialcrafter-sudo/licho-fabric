@@ -1,6 +1,6 @@
 # Licho Client
 
-**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.2-rc.4
+**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.2
 
 Choose a game version, manage your add-ons and customize your character in **Licho Launcher**. Once you’re in the game, press **Right Shift** to customize your HUD, equip cosmetics, set up replays or tune performance with **Licho Tune**.
 
@@ -24,7 +24,7 @@ Use a separate Minecraft 1.21.11 instance. The release was tested with Fabric Lo
 
 ## Launcher profiles
 
-In Licho Launcher 0.9.2 RC4, select the FPS button above **Play**. The client recognizes four startup choices. Window sizes apply in windowed mode.
+In Licho Launcher 0.9.2, select the FPS button above **Play**. The client recognizes four startup choices. Window sizes apply in windowed mode.
 
 | Profile | Window | Terrain | Trade-off |
 | --- | --- | --- | --- |
@@ -91,3 +91,18 @@ W profilu Licho FPS gra automatycznie wczytuje wszystkie 13 dodatków. Sprint up
 [GPL-3.0-only](LICENSE) with [additional terms](ADDITIONAL-TERMS.txt). Keep credit, mark modifications and provide corresponding source when distributing covered binaries. See [TRADEMARKS.md](TRADEMARKS.md) and licencje for attribution and font licenses.
 
 Based on Licho Client, https://licho-klient.pages.dev
+
+## Studio in 0.9.2
+
+The client can read optional local preferences from the game directory under
+`launcher/studio.json`. Without this file the game uses the in-game settings.
+Only enable recording if all participants agree. Replay highlights keep the
+entire recording and add a marker eight seconds before a kill. Delete old
+recordings from the replay menu to free space.
+
+The FPS test needs five seconds of warmup and 30 seconds in the foreground
+with no menus open. Repeat a route at the same resolution and render distance.
+1% low uses the mean duration of the slowest 1% of frames. The optional
+world scale and shorter GPU queue can cost throughput. Both are opt-in.
+Local history retains the latest 24 runs and up to 100 combat summaries.
+Item deltas include dropped items. Client hit estimates can differ from server results.

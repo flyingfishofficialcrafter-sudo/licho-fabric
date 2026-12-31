@@ -99,9 +99,11 @@ public final class NaPostaci {
             wart(cios, t, V);
             moc = gladko(t / .05f) * gladko((dl - t) / .16f);
             float b = V[5] * RAD * moc * z;
+            if(pl.licho.ust.Studio.motion==2) b+=.22f*Mth.sin((float)Math.PI*t/dl)*moc*z;
             m.body.yRot = b;
             m.rightArm.z = Mth.sin(b) * 5; m.rightArm.x = -Mth.cos(b) * 5; m.leftArm.z = -Mth.sin(b) * 5; m.leftArm.x = Mth.cos(b) * 5;
             r.xRot = Mth.lerp(moc, r.xRot, V[0] * RAD); r.yRot = Mth.lerp(moc, r.yRot, V[1] * RAD * z + b); r.zRot = Mth.lerp(moc, r.zRot, V[2] * RAD * z);
+            if(pl.licho.ust.Studio.motion==1) r.zRot+=.48f*Mth.sin(6.283185f*t/dl)*moc*z;
             // druga ręka odchodzi do tyłu dla równowagi
             ModelPart l = prawa ? m.leftArm : m.rightArm;
             if (a.leftArmPose == HumanoidModel.ArmPose.EMPTY || !prawa) { l.xRot = Mth.lerp(moc * .8f, l.xRot, -.35f - b * z * .9f); l.zRot -= moc * .22f * z; }

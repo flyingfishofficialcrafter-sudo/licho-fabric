@@ -1,78 +1,24 @@
 [
  {
-  "wersja": "0.9.2-rc.4",
-  "tytul": "Profile FPS",
+  "wersja": "0.9.2",
+  "tytul": "Studio Licha",
   "bronie": false,
   "stroj": false,
   "zmiany": [
    {
     "znak": "blyskawica",
-    "tytul": "Turbo i Sprint",
-    "opis": "W launcherze Licho wybierz profil nad przyciskiem Graj. Turbo zmniejsza zasięg świata do 3 chunków i ogranicza detale w tłumie."
+    "tytul": "Wydajność",
+    "opis": "Zmierz 30 sekund gry. Wyniki, płynność i porównanie ostatnich prób znajdziesz w Studio w launcherze."
    },
    {
     "znak": "gracz",
+    "tytul": "Wygląd i walki",
+    "opis": "Dobierz zestaw HUD, skrzydła, broń i finisher. Zobacz historię walk i przećwicz celność w launcherze."
+   },
+   {
+    "znak": "blyskawica",
     "tytul": "Licho Tune",
-    "opis": "Wciśnij prawy Shift i otwórz FPS. W czacie Tune wpisz „Sprzęt”, „Sprint” albo „Cofnij”."
-   }
-  ]
- },
- {
-  "wersja": "0.9.2-rc.3",
-  "tytul": "Licho Sprint",
-  "bronie": false,
-  "stroj": false,
-  "zmiany": [
-   {
-    "znak": "blyskawica",
-    "tytul": "Sprint • najwyższe FPS",
-    "opis": "Wpisz Sprint w czacie Tune. Od 8 m moby mają uproszczone zbroje. Gracze zachowują cały ekwipunek. Zasięg skrzyń to 12 m."
-   },
-   {
-    "znak": "gracz",
-    "tytul": "Licho Tune",
-    "opis": "Wpisz „cofnij” po zmianie w czacie albo wybierz inny profil w zakładce FPS."
-   }
-  ]
- },
- {
-  "wersja": "0.9.2-rc.2",
-  "tytul": "Licho Tune i Arena",
-  "bronie": false,
-  "stroj": false,
-  "zmiany": [
-   {
-    "znak": "blyskawica",
-    "tytul": "Na Twoim sprzęcie",
-    "opis": "Otwórz Licho Tune w zakładce FPS. Wybierz priorytet, kolory i ilość ruchu. Model dopasuje płynność podczas gry."
-   },
-   {
-    "znak": "gracz",
-    "tytul": "Arena i tłum",
-    "opis": "W dziale FPS ogranicz odległe detale i liczbę modeli w stosach przedmiotów. Ustawienia możesz cofnąć."
-   }
-  ]
- },
- {
-  "wersja": "0.9.2-rc.1",
-  "tytul": "Turniej i trzy finishery",
-  "bronie": false,
-  "stroj": false,
-  "zmiany": [
-   {
-    "znak": "blyskawica",
-    "tytul": "Tryb Turniej",
-    "opis": "Prawy Shift → FPS → Gotowe ustawienia. Wrócisz do swoich ustawień przyciskiem na dole."
-   },
-   {
-    "znak": "gracz",
-    "tytul": "Po ostatnim trafieniu",
-    "opis": "Wybierz Zaćmienie, Kwiat lotosu albo Bliźniacze komety w ustawieniach Finishera."
-   },
-   {
-    "znak": "tryb",
-    "tytul": "Menu i stabilność",
-    "opis": "Poprawione odstępy na ekranie startowym, import profili i obsługa znikających sekcji w Sodium 0.8.12."
+    "opis": "Profil startowy ustawisz nad przyciskiem Graj. Szczegóły zmienisz w grze pod prawym Shiftem."
    }
   ]
  },

@@ -45,6 +45,7 @@ public final class Walka {
         if (pl.licho.Zegar.ms() - wRuch < 12_000) wCiosy++;
     }
     private static void koniecWalki(boolean wygrana, String kto) {
+        if(wRuch!=0) pl.licho.ust.Studio.fight(wygrana,wTraf,wCiosy,wKryt,wCombo,wObr,pl.licho.Zegar.ms()-wOd);
         if (wTraf >= 2 && pl.licho.hud.Hud.WYNIK.wl) pl.licho.hud.Podsumowanie.pokazWynik(wygrana, kto, wTraf, wCiosy, wKryt, wCombo, wObr, pl.licho.Zegar.ms() - wOd);
         wRuch = 0;
     }
@@ -111,7 +112,7 @@ public final class Walka {
         for (int i = 0; i < OFIARY.length; i++) {
             if (!(OFIARY[i] instanceof LivingEntity e)) continue;
             if (e.isDeadOrDying()) {
-                if (t - KIEDY[i] < 5000) { pl.licho.bron.Zbrojownia.zabojstwo(); Dzwieki.zabojstwo(); }
+                if (t - KIEDY[i] < 5000) { if (!pl.licho.powtorki.Powtorka.trwa()) pl.licho.ust.Studio.kills++; pl.licho.bron.Zbrojownia.zabojstwo(); Dzwieki.zabojstwo(); }
                 if (t - KIEDY[i] < 5000 && e instanceof Player) pl.licho.powtorki.Nagrywanie.znacznik("zabojstwo");
                 if (t - KIEDY[i] < 5000 && e instanceof Player) pl.licho.hud.Wyspa.zabojstwo(e.getName().getString(), wTraf, wKryt);
                 if (t - KIEDY[i] < 5000 && (e instanceof Player || pl.licho.hud.Podsumowanie.moby.v)) koniecWalki(true, e.getName().getString());

@@ -107,6 +107,7 @@ public final class Nagrywanie {
         catch (RuntimeException e) { LOG.debug("Pakiet {} nie wejdzie do powtórki", p.type()); }
         finally { b.release(); }
     }
+    public static void zatrzymaj() { Nagrywanie n=teraz; if(n!=null)koniec(n.pol); }
     public static void koniec(Connection c) { Nagrywanie n = teraz; if (n != null && n.pol == c) { n.koniec = true; teraz = null; } }
 
     /** Raz na tick: gdzie stoi postać, co trzyma i czym bije. Serwer nie odsyła tego grze z powrotem. */
@@ -163,7 +164,13 @@ public final class Nagrywanie {
     public static void cios(Entity e) { Nagrywanie n = teraz; if (n != null) n.wpis(CIOS, ByteBuffer.allocate(4).putInt(e.getId()).array()); }
     public static boolean znacznik(String co) {
         Nagrywanie n = teraz; if (n == null || n.opis.uuid == null) return false;
-        Opis.Znacznik z = new Opis.Znacznik(); z.t = n.czas(); z.co = co; synchronized (n.opis) { n.opis.znaczniki.add(z); } return true;
+        Opis.Znacznik z = new Opis.Znacznik(); z.t = n.czas(); z.co = co; synchronized (n.opis) { n.opis.znaczniki.add(z);
+            if ("zabojstwo".equals(co) && pl.licho.ust.Studio.highlights){
+                n.opis.zachowaj=true;
+                Opis.Znacznik clip=new Opis.Znacznik();clip.t=Math.max(0,z.t-8000);clip.co="klip";
+                n.opis.znaczniki.add(n.opis.znaczniki.size()-1,clip);
+            }
+        } return true;
     }
 
     private void pisz() {
