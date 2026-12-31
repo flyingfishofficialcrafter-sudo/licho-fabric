@@ -261,6 +261,11 @@ public final class Podglad {
         float koniec = m == Moduly.OKO ? .98f : m == Moduly.ZNACZNIK ? .95f : m == Moduly.CZASTKI ? .70f : m == Moduly.BLYSK ? .60f : .64f;
         if (s == Scena.WALKA && m != Moduly.HITBOXY && m != Moduly.MALO) return kroki(koniec, .04f, 0, .47f);
         if (s == Scena.BIEG) return kroki(m == Moduly.KREGI ? 2.16f : 2.3f, .05f, 0);
+        if (s == Scena.FINISHER && !Moduly.FIN_KLASYCZNE.v) {
+            int id=Moduly.FIN_STYL.v;
+            float seconds=id>11?.94f:.84f*Moduly.FIN_CZAS[id==11?0:id].f()/100;
+            return kroki(.45f+seconds,.045f,0,.43f,.47f);
+        }
         if (s == Scena.FINISHER && Moduly.FIN_STYL.v > 11) return kroki(.45f + pl.licho.efekt.ZGry.CHWILA[Moduly.FIN_STYL.v - 12], .045f, 0, .43f, .47f);
         if (s == Scena.FINISHER) return kroki(.45f + FIN_CHWILA[Math.min(10, Moduly.FIN_STYL.v == 11 ? 0 : Moduly.FIN_STYL.v)] * Moduly.FIN_CZAS[Math.min(10, Moduly.FIN_STYL.v == 11 ? 0 : Moduly.FIN_STYL.v)].f() / 100, .045f, 0, .43f, .47f);
         // Skóra, obrys, peleryna i rogi nie zostawiają śladów, więc wystarczy im parę klatek.

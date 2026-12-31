@@ -23,12 +23,19 @@ public final class Sprint {
         EntityRenderState stan;
     }
     private final IdentityHashMap<Entity,Wpis> pamiec = new IdentityHashMap<>();
+    private final Wpis[] pool = new Wpis[512];
+    private int used;
+    private void recycle() {
+        for (int i=0; i<used; i++) pool[i].stan = null;
+        used = 0;
+        pamiec.clear();
+    }
     private Object swiat;
     private long teraz;
     private boolean aktywny;
     private int takt;
     public void wyczysc() {
-        pamiec.clear();
+        recycle();
         swiat = null;
         aktywny = false;
     }
@@ -38,7 +45,7 @@ public final class Sprint {
                 && mc.getOverlay() == null && !Shadery.wl() && !mc.getDebugOverlay().showDebugScreen();
         int t = mc.gui.getGuiTicks();
         if (mc.level != swiat || !aktywny || t != takt || !Moduly.ARENA_CACHE.v) {
-            if (!pamiec.isEmpty()) pamiec.clear();
+            if (!pamiec.isEmpty()) recycle();
             swiat = mc.level;
             takt = t;
         }
@@ -55,10 +62,16 @@ public final class Sprint {
             return gra.call(renderer, e, pt);
         boolean prosty = Moduly.ARENA_SPRINT.v && e instanceof Enemy && d > (Gotowe.turbo ? 25 : 64);
         Wpis w = null;
-        if (Moduly.ARENA_CACHE.v && pamiec.size() < 512 && mob.getDeltaMovement().horizontalDistanceSqr() < 1e-8
+        if (Moduly.ARENA_CACHE.v && mob.getDeltaMovement().horizontalDistanceSqr() < 1e-8
                 && e.xo == e.getX() && e.yo == e.getY() && e.zo == e.getZ()) {
-            w = pamiec.computeIfAbsent(e, unused -> new Wpis());
-            if (w.stan != null && w.tick == e.tickCount && prosty == w.prosty && teraz - w.czas < (Gotowe.turbo ? 16_000_000L : 8_000_000L)) {
+            w = pamiec.get(e);
+            if (w == null && used < pool.length) {
+                w = pool[used];
+                if (w == null) pool[used] = w = new Wpis();
+                used++;
+                pamiec.put(e, w);
+            }
+            if (w != null && w.stan != null && w.tick == e.tickCount && prosty == w.prosty && teraz - w.czas < (Gotowe.turbo ? 16_000_000L : 8_000_000L)) {
                 w.stan.distanceToCameraSq = d;
                 return w.stan;
             }

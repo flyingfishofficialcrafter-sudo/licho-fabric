@@ -22,7 +22,7 @@ public final class ZGry {
     public static final float[] CHWILA = {1.05f, 1.15f, .95f, .72f, .5f, 1, .62f, 1.1f, .42f, 1.2f, .85f, 1.05f, .82f, .95f, .72f};
     private static final int BIALY = 0xFFFFFF;
 
-    private static final class Pokaz { int styl = -1, id, zi; double x, y, z; float t, przed, h, w, R, kat, zapas; boolean okno, bez; LivingEntityRenderState stan; }
+    private static final class Pokaz { int styl = -1, id, zi; double x, y, z; float t, przed, h, w, R, kat, zapas; boolean okno, bez,classic; LivingEntityRenderState stan; }
     private static Pokaz[] P = {new Pokaz(), new Pokaz(), new Pokaz(), new Pokaz()};
     private static int nr;
     private static float faza, zostalo;
@@ -43,7 +43,7 @@ public final class ZGry {
     }
     static float wOknie(int styl, double x, double y, double z, float kat) { Pokaz q = poczatek(styl, x, y, z, .6f, 1.8f); q.okno = true; q.kat = kat; return 2.7f; }
     private static Pokaz poczatek(int styl, double x, double y, double z, float w, float h) {
-        Pokaz q = P[nr++ & 3]; q.styl = styl; q.id = -1; q.zi = (int) (los() * 1000); q.x = x; q.y = y; q.z = z; q.t = 0; q.przed = -1; q.w = Math.max(.3f, w); q.h = Math.max(.4f, h); q.R = Mth.clamp(q.h / 1.8f, .55f, 1.9f) * Moduly.FIN_MC_ROZM.f() / 100; q.kat = 0; q.zapas = 0; q.okno = q.bez = false; q.stan = null; return q;
+        Pokaz q = P[nr++ & 3]; q.classic=Moduly.FIN_KLASYCZNE.v; q.styl = styl; q.id = -1; q.zi = (int) (los() * 1000); q.x = x; q.y = y; q.z = z; q.t = 0; q.przed = -1; q.w = Math.max(.3f, w); q.h = Math.max(.4f, h); q.R = Mth.clamp(q.h / 1.8f, .55f, 1.9f) * Moduly.FIN_MC_ROZM.f() / 100; q.kat = 0; q.zapas = 0; q.okno = q.bez = false; q.stan = null; return q;
     }
     /** Pokonany stoi prosto, dopóki pokaz go nie zabierze. */
     static void opis(LivingEntity e, LivingEntityRenderState s) { for (Pokaz q : P) if (q.styl >= 0 && q.id == e.getId() && e.isDeadOrDying()) { s.deathTime = 0; s.hasRedOverlay = false; q.stan = s; return; } }
@@ -92,12 +92,24 @@ public final class ZGry {
     private static float od(float a, float b) { float u = Mth.clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }
 
     // ------------------------------------------------------------------ klatka
+    private static final String[] SOUNDS={"entity.firework_rocket.launch","entity.blaze.shoot","item.firecharge.use","block.beacon.power_select","block.fire.extinguish","block.amethyst_block.chime","item.mace.smash_ground_heavy","particle.soul_escape","entity.generic.explode","block.amethyst_block.chime","block.amethyst_cluster.place","block.amethyst_block.resonate","block.beacon.deactivate","block.amethyst_block.chime","entity.player.attack.sweep"};
+    static boolean reusable() {
+        if (Duszki.jest()) return false;
+        for(Pokaz q:P) if(q.styl>=0 && (q.classic||q.okno||q.przed<0))return false;
+        return true;
+    }
     static void dodaj(float d) {
         dt = d;
         for (Pokaz q : P) {
             if (q.styl < 0) continue;
             p = q; t = q.t += d; R = q.R; H = q.h / R;
-            scena(); q.przed = t;
+            if(q.classic) scena();
+            else {
+                if(raz(.08f)) dzwiek(SOUNDS[q.styl],.72f,1.07f);
+                q.bez=t>=.34f;
+                Finale.draw(q.styl+OD,q.x,q.y,q.z,R,q.kat,t/2.35f,q.zi,0,0);
+            }
+            q.przed = t;
             if (t > 2.6f) { q.styl = -1; q.stan = null; }
         }
         Duszki.dodaj(d);

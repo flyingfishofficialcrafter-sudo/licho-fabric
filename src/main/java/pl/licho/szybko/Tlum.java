@@ -53,6 +53,7 @@ public final class Tlum {
         float x, y;
         int kolor, tlo, takt;
         boolean cien;
+        Font font;
         Napis(net.minecraft.util.FormattedCharSequence s) { boolean[] m = new boolean[1]; s.accept((i, st, z) -> { m[0] |= st.isObfuscated(); return !m[0]; }); miga = m[0]; }
     }
     private static final Reference2ObjectOpenHashMap<net.minecraft.util.FormattedCharSequence, Napis> NAPISY = new Reference2ObjectOpenHashMap<>();
@@ -63,12 +64,12 @@ public final class Tlum {
         if (n == null) { if (NAPISY.size() > 4096) NAPISY.clear(); NAPISY.put(s, n = new Napis(s)); }
         n.takt = takt;
         if (n.miga) return null;
-        if (n.litery == null || n.x != x || n.y != y || n.kolor != kolor || n.tlo != tlo || n.cien != cien) { n.x = x; n.y = y; n.kolor = kolor; n.tlo = tlo; n.cien = cien; n.litery = f.prepareText(s, x, y, kolor, cien, false, tlo); } else gotowych++;
+        if (n.font != f || n.litery == null || n.x != x || n.y != y || n.kolor != kolor || n.tlo != tlo || n.cien != cien) { n.x = x; n.y = y; n.kolor = kolor; n.tlo = tlo; n.cien = cien; n.font = f; n.litery = f.prepareText(s, x, y, kolor, cien, false, tlo); } else gotowych++;
         return n.litery;
     }
     private static void bezNazw() { if (!NAZWY.isEmpty()) { NAZWY.clear(); TEKSTY.clear(); } }
     /** Litery zmieniły miejsce na obrazku czcionki, więc ułożone nicki są nieważne. */
-    public static void noweLitery() { bezNazw(); }
+    public static void noweLitery() { NAPISY.clear(); bezNazw(); }
     public static boolean bezBlysku(double kwadrat) { return kwadrat > daleko; }
 
     /** Nick z rangą gra składa od zera w każdej klatce. Zmienić się może najwyżej raz na takt, a ten sam nick zostaje tym samym tekstem. */

@@ -172,12 +172,12 @@ public final class Blask {
         Iskry.dodaj(dt); ZGry.dodaj(dt);
         wyslij(widok);
         nowych++;
-        if (pierwsza && !Finisher.jest() && !ZGry.jest() && !Skora.naKarcie()) { gotowe = true; gx = v.x; gy = v.y; gz = v.z; ulozone = n; okres = (long) (1e9 / Math.max(240, pl.licho.szybko.Ekran.hz(MC) * 1.2)); }
+        if (pierwsza && !Finisher.jest() && ZGry.reusable() && !Skora.naKarcie()) { gotowe = true; gx = v.x; gy = v.y; gz = v.z; ulozone = n; okres = (long) (1e9 / Math.max(240, pl.licho.szybko.Ekran.hz(MC) * 1.2)); }
     }
     /** Światła układają się od nowa częściej, niż ekran umie pokazać. Klatki pomiędzy biorą gotowe, ale z nowym miejscem kamery i nowym czasem, więc nic nie zostaje w tyle. */
     private static boolean dosc(long n) {
         if (!Moduly.PRZYSP.wl || !Moduly.PRZ_SWIATLA.v || pl.licho.Zegar.film != 0 && !proba || n - ulozone >= okres || n < ulozone) return false;
-        if (MC.player == null || MC.level == null || pl.licho.Potoki.SWIATLO.zle || !MC.options.getCameraType().isFirstPerson() || Finisher.jest() || ZGry.jest() || Skora.naKarcie()) return false;
+        if (MC.player == null || MC.level == null || pl.licho.Potoki.SWIATLO.zle || !MC.options.getCameraType().isFirstPerson() || Finisher.jest() || !ZGry.reusable() || Skora.naKarcie()) return false;
         var kam = MC.gameRenderer.getMainCamera();
         return kam.position().distanceToSqr(gx, gy, gz) < 4 && Niebo.wolno(kam);
     }

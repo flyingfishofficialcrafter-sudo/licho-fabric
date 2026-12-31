@@ -160,6 +160,7 @@ public final class Menu extends Screen {
     static { for (Dzial d : Dzial.values()) NAZWY_DZIALOW[d.ordinal()] = d.nazwa; NAZWY_DZIALOW[ULUBIONE] = "Ulubione"; NAZWY_DZIALOW[PROFILE] = "Profile"; NAZWY_DZIALOW[SKROTY] = "Na skróty"; }
     private final float[] najDzialu = new float[WIDOKOW];
     private void idz(int n) {
+        focus=-1;scrollToFocus=false;visibleCards.clear();
         if (n != widok || wybrany != null || !szukaj.isEmpty()) wejscieKart = pl.licho.Zegar.nano();
         widok = n; if (n < 8) dzial = Dzial.values()[n];
         szukaj = ""; celSz = przewSz = PRZEW[n]; usuwany = null; wybrany = null; otwarty = null; czekaNa = null;
@@ -215,6 +216,10 @@ public final class Menu extends Screen {
         r.obraz(znak, x + 14, y + 16, 2, Styl.SZARY);
         if (tresc.isEmpty()) r.duzy(pusty, x + 42, y + 17, Styl.CIEMNY);
         else {
+            int max=Math.max(8,w-92);
+            int start=0;
+            while(start<tresc.length() && r.szer(tresc.substring(start),Styl.DUZA)>max) start=tresc.offsetByCodePoints(start,1);
+            tresc=tresc.substring(start);
             r.duzy(tresc, x + 42, y + 17, Styl.BIEL);
             r.obraz(Obrazki.KRZYZYK, x + w - 28, y + 18, 2, nad(x + w - 44, y, 44, 46) ? Styl.BIEL : Styl.SZARY);
             strefy.add(new Strefa(x + w - 44, y, 44, 46, (b, a, e) -> kasuj.run()));
@@ -225,10 +230,10 @@ public final class Menu extends Screen {
     private String szukaneSlowo = "";
     private List<Modul> szukaneFunkcje = List.of();
     private List<Modul> naLiscie() {
-        String q = Moduly.uprosc(szukaj.trim());
-        List<Modul> m = new ArrayList<>();
+        String q = szukaj.isEmpty()?"":Moduly.uprosc(szukaj.trim());
         if (!q.isEmpty()) {
             if (q.equals(szukaneSlowo)) return szukaneFunkcje;
+            List<Modul> m = new ArrayList<>();
             // Bez trafień skraca słowo, więc „peleryny” i „czapkę” też znajdą swoje funkcje.
             for (String s = q; m.isEmpty() && s.length() >= Math.min(q.length(), 4) && s.length() > q.length() - 4; s = s.substring(0, s.length() - 1)) {
                 String t = s; for (Modul z : Moduly.WSZYSTKIE) if (z.trafnosc(t) >= 0 && z.widac.getAsBoolean()) m.add(z);
@@ -238,12 +243,18 @@ public final class Menu extends Screen {
             return m;
         }
         Dzial d = widok == SKROTY && wybrany != null ? wybrany.miejsce : dzial;
-        for (Modul z : Moduly.WSZYSTKIE) if ((widok == ULUBIONE ? z.ulubiona : z.miejsce == d) && z.widac.getAsBoolean()) m.add(z);
-        if (widok != ULUBIONE) m.sort(java.util.Comparator.comparingInt((Modul z) -> Moduly.GRUPY.indexOf(z.grupa)).thenComparingInt(z -> z.kolej));
-        return m;
+        List<Modul> source=widok==ULUBIONE?Moduly.WSZYSTKIE:sections.computeIfAbsent(d,section->{
+            List<Modul> result=new ArrayList<>();
+            for(Modul z:Moduly.WSZYSTKIE) if(z.miejsce==section)result.add(z);
+            result.sort(java.util.Comparator.comparingInt((Modul z)->Moduly.GRUPY.indexOf(z.grupa)).thenComparingInt(z->z.kolej));
+            return result;
+        });
+        List<Modul> result=new ArrayList<>(source.size());
+        for(Modul z:source) if((widok!=ULUBIONE||z.ulubiona)&&z.widac.getAsBoolean())result.add(z);
+        return result;
     }
     /** Pole stoi na każdej stronie w tym samym miejscu, a pisać można od razu. */
-    private int poleSzukania(int x0, int w) { int px = x0 + w - Math.min(440, w / 2); pole(szukaj, w > 800 ? "Szukaj, np. peleryna" : "Szukaj", Obrazki.LUPA, px, 36, x0 + w - px, () -> szukaj = ""); return px; }
+    private int poleSzukania(int x0, int w) { int px = x0 + w - Math.min(440, w / 2); pole(szukaj, w > 800 ? "Szukaj, np. peleryna" : "Szukaj", Obrazki.LUPA, px, 36, x0 + w - px, this::resetSearch); return px; }
 
     // ------------------------------------------------------------------ pierwsza strona
     /** Duży kafelek: nazwa słowami gracza, funkcja z obrazka i miejsce, do którego prowadzi. */
@@ -263,6 +274,7 @@ public final class Menu extends Screen {
         List<Modul> ost = new ArrayList<>();
         for (Modul z : Moduly.OSTATNIE) { boolean jest = ost.size() >= kol; for (Skrot s : NA_SKROTY) jest |= s.funkcja == z; if (!jest) ost.add(z); }
         int rzedy = (NA_SKROTY.length + kol - 1) / kol, dol = y + rzedy * (kh + ODST);
+        reveal(y+Math.max(0,focus)/kol*(kh+ODST),kh,wid);
         wysL = dol + (ost.isEmpty() ? 20 : 52 + kh + 40);
         celSz = Mth.clamp(celSz, 0, Math.max(0, wysL - wid)); przewSz = plyn(przewSz, celSz); PRZEW[SKROTY] = celSz;
         r.wytnij(W0, g0, W - W0, wid);
@@ -270,6 +282,7 @@ public final class Menu extends Screen {
         for (int i = 0; i < NA_SKROTY.length; i++) {
             int x = x0 + i % kol * (kw + ODST), yy = y + i / kol * (kh + ODST) + dy;
             if (yy + kh < g0 || yy > H) { najSkrotu[i] = 0; continue; }
+            if(focus==i)r.ramka(x-5,yy-5,kw+10,kh+10,4,Styl.akcent);
             kafelSkrotu(i, x, yy, kw, kh, gladko((t - .022f * (i % kol + i / kol * 1.6f)) / .24f), g0);
         }
         if (!ost.isEmpty()) {
@@ -297,10 +310,65 @@ public final class Menu extends Screen {
         r.duzy(s.nazwa, x + 16, y + ph + 18, Styl.alfa(nad ? Styl.akcent : Styl.BIEL, u));
         r.obraz(Obrazki.STRZALKA, x + w - 26, y + ph + 17, 3, nad ? Styl.akcent : Styl.SZARY);
         p.popMatrix();
-        if (y + h > gora) strefy.add(new Strefa(x, gora, w, y + h - gora, (b, a, e) -> { if (s.funkcja == null) idz(s.dzial.ordinal()); else { Dzwieki.klik(); wybierz(s.funkcja); } }));
+        if (y + h > gora) strefy.add(new Strefa(x, gora, w, y + h - gora, (b, a, e) -> openShortcut(nr)));
     }
 
-    private int kol = 5;
+    private int kol = 5, focus=-1;
+    private boolean scrollToFocus;
+    private int[] cardX=new int[16],cardY=new int[16];
+    private final java.util.Map<Dzial,List<Modul>> sections=new java.util.EnumMap<>(Dzial.class);
+    private final List<Modul> visibleCards=new ArrayList<>();
+    private boolean shortcuts(){return widok==SKROTY && szukaj.isEmpty();}
+    private void reveal(int top,int height,int space){
+        if(!scrollToFocus || focus<0)return;
+        scrollToFocus=false;
+        if(top<celSz+8)celSz=Math.max(0,top-12);
+        else if(top+height>celSz+space-8)celSz=top+height-space+12;
+    }
+    private void openShortcut(int i){
+        Skrot s=NA_SKROTY[i];
+        if(s.funkcja==null)idz(s.dzial.ordinal());
+        else {Dzwieki.klik();wybierz(s.funkcja);}
+    }
+    private void resetSearch(){
+        szukaj=""; focus=-1; scrollToFocus=false;
+        celSz=przewSz=PRZEW[widok];
+    }
+    private boolean moveFocus(int key){
+        if(wybrany!=null || ustawiaHud || widok==PROFILE&&szukaj.isEmpty())return false;
+        int n=shortcuts()?NA_SKROTY.length:visibleCards.size();
+        if(n==0)return false;
+        if(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_KP_ENTER){
+            if(focus<0&&szukaj.isEmpty())return false;
+            focus=Mth.clamp(focus,0,n-1);
+            if(shortcuts())openShortcut(focus);
+            else {wybierz(visibleCards.get(focus));Dzwieki.klik();}
+            return true;
+        }
+        switch(key){
+            case GLFW.GLFW_KEY_HOME -> focus=0;
+            case GLFW.GLFW_KEY_END -> focus=n-1;
+            case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT -> focus=focus<0?0:Math.floorMod(focus+(key==GLFW.GLFW_KEY_LEFT?-1:1),n);
+            case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN -> {
+                int step=key==GLFW.GLFW_KEY_DOWN?1:-1;
+                if(focus<0||focus>=n)focus=step>0?0:n-1;
+                else if(shortcuts())focus=Mth.clamp(focus+kol*step,0,n-1);
+                else {
+                    int next=focus+step;
+                    while(next>=0&&next<n&&cardY[next]==cardY[focus])next+=step;
+                    if(next>=0&&next<n){
+                        int best=next;
+                        for(int i=next;i>=0&&i<n&&cardY[i]==cardY[next];i+=step)
+                            if(Math.abs(cardX[i]-cardX[focus])<Math.abs(cardX[best]-cardX[focus]))best=i;
+                        focus=best;
+                    }
+                }
+            }
+            default -> {return false;}
+        }
+        scrollToFocus=true;
+        return true;
+    }
     private void karty() {
         boolean szuka = !szukaj.isEmpty(), naglowki = !szuka && widok < 8;
         List<Modul> m = naLiscie();
@@ -318,7 +386,9 @@ public final class Menu extends Screen {
         if (!szuka && widok == Dzial.HUD.ordinal() && minecraft.player != null) { int bw = r.szer("Ustaw na ekranie", Styl.DUZA) + 40; if (px - bw - 14 > x0 + 120) guzikDuzy("Ustaw na ekranie", px - bw - 14, 36, bw, true, () -> ustawiaHud = true); }
 
         // Najpierw miejsca, potem rysowanie, bo wysokość jest potrzebna do przewijania.
-        int[] mx0 = new int[m.size()], my0 = new int[m.size()]; List<Object[]> tytuly = new ArrayList<>();
+        visibleCards.clear();visibleCards.addAll(m);
+        if(m.size()>cardX.length){cardX=new int[m.size()+8];cardY=new int[m.size()+8];}
+        int[] mx0=cardX,my0=cardY; List<Object[]> tytuly = new ArrayList<>();
         boolean wyglady = naglowki && widok == Dzial.STROJ.ordinal(); int wh = Mth.clamp((w - 5 * 10) / 6 * 4 / 5, 90, 190);
         int y = wyglady ? 28 + 40 + wh + 34 : 28, k = 0; String pop = null;
         for (int i = 0; i < m.size(); i++) {
@@ -327,6 +397,8 @@ public final class Menu extends Screen {
             if (k == kol) { k = 0; y += kh + ODST; }
             mx0[i] = x0 + k * (kw + ODST); my0[i] = y; k++;
         }
+        if(focus>=m.size())focus=-1;
+        if(focus>=0)reveal(my0[focus],kh,wid);
         wysL = m.isEmpty() ? 0 : y + kh + 40;
         celSz = Mth.clamp(celSz, 0, Math.max(0, wysL - wid)); przewSz = plyn(przewSz, celSz);
         if (!szuka) PRZEW[widok] = celSz;
@@ -338,6 +410,7 @@ public final class Menu extends Screen {
         for (int i = 0; i < m.size(); i++) {
             int yy = my0[i] + dy;
             if (yy + kh < g0 || yy > H) { m.get(i).najazd = 0; continue; }
+            if(focus==i)r.ramka(mx0[i]-5,yy-5,kw+10,kh+10,4,Styl.akcent);
             karta(m.get(i), mx0[i], yy, kw, kh, gladko((t - .022f * ((mx0[i] - x0) / (float) kw + Math.max(0, yy - g0) / (float) kh * 1.6f)) / .24f), g0);
         }
         if (m.isEmpty()) {
@@ -1385,6 +1458,15 @@ public final class Menu extends Screen {
 
     // ------------------------------------------------------------------ mysz i klawisze
     @Override public boolean mouseClicked(MouseButtonEvent e, boolean podwojne) {
+        if(e.button()==3&&czekaNa==null){
+            if(ustawiaHud)ustawiaHud=false;
+            else if(wybrany!=null)wybierz(null);
+            else if(!szukaj.isEmpty())resetSearch();
+            else if(widok!=SKROTY)idz(SKROTY);
+            else onClose();
+            return true;
+        }
+        focus=-1;scrollToFocus=false;
         float s = Styl.SKALE[skala()], gs = minecraft.getWindow().getGuiScale();
         float x = (float) e.x() * gs / s, y = (float) e.y() * gs / s;
         if (czekaNa != null) { czekaNa = null; return true; }
@@ -1458,13 +1540,31 @@ public final class Menu extends Screen {
         }
         if (k == GLFW.GLFW_KEY_ESCAPE && ustawiaHud) { ustawiaHud = false; wejscieKart = pl.licho.Zegar.nano(); return true; }
         if (k == GLFW.GLFW_KEY_ESCAPE && wybrany != null && !odRazu) { wybierz(null); Dzwieki.klik(); return true; }
-        if (k == GLFW.GLFW_KEY_ESCAPE && wybrany == null && !szukaj.isEmpty()) { szukaj = ""; return true; }
+        if (k == GLFW.GLFW_KEY_ESCAPE && wybrany == null && !szukaj.isEmpty()) { resetSearch(); return true; }
         if (k == GLFW.GLFW_KEY_ESCAPE || k == Moduly.MENU_KL.v) { onClose(); return true; }
         if (widok == PROFILE && szukaj.isEmpty()) {
             if (k == GLFW.GLFW_KEY_BACKSPACE && !nazwaProfilu.isEmpty()) { nazwaProfilu = e.hasControlDown() ? "" : nazwaProfilu.substring(0, nazwaProfilu.length() - 1); return true; }
             if ((k == GLFW.GLFW_KEY_ENTER || k == GLFW.GLFW_KEY_KP_ENTER) && !nazwaProfilu.isEmpty()) { zapiszProfil(); return true; }
         }
-        if (k == GLFW.GLFW_KEY_BACKSPACE && !szukaj.isEmpty()) { szukaj = e.hasControlDown() ? "" : szukaj.substring(0, szukaj.length() - 1); celSz = 0; return true; }
+        if (ustawiaHud)return true;
+        if (k==GLFW.GLFW_KEY_BACKSPACE && !szukaj.isEmpty()) {
+            if(wybrany!=null)wybierz(null);
+            szukaj=e.hasControlDown()?"":szukaj.substring(0,szukaj.offsetByCodePoints(szukaj.length(),-1));
+            if(szukaj.isEmpty())resetSearch();
+            else {focus=-1;celSz=0;visibleCards.clear();}
+            return true;
+        }
+        if(k==GLFW.GLFW_KEY_F&&e.hasControlDown()){idz(SKROTY);return true;}
+        if(k==GLFW.GLFW_KEY_PAGE_UP||k==GLFW.GLFW_KEY_PAGE_DOWN){
+            int dir=k==GLFW.GLFW_KEY_PAGE_DOWN?1:-1;
+            focus=-1;
+            if(wybrany==null)celSz+=dir*Math.max(120,H-220);else celU+=dir*Math.max(80,uh-60);
+            return true;
+        }
+        if(wybrany!=null && (k==GLFW.GLFW_KEY_HOME||k==GLFW.GLFW_KEY_END)){
+            celU=k==GLFW.GLFW_KEY_HOME?0:Math.max(0,wysU-uh);return true;
+        }
+        if(moveFocus(k))return true;
         if (k == GLFW.GLFW_KEY_TAB) { int i = 0; while (KOLEJNOSC[i] != widok) i++; idz(KOLEJNOSC[(i + (e.hasShiftDown() ? WIDOKOW - 1 : 1)) % WIDOKOW]); return true; }
         if (k == GLFW.GLFW_KEY_DOWN || k == GLFW.GLFW_KEY_UP) {
             List<Modul> m = widok == PROFILE && szukaj.isEmpty() ? List.of() : naLiscie();
@@ -1480,10 +1580,10 @@ public final class Menu extends Screen {
         if (czekaNa != null || ustawiaHud || !e.isAllowedChatCharacter()) return false;
         if (wybrany == Moduly.TUNE) { dopisz(e.codepointAsString()); return true; }
         if (wybrany != null) { if (e.codepoint() == ' ') return false; szukaj = ""; wybierz(null); }
-        if (szukaj.length() > 24) return false;
+        if (szukaj.length() >= 24) return false;
         if (szukaj.isEmpty() && nazwaProfilu.isEmpty() && e.codepoint() == ' ') return false;
         if (widok == PROFILE && szukaj.isEmpty()) { if (nazwaProfilu.length() < 24) nazwaProfilu += e.codepointAsString(); return true; }
-        szukaj += e.codepointAsString(); celSz = 0; wejscieKart = pl.licho.Zegar.nano() - 400_000_000L;
+        focus=-1;visibleCards.clear();szukaj += e.codepointAsString(); celSz = 0; wejscieKart = pl.licho.Zegar.nano() - 400_000_000L;
         return true;
     }
 }

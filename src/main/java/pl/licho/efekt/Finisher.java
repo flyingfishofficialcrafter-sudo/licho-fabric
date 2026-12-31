@@ -34,10 +34,11 @@ public final class Finisher {
         long od;
         double x, y, z;
         float h = 1.8f, r = .3f, roz, tempo, glos, kat, pop;
-        boolean ma;
+        boolean ma, classic;
         final Cialo.Kopia cialo = new Cialo.Kopia();
         LivingEntityRenderState stan;
     }
+    private static final String[] SOUNDS={"klap","tasowanie","ciach","trzask","grom","wir","mroz","lap","pyl","platki","chor"};
     private static Pokaz[] P = {new Pokaz(), new Pokaz(), new Pokaz(), new Pokaz()};
     private static int nr, ostatni = -1;
     private Finisher() { }
@@ -68,7 +69,7 @@ public final class Finisher {
     private static Pokaz nowy(double x, double y, double z, float r, float h, int s) {
         Pokaz p = P[nr++ & N - 1];
 
-        p.rodz = s; p.ziarno = (int) (Iskry.los() * 1000); p.od = Zegar.ms(); p.x = x; p.y = y; p.z = z; p.r = Math.max(.2f, r); p.h = Math.max(.4f, h);
+        p.classic=Moduly.FIN_KLASYCZNE.v; p.rodz = s; p.ziarno = (int) (Iskry.los() * 1000); p.od = Zegar.ms(); p.x = x; p.y = y; p.z = z; p.r = Math.max(.2f, r); p.h = Math.max(.4f, h);
         p.kol = 0xFF000000 | Moduly.FIN_KOL[s].kolor(); p.kol2 = 0xFF000000 | Moduly.FIN_KOL2[s].kolor();
         p.roz = Moduly.FIN_ROZM[s].f() / 100 * Mth.clamp(p.h / 1.8f, .55f, 1.8f); p.tempo = 100 / Moduly.FIN_CZAS[s].f(); p.glos = Moduly.FIN_GLOS[s].f() / 100;
         p.kat = 0; p.pop = -1; p.ma = false; p.stan = null; p.id = -1; p.swiatlo = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
@@ -124,6 +125,14 @@ public final class Finisher {
             if (t >= DLUGO[q.rodz] || t < 0) { q.rodz = -1; q.stan = null; q.id = -1; continue; }
             x = (float) (q.x - kx); y = (float) (q.y - ky); z = (float) (q.z - kz);
             if (x * x + y * y + z * z > 80 * 80) continue;
+            if (!p.classic) {
+                float age=t/DLUGO[p.rodz];
+                if (p.id>=0) dzwiek(.08f,SOUNDS[p.rodz],1,.78f);
+                if (age<.29f) cialo(Cialo.WYPAL,od(.02f,DLUGO[p.rodz]*.28f),1,0,0,0,0,0,0,0,0);
+                Finale.draw(p.rodz,p.x,p.y,p.z,R,p.kat,age,p.ziarno,p.kol,p.kol2);
+                q.pop=t;
+                continue;
+            }
             Cialo.otworzBryly(BR[nb]);
             switch (q.rodz) { case POLKNIECIE -> polkniecie(); case ROZDANIE -> rozdanie(); case CIECIE -> ciecie(); case LESZY -> leszy(); case GROM -> grom(); case DZIURA -> dziura(); case LOD -> lod(); case LAPY -> lapy(); case SWIATLO -> swiatlo(); case ROZE -> roze(); default -> dusza(); }
             q.pop = t;

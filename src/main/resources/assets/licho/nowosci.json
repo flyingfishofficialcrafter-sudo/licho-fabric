@@ -1,5 +1,28 @@
 [
  {
+  "wersja": "0.9.5",
+  "tytul": "Po ostatnim ciosie",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "miecz",
+    "tytul": "26 animacji zabójstw",
+    "opis": "Obejrzyj efekty w Studiu. W grze możesz też włączyć klasyczne animacje."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Skróty klawiaturowe",
+    "opis": "W launcherze naciśnij Ctrl+K. W menu gry wyszukuj przez Ctrl+F i wybieraj karty strzałkami."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Pamięć podręczna",
+    "opis": "W tłumie gra ponownie wykorzystuje pamięć na dane mobów. Zmiana czcionki odświeża napisy."
+   }
+  ]
+ },
+ {
   "wersja": "0.9.4",
   "tytul": "HUD po Twojemu",
   "bronie": false,

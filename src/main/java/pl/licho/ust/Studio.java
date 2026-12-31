@@ -110,7 +110,7 @@ public final class Studio {
             FIN_STYL.v=fin;FINISHER.ustaw(true);
             if(fin<11){
                 FIN_ROZM[fin].ustaw(i("size",100,50,160)); FIN_GLOS[fin].ustaw(i("volume",60,0,100));
-                color(FIN_KOL[fin],i("ink",15911726,0,16777215));
+                if(on("tint")) color(FIN_KOL[fin],i("ink",15911726,0,16777215));
             }else{
                 FIN_MC_ROZM.ustaw(i("size",100,50,160)); FIN_MC_GLOS.ustaw(i("volume",60,0,100));
             }

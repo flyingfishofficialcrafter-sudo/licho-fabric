@@ -366,7 +366,35 @@ vec4 obrazek(vec2 p) {
 void main() {
     float v = uv.y;
     vec4 o;
-    if (rodz >= 24) {
+    if (rodz == 20) {
+        float l=abs(v);
+        float core=1.0-smoothstep(0.06,0.22,l);
+        float rim=(1.0-l)*(1.0-l);
+        vec3 hue=mix(kol.rgb,kol2,uv.x);
+        o=vec4((hue*(0.78*rim+0.38*core)+vec3(0.48*core)),0.56*rim+0.24*core)*kol.a;
+    } else if (rodz == 21) {
+        vec2 q=abs(uv);
+        float radial=max(0.0,1.0-dot(q,q));
+        float spoke=max(0.0,1.0-min(q.x,q.y)*17.0);
+        float glow=radial*radial;
+        float pin=glow*glow*glow;
+        float k=0.28*glow+0.65*spoke*spoke*radial+pin;
+        o=vec4(k*mix(kol.rgb,kol2,pin),min(1.0,k*.46))*kol.a;
+    } else if (rodz == 22) {
+        vec2 q=abs(uv);
+        float d=q.x+q.y;
+        float mask=1.0-smoothstep(.86,1.0,d);
+        vec3 flank=mix(kol.rgb,kol2,0.2+0.55*step(0.0,uv.x)+.20*uv.y);
+        float ridge=1.0-smoothstep(.0,.14,q.x);
+        o=vec4(flank*(.74+.26*q.y)+vec3(.44*ridge),.83)*mask*kol.a;
+    } else if (rodz == 23) {
+        float d=length(uv);
+        float edge=abs(d-.74);
+        float halo=max(0.0,1.0-edge*3.9);
+        float disk=1.0-smoothstep(.72,.76,d);
+        float rim=1.0-smoothstep(.0,.05,edge);
+        o=vec4(kol.rgb*disk+kol2*(.49*halo*halo+rim)+.36*rim,disk+.32*(1.0-disk)*halo)*kol.a;
+    } else if (rodz >= 24) {
         // ModelOffset.y: swiatla z pikseli. Liczba to ile pikseli ma obrazek w poprzek.
         float ile = ModelOffset.y < 0.5 ? 0.0 : rodz == 40 ? 3.0 : rodz == 41 ? 9.0 : rodz == 48 ? 11.0 : rodz == 49 ? 44.0 : rodz == 50 ? 29.0 : rodz >= 54 && rodz <= 56 ? 40.0 : 0.0;
         if (ile > 0.0) {

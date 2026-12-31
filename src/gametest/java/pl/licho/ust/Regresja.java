@@ -245,6 +245,11 @@ public final class Regresja implements FabricClientGameTest {
             System.out.println("CZAT OK");
         });
         c.setScreen(() -> pl.licho.gui.Menu.naStart(null)); c.waitTicks(16); zdj("skroty");
+        c.runOnClient(mc->{
+            var menu=(pl.licho.gui.Menu)mc.screen;
+            for(int k:new int[]{268,262,264}) menu.keyPressed(new net.minecraft.client.input.KeyEvent(k,0,0));
+        });
+        c.waitTicks(4); zdj("gridFocus");
         c.setScreen(() -> null);
         try (var w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(u -> {
             u.setSeed("licho5"); u.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE); u.setAllowCommands(true);
@@ -286,7 +291,8 @@ public final class Regresja implements FabricClientGameTest {
             });
             s.runCommand("item replace entity @p weapon.mainhand with air"); s.runCommand("time set 13200");
             c.waitTicks(24);
-            for (int i = 24; i <= 26; i++) {
+            for (int i = Boolean.getBoolean("licho.testAllFinishers")?0:24; i <= 26; i++) {
+                if(i==11) continue;
                 int nr = i;
                 s.runCommand("summon mannequin 0.5 120 4.5 {Rotation:[180f,0f]}"); c.waitTicks(7);
                 c.runOnClient(mc -> {
@@ -297,7 +303,7 @@ public final class Regresja implements FabricClientGameTest {
                     throw new AssertionError("Brak celu");
                 });
                 s.runCommand("kill @e[type=mannequin]");
-                for (int k = 1; k < 44; k++) { c.runOnClient(mc -> pl.licho.Zegar.film += 50_000_000L); c.waitTick(); if (k % 5 == 0) zdj("efekt_" + i + "_" + k); }
+                for (int k = 1; k < 44; k++) { c.runOnClient(mc -> pl.licho.Zegar.film += 50_000_000L); c.waitTick(); if (k % (Boolean.getBoolean("licho.testAllFinishers")?4:5) == 0) zdj("efekt_" + i + "_" + k); }
                 c.runOnClient(mc -> { WOknie.wyczysc(); pl.licho.Zegar.film = 0; });
             }
             c.runOnClient(mc -> Gotowe.arena());
