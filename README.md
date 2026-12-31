@@ -4,11 +4,18 @@ Minecraft Java 1.21.11 · **0.9.9** · [Website](https://www.lichoclient.pl/en) 
 
 This repository contains the **in-game client**, resources, build scripts and regression tests. The desktop launcher is developed separately. Building this project produces the client JAR. The downloadable packages also contain the launcher and third-party components.
 
-## Check your download
+## 0.9.9 launcher downloads on hold
 
-1. Download the ZIP for your operating system from [Licho](https://www.lichoclient.pl/en#systemy). Keep the archive intact for verification.
-2. Compare its SHA-256 with the entry for that exact file and version in [SHA256SUMS.txt](https://www.lichoclient.pl/SHA256SUMS.txt). On Windows, run `Get-FileHash .\Licho-Windows-0.9.9.zip -Algorithm SHA256` in PowerShell. On Linux use `sha256sum`, on macOS use `shasum -a 256`.
-3. Check the scan reports for the same hash. A match identifies the file. Scanners can miss threats or disagree. If a security product blocks a file, keep protection enabled and stop.
+Do not run the 0.9.9 launcher or its packages while we investigate the reports below. Keep security software enabled. The in-game source here does not include the desktop executable. The reports apply to the specific files linked below.
+
+| File | VirusTotal detections, 1 Jan 2027 |
+| --- | ---: |
+| Licho.exe | [5/70](https://www.virustotal.com/gui/file/e8600c0c0db8cbc33a8c310f3dcdb281eb99345764de3501cf369a6ac0440a71/detection) |
+| Licho-Windows-0.9.9.zip | [1/55](https://www.virustotal.com/gui/file/e7ddf113eb495d97b34590efd8619ceef756d5bdbee44c64355f925e81724320/detection) |
+| Licho-Linux-0.9.9.zip | [1/56](https://www.virustotal.com/gui/file/0adeeaed108405e93b0bf3896c94897857d5df314952da67e2035fe9dc5856c5/detection) |
+| Licho-macOS-0.9.9.zip | [1/54](https://www.virustotal.com/gui/file/afa531d40a35e5db3d77cc6b7c9e4be5415959eab23471253aceb2bc71b07a64/detection) |
+
+Microsoft on VirusTotal reported Trojan:Win32/Wacatac.B!ml for Licho.exe. A local scan with Microsoft Defender definitions 1.469.53.0 reported no threats in these files or pakiet/licho.jar. Scanner results can change. The cause of the detections is unconfirmed.
 
 See [Security and data](SECURITY.md) for what to review. Never post account files, login codes or tokens in public issues.
 
