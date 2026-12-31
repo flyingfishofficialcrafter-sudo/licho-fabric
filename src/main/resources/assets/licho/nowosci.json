@@ -1,5 +1,23 @@
 [
  {
+  "wersja": "0.9.8",
+  "tytul": "Grom i żar",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "miecz",
+    "tytul": "Grom z nieba",
+    "opis": "Piorun trafia w postać. Między odłamkami przeskakują iskry, a po ziemi rozchodzi się fala pyłu."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Rozpad w żar",
+    "opis": "Ogień wspina się od stóp, a wiatr porywa żar. W launcherze wciśnij Ctrl+K i wpisz „efekty”, żeby obejrzeć obie animacje."
+   }
+  ]
+ },
+ {
   "wersja": "0.9.7",
   "tytul": "Żar i popiół",
   "bronie": false,

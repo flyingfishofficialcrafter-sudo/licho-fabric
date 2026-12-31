@@ -38,6 +38,30 @@ void main() {
         d = obrot(normalize(vec3(0.25, 1.0, 0.15)), s * s * 7.5) * d;
         d *= mix(1.0, 0.0, s) * (1.0 + 0.55 * s * (1.0 - s));
         p = stopy + c + d;
+    } else if (tryb == 21 || tryb == 22) {
+        // The discharge starts at the sternum. Heat instead climbs from the ground.
+        bool arc=tryb==21;
+        vec3 center=rel-od;
+        float height=max(.3,TextureMat[1].w);
+        float h=clamp(center.y/height,0.,1.);
+        float delay=arc ? .105+.13*abs(h-.59)+.14*Color.b : .052+.52*h+.11*Color.b;
+        float life=arc ? .39+.28*Color.g : .21+.12*Color.g;
+        float t=clamp((postep-delay)/life,0.,1.);
+        flake=vec4(od,t);
+        vec3 v;
+        if(arc) {
+            vec3 dir=normalize(vec3(center.x,(h-.51)*.65,center.z)+l*.52+.002);
+            v=dir*(.54+1.57*Color.r)*t*(2.-t);
+            v.y+=t*(1.71+Color.g)-3.4*t*t;
+            v.y=max(.034-center.y,v.y);
+        } else {
+            v=TextureMat[3].xyz*(.21+1.55*Color.r)*t*t;
+            v+=vec3(.23*sin(t*7.+l.z*3.),.76+Color.r,.24*cos(t*6.+l.x*3.))*t;
+        }
+        float size=(1.-smoothstep(.0,.32,t)*(arc?.37:.56))*(1.-smoothstep(.28,1.,t));
+        mat3 rot=obrot(normalize(l+.005),t*(5.+7.*Color.g));
+        p=stopy+center+v+rot*od*size;
+        n=rot*n;
     } else if (tryb == 18 || tryb == 19) {
         // Release a whole patch together. Its original local coordinates drive erosion.
         int scene = int(TextureMat[1].w + .5);

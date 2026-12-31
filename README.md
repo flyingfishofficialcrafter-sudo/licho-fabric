@@ -1,16 +1,16 @@
 # Licho Client
 
-**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.7
+**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.8
 
 Choose a game version, manage your add-ons and customize your character in **Licho Launcher**. Once you’re in the game, press **Right Shift** to customize your HUD, equip cosmetics, set up replays or tune performance with **Licho Tune**.
 
-### Licho Client 0.9.7 for Windows, Linux and macOS
+### Licho Client 0.9.8 for Windows, Linux and macOS
 
 Extract the complete ZIP and keep the included folders together. The Linux and macOS builds require .NET Runtime 8 or later and still need testing on those systems. The Mac app is unsigned.
 
-### Navigation and combat in 0.9.7
+### Navigation and combat in 0.9.8
 
-The new finishing effects use drifting ash, fractured ice and wind-blown petals. Watch the phoenix spread its wings and the aurora ripple across the arena in the launcher preview.
+Lightning now scatters the defeated player into charged fragments. Embers burns from the ground up and carries the ashes downwind. Preview both effects in the launcher.
 
 Use Ctrl+K in the launcher to jump to a page. In the game menu, use Ctrl+F to search, the arrow keys to select a card and Enter to open it. Home and End select the first and last cards.
 
@@ -100,7 +100,7 @@ The tests cover layout, profile import, tuning and undo, repeated teleports, ren
 
 Licho Client to launcher i klient Minecraft Java. W launcherze wybierasz wersję gry, zarządzasz dodatkami i zmieniasz wygląd postaci. Na GitHubie znajdziesz kod klienta działającego w grze. Launcher dla Windows, Linuksa i macOS jest rozwijany osobno.
 
-W wydaniu 0.9.7 rozpakuj cały ZIP launchera dla swojego systemu. Na Linuksie i macOS zainstaluj .NET Runtime 8 lub nowszy. Obie wersje czekają na testy na docelowych systemach. Aplikacja na Maca nie ma podpisu.
+W wydaniu 0.9.8 rozpakuj cały ZIP launchera dla swojego systemu. Na Linuksie i macOS zainstaluj .NET Runtime 8 lub nowszy. Obie wersje czekają na testy na docelowych systemach. Aplikacja na Maca nie ma podpisu.
 
 Naciśnij **T**, żeby przeciągnąć element HUD, tablicę wyników serwera lub uchwyt **TAB**. Kółko myszy zmienia rozmiar, a prawy przycisk przywraca ustawienie. Więcej opcji znajdziesz pod **prawym Shiftem → HUD**.
 

@@ -296,7 +296,7 @@ public final class Regresja implements FabricClientGameTest {
             boolean showcase=Boolean.getBoolean("licho.testAllFinishers");
             if(showcase){
                 c.runOnClient(mc -> Moduly.POWIETRZE.ustaw(false));
-                in.resizeWindow(960,540);
+                in.resizeWindow(1280,720);
                 s.runCommand("time set 13750");
                 s.runCommand("setblock 3 120 6 air");
                 s.runCommand("fill -15 119 -10 15 119 22 deepslate_tiles");
@@ -333,11 +333,11 @@ public final class Regresja implements FabricClientGameTest {
                     throw new AssertionError("Brak celu");
                 });
                 s.runCommand("kill @e[type=mannequin]");
-                for (int k = 1; k < 44; k++) { c.runOnClient(mc -> pl.licho.Zegar.film += 50_000_000L); c.waitTick(); if (k % (showcase?2:5) == 0) zdj("efekt_" + i + "_" + k); }
+                for (int k = 1; k < 44; k++) { c.runOnClient(mc -> pl.licho.Zegar.film += 50_000_000L); c.waitTick(); if (k % (showcase?2:5) == 0 || (showcase && (i==4 || i==16 || i==13 || i==25 || i==17 || i==9))) zdj("efekt_" + i + "_" + k); }
                 c.runOnClient(mc -> { WOknie.wyczysc(); pl.licho.Zegar.film = 0; });
             }
             if(showcase){
-                for(int style:new int[]{6,13,25}){
+                for(int style:new int[]{4,6,13,16,25}){
                     s.runCommand("tp @p 0.5 120 0.5 0 6");
                     s.runCommand("summon mannequin 0.5 120 4.5 {Rotation:[180f,0f]}"); c.waitTicks(7);
                     c.runOnClient(mc->{

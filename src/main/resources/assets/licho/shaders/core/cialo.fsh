@@ -170,6 +170,32 @@ void main() {
         if (poz.y - EX.y < 0.0) discard; float g = poz.y - EX.y, f = fbm(vec2(plask.x * 4.0, g * 5.0 - czas * 2.0)); c *= mix(1.0, 0.10, clamp(postep * 1.4 - 0.1 + 0.8 * exp(-g * 3.0), 0.0, 1.0));
         c = mix(c, vec3(0.02, 0.016, 0.01), smoothstep(0.42 + g * 0.6, 0.30 + g * 0.6, 1.0 - f) * step(0.02, postep)); c += kol * exp(-g * 14.0) * 0.9 * step(0.01, postep);
     } else if (t == 12) { float q = length(rel - EX.xyz); c = mix(c, kol2, smoothstep(0.15, 0.6, postep) * 0.55); c += kol * smoothstep(0.55, 0.0, q) * smoothstep(0.1, 0.4, postep); c *= 1.0 - 0.6 * smoothstep(0.55, 1.0, postep);
+    } else if (t == 21 || t == 22) {
+        bool arc=t==21;
+        float age=flake.w;
+        float noise=szum3(rel*9.5);
+        float fine=szum3(rel*28.+barwa.rgb*3.);
+        float height=clamp(rel.y/max(skala,.3),0.,1.);
+        float edge=length(flake.xyz)*7.6+.64*(fine-.5)+.28*(noise-.5);
+        float width=mix(3.2,1.04,smoothstep(.0,.106,age))-.54*age;
+        if (edge>width || age>=1.) discard;
+        float rim=1.-smoothstep(.0,.21,width-edge);
+        float angle=1.-clamp(abs(dot(n,normalize(poz))),0.,1.);
+        if(arc){
+            float heat=smoothstep(.0,.029,postep)*(1.-smoothstep(.031,.135,postep));
+            float charged=smoothstep(.0,.094,postep);
+            vec3 plasma=mix(kol2,kol,.2+.65*noise);
+            vec3 shard=plasma*(.14+.52*fine+.29*angle)+c*.27;
+            shard+=mix(plasma,BIEL,.62)*(rim*.94+angle*angle*.41+smoothstep(.68,.94,fine)*.64);
+            c=mix(c,shard,charged)+heat*mix(plasma,BIEL,.61)*(.73+.4*noise);
+        }else{
+            float front=postep-height*.52+.16*(noise-.5)+.07*(fine-.5);
+            float charred=smoothstep(-.018,.06,front);
+            float seam=exp(-abs(front-.035)*21.)*smoothstep(0.,.07,postep);
+            vec3 coal=vec3(.043,.024,.021)*(.4+fine)+vec3(.72,.074,.006)*smoothstep(.34,.86,noise);
+            vec3 spark=mix(vec3(1.,.135,.015),vec3(1.,.88,.27),fine*fine);
+            c=mix(c,coal,charred)+spark*(1.44*seam+rim+.68*smoothstep(.12,.42,age));
+        }
     } else if (t == 18 || t == 19) {
         float age = flake.w;
         float grain = szum3(rel*24.+barwa.rgb*13.);

@@ -139,8 +139,11 @@ public final class Finisher {
                 }
             }
             case 4,15,24 -> {
-                if(t<.27f)cialo(Cialo.WYPAL,0,1,0,0,0,0,0,0,0,0);
-                else if(t<1.46f)cialo(Cialo.BLYSK,li(.27f,1.46f),1,0,0,0,0,0,0,0,0);
+                float impact = style==4?.29f:style==15?.344f:.258f;
+                if(t<impact+1.42f)cialo(Cialo.WYLADOWANIE,li(impact,impact+1.42f),h,0,0,0,0,0,0,0,0);
+            }
+            case 16 -> {
+                if(t<2.1f)cialo(Cialo.SPALENIE,li(.06f,2.1f),h,0,Mth.sin(p.kat),0,-Mth.cos(p.kat),0,0,0,0);
             }
             case 5,14,26 -> {
                 if(t<1.46f)cialo(Cialo.WIR,li(.16f,1.46f),1,0,0,h*.53f,0,0,0,0,0);

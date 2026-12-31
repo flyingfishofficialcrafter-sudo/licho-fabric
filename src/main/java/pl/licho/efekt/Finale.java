@@ -153,6 +153,64 @@ final class Finale {
         glow(0,1,0,.71f,2.4f,c,alpha*.39f);
         ground(2.8f,c,alpha);
     }
+    // A leader hits the shoulders, then separate return arcs follow the ejected fragments.
+    private static void discharge(){
+        float t=u-.135f;
+        if(t<0){
+            float charge=ease(u/.135f);
+            glow(0,1.64f,-.2f,.77f,.79f,a,.58f*charge);
+            for(int i=0;i<4;i++){
+                float ph=i*1.57f+u*5;
+                bolt(.76f*cos(ph),1.71f,.64f*sin(ph),-.69f*cos(ph),-.48f,-.57f*sin(ph),.053f,a,b,.6f*charge,93+i*9);
+            }
+            return;
+        }
+        float flash=1-ease(t*4.85f);
+        if(flash>0){
+            int id=seed+(int)(t*21)*59;
+            bolt(-.64f,5.6f,-.28f,.64f,-4.27f,.43f,.31f,a,WHITE,flash,id);
+            glow(0,1.31f,.16f,1.52f,.98f,a,.74f*flash);
+            ground(2.84f,b,flash);
+        }
+        int count=Math.round(6+6*detail);
+        for(int i=0;i<count;i++){
+            float s=(t-.07f*rnd(i+77))*(1.87f+.68f*rnd(i+52));
+            if(s<=0||s>=1)continue;
+            float ph=i*2.39996f,rad=(.63f+1.28f*rnd(i+40))*s*(2-s);
+            float h=cos(ph)*rad,d=sin(ph)*rad;
+            float v=Math.max(.05f,1.13f+(rnd(i+8)*3.42f-1.47f)*s-1.77f*s*s);
+            float light=(1-s*s)*(.65f+.35f*sin(s*36+i));
+            bolt(h*.35f,1.2f*(1-s)+s*v*.64f,d*.32f,h*.65f,(v-1.2f)*(1-s)+s*v*.36f,d*.68f,
+                 .067f+.042f*rnd(i),a,b,light,37*i+(int)(s*9));
+            glow(h,v,d,.31f,.33f,b,.67f*light);
+            ember(h,v,d,.059f,.14f,-ph,b,light);
+        }
+    }
+
+    private static void burn(){
+        smoke(.073f,1,.43f,.76f,2.27f,1.06f,0x15151c,0x89341f,19);
+        ground(1.62f,FIRE,.81f*window(.01f,.75f,u));
+        // Fire crawls along the outline. Keep the face visible until the front reaches it.
+        for(int i=0;i<Math.round(11+11*detail);i++){
+            float t=(u*2.42f+rnd(i))%1;
+            float ph=i*2.39996f+t*.96f;
+            float zone=clamp((u-.04f-.14f*rnd(i+22))*1.81f,0,1);
+            float radius=.28f+.17f*rnd(i+5),height=zone*1.75f;
+            float h=radius*cos(ph)+t*t*(.24f+.61f*u);
+            float d=radius*sin(ph);
+            float v=.08f+height+.82f*(t-.39f)+.29f*sin(ph);
+            if(v<.035f)continue;
+            float heat=sin(PI*t)*window(.012f,.886f,u);
+            float size=(.18f+.16f*rnd(i+6))*(1-.35f*t);
+            sprite(1,h,v,d,size,size*(1.6f+.93f*rnd(i+17)),-.25f-.46f*t,
+                   0xc92204,i%3==0?0xffde59:0xff9f18,.83f*heat,rnd(i));
+            if(i%4==0)glow(h,v,d,.73f,.48f,FIRE,.33f*heat);
+        }
+        plume(.015f,.58f,.78f,.48f,1.4f,.19f,0xca2008,0xff8821,9);
+        cinders(127,1.39f,1.26f,0xffd953,FIRE);
+        sparks(.51f,1.44f,.13f,.87f,2.5f,1.52f,GOLD,FIRE,43);
+    }
+
     private static void groundCracks(int count,float rad,int c,int hot,float alpha){
         for(int i=0;i<count;i++){
             float ph=i*2.4f,dx=cos(ph),dz=sin(ph);
@@ -371,13 +429,12 @@ final class Finale {
                 cinders(64,.6f,1.68f,a,b);
             }
             case 4 -> {
-                smoke(.09f,1,.12f,1.08f,1.53f,-.42f,0x242437,0x7f89b0,19);
-                lightning(.115f,-.46f,5.7f,a,b,1);
-                lightning(.32f,.92f,4.3f,b,a,.74f);
-                groundCracks(11,2.12f,b,a,window(.11f,.79f,u));
-                sparks(.12f,.23f,0,1.71f,4.32f,5.1f,a,WHITE,91);
-                sparks(.36f,.51f,0,1.47f,2.6f,4.1f,a,b,63);
-                shock(.16f,0xadb9df,1.92f,.18f);
+                smoke(.185f,1,.08f,1.32f,1.18f,.41f,0x222339,0x5774ba,17);
+                discharge();
+                lightning(.135f,-.64f,5.6f,a,b,.85f);
+                sparks(.174f,1.13f,0,1.98f,2.25f,3.8f,a,WHITE,81);
+                sparks(.32f,.11f,0,1.64f,2.11f,4.2f,a,b,56);
+                shock(.213f,0x92b7ed,2.21f,.36f);
             }
             case 5 -> {
                 float t=1-ease((u-.54f)*5);
@@ -463,11 +520,7 @@ final class Finale {
                 sparks(.23f,1,0,2.44f,2.31f,3.12f,b,a,162);
                 shock(.25f,a,2.42f,.53f);
             }
-            case 16 -> {
-                smoke(0,1,.49f,1.02f,1.77f,1.43f,0x191618,0x97411c,24);
-                plume(.04f,.78f,1.72f,.34f,.65f,.73f,0xb82406,0xff9f28,14);
-                cinders(203,1.92f,1.15f,0xffeb74,FIRE);
-            }
+            case 16 -> burn();
             case 17 -> {
                 smoke(.04f,1,.1f,1.18f,.87f,-.56f,0x184653,0x37a697,13);
                 aurora(1);
@@ -527,7 +580,7 @@ final class Finale {
                 cinders(76,-.81f,2.31f,a,b);
             }
             case 24 -> {
-                groundCracks(12,1.63f,b,a,blast);
+                ground(1.61f,b,blast*.61f);
                 smoke(0,.99f,.44f,.91f,1.66f,.31f,0x080711,0x422337,27);
                 lightning(.12f,.04f,4.67f,0xfb8241,a,.88f);
                 wind(39,-3.44f,1.15f,2.05f,0x451730,b,true);
