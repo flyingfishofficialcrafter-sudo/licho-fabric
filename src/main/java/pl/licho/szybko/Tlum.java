@@ -34,7 +34,8 @@ public final class Tlum {
 
     public static void klatka(Minecraft mc) {
         float z = Moduly.ZOOM.wl ? pl.licho.Zoom.ostatni() : 1;
-        daleko = Moduly.PRZYSP.wl && Moduly.PRZ_BLYSK.v ? BLYSK * BLYSK * z * z : Float.MAX_VALUE;
+        float prog = Moduly.ARENA.wl && Moduly.ARENA_SPRINT.v && pl.licho.ust.Tune.tlum ? 12 : BLYSK;
+        daleko = Moduly.PRZYSP.wl && Moduly.PRZ_BLYSK.v ? prog * prog * z * z : Float.MAX_VALUE;
         int t = mc.gui.getGuiTicks();
         if (!NAPISY.isEmpty()) {
             if (mc.level != swiat || mc.getOverlay() != null || !Moduly.PRZYSP.wl || !Moduly.PRZ_NAPISY.v) NAPISY.clear();

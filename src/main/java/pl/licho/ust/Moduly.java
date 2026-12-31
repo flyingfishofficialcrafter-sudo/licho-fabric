@@ -506,6 +506,8 @@ public final class Moduly {
     public static final Liczba ARENA_ODL = ARENA.liczba("odl", "Zasięg detali", 5, 32, 1, 8, " m");
     public static final Tak ARENA_STOS = ARENA.tak("stos", "Jeden model na stos", true);
     public static final Tak ARENA_AUTO = ARENA.tak("auto", "Tylko w dużym tłumie", true);
+    public static final Tak ARENA_SPRINT = ARENA.tak("sprint", "Sprint • prostsze zbroje mobów", false);
+    public static final Tak ARENA_CACHE = ARENA.tak("pamiec", "Pamięć nieruchomych mobów", false);
     public static final Modul GOTOWE = new Modul(Dzial.FPS, "gotowe", "Gotowe ustawienia", true, true, "Turniej ustawia 5 chunków, zwykłą broń i niebo, wyłącza cienie i część ozdób. Na dole przywrócisz swoje ustawienia.", "preset grafika boost fps");
     public static final Modul PRZYSP = new Modul(Dzial.FPS, "przysp", "Przyspieszacze Licha", true, "Nasze własne dodatki do FPS. Obraz zostaje taki sam, tylko karta i procesor nie robią dwa razy tej samej pracy.", "accelerator boost optymalizacja plugin szybko");
     public static final Tak PRZ_HUD = PRZYSP.tak("hud", "HUD z pamięci", true);
@@ -583,6 +585,7 @@ public final class Moduly {
         TUNE.akcja("Sprzęt i czas klatki", Tune::informacje);
         TUNE.akcja("Wyzeruj naukę", Tune::reset);
         TUNE.akcja("Wróć do moich ustawień", Gotowe::cofnij);
+        GOTOWE.akcja("Sprint • najwyższe FPS", Gotowe::sprint);
         GOTOWE.akcja("Arena • tłum i PvP", Gotowe::arena);
         GOTOWE.akcja("Dobierz do mojego komputera", Gotowe::dobierz); GOTOWE.akcja("Turniej • 5 chunków", Gotowe::turniej); GOTOWE.akcja("Najwięcej FPS", () -> Gotowe.zestaw(0)); GOTOWE.akcja("Równowaga", () -> Gotowe.zestaw(1)); GOTOWE.akcja("Najładniej", () -> Gotowe.zestaw(2));
         PARTY.akcja("Otwórz party", () -> { var mc = net.minecraft.client.Minecraft.getInstance(); mc.setScreen(new pl.licho.siec.EkranParty(mc.screen)); });

@@ -1,5 +1,23 @@
 [
  {
+  "wersja": "0.9.2-rc.3",
+  "tytul": "Licho Sprint",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "blyskawica",
+    "tytul": "Sprint • najwyższe FPS",
+    "opis": "Wpisz Sprint w czacie Tune. Od 8 m moby mają uproszczone zbroje. Gracze zachowują cały ekwipunek. Zasięg skrzyń to 12 m."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Licho Tune",
+    "opis": "Wpisz „cofnij” po zmianie w czacie albo wybierz inny profil w zakładce FPS."
+   }
+  ]
+ },
+ {
   "wersja": "0.9.2-rc.2",
   "tytul": "Licho Tune i Arena",
   "bronie": false,

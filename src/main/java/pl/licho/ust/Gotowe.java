@@ -25,6 +25,9 @@ public final class Gotowe {
         j.add("moduly", m);
         j.addProperty("arenaOdleglosc", Moduly.ARENA_ODL.v);
         j.addProperty("arenaAuto", Moduly.ARENA_AUTO.v);
+        j.addProperty("sprint", Moduly.ARENA_SPRINT.v);
+        j.addProperty("pamiecMobow", Moduly.ARENA_CACHE.v);
+        j.addProperty("skrzynie", Moduly.KLO_ODL.v);
         j.addProperty("celStrazy", Moduly.PILN_CEL.v);
         j.addProperty("model", Tune.aktywny);
         j.addProperty("hzHud", Moduly.PRZ_HUD_ILE.v);
@@ -41,6 +44,9 @@ public final class Gotowe {
             for (Modul m : sterowane()) if (stan.has(m.id)) m.ustaw(stan.get(m.id).getAsBoolean());
         }
         if (przed.has("arenaOdleglosc")) Moduly.ARENA_ODL.ustaw(przed.get("arenaOdleglosc").getAsDouble());
+        if (przed.has("sprint")) Moduly.ARENA_SPRINT.v = przed.get("sprint").getAsBoolean();
+        if (przed.has("pamiecMobow")) Moduly.ARENA_CACHE.v = przed.get("pamiecMobow").getAsBoolean();
+        if (przed.has("skrzynie")) Moduly.KLO_ODL.ustaw(przed.get("skrzynie").getAsDouble());
         if (przed.has("arenaAuto")) Moduly.ARENA_AUTO.v = przed.get("arenaAuto").getAsBoolean();
         if (przed.has("celStrazy")) Moduly.PILN_CEL.ustaw(przed.get("celStrazy").getAsDouble());
         Tune.aktywny = przed.has("model") && przed.get("model").getAsBoolean();
@@ -66,11 +72,25 @@ public final class Gotowe {
     /** Krótszy zasięg, mniej pracy GPU. Nie zmieniamy rozdzielczości ani celownika. */
     static void turniej() { szybki(false); }
     static void arena() { szybki(true); }
+    static void sprint() {
+        szybki(true);
+        detaleSprint();
+    }
+    static void detaleSprint() {
+        Moduly.ARENA.ustaw(true);
+        Moduly.ARENA_AUTO.v = false;
+        Moduly.ARENA_SPRINT.v = Moduly.ARENA_CACHE.v = true;
+        Moduly.ARENA_ODL.ustaw(5);
+        Moduly.KLOCKI.ustaw(true);
+        Moduly.KLO_ODL.ustaw(12);
+        Konfig.zmieniono();
+    }
     private static void szybki(boolean arena) {
         Options o = Minecraft.getInstance().options;
         if (przed == null) przed = zbierz(o);
         JsonObject j = zbierz(o);
         przywrocDodatki();
+        Moduly.ARENA_SPRINT.v = false;
         if (arena) {
             Moduly.ARENA.ustaw(true);
             Moduly.ARENA_AUTO.v = false;

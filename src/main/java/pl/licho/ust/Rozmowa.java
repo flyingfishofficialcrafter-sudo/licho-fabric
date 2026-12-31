@@ -134,7 +134,9 @@ public final class Rozmowa {
             if(efekt==17) styl=0;
         }
         if (zloto && (styl>0 || zachowaj)) return t("Wybierz jeden motyw.","Choose one theme.");
-        int cel=bez?-1:cel(s);
+        boolean sprint = ma(s,"sprint|turbo|maksymalne fps|max fps|najwyzsze fps");
+        if (sprint && ma(s,"wylacz|disable|bez sprintu")) return t("Wybierz profil Arena lub napisz „cofnij”.","Choose Arena or type undo.");
+        int cel=bez?-1:sprint?0:cel(s);
         if(cel==-1 && !bez && ma(s,"pod moj komputer|pod moj sprzet|pod moje specyfikacje|zoptymalizuj gre|dopasuj do komputera|optimize my pc")) cel=1;
         if(cel==-2) return t("Co jest ważniejsze, szybkość, płynność czy szczegóły? Nic nie zmieniam.","Speed, smoothness or detail? I left your settings alone.");
         if(cel<0 && tlum && !bez) cel=0;
@@ -165,6 +167,10 @@ public final class Rozmowa {
         if(anim || spokoj) odp.append(spokoj?t("Spokojne menu. ","Calm menu. "):t("Animacje włączone. ","Animations on. "));
         if(bez) { ARENA.ustaw(false); odp.append(t("Filtr tłumu wyłączony. ","Crowd filter off. ")); }
         if(tlum && !bez) { ARENA.ustaw(true); ARENA_AUTO.v=false; ARENA_ODL.ustaw(6); }
+        if(sprint && !bez) {
+            Gotowe.detaleSprint();
+            odp.append(t("Sprint. Prostszy ekwipunek mobów, skrzynie do 12 m. ","Sprint. Simplified mob gear, chests up to 12 m. "));
+        }
         if(fps>0) { PILNUJ.ustaw(true); PILN_CEL.ustaw(fps); }
         Konfig.zmieniono();
         return odp+status();

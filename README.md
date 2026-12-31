@@ -1,6 +1,6 @@
 # Licho Client • Fabric
 
-Minecraft Java 1.21.11 · Fabric · Java 21 · **0.9.2-rc.2**
+Minecraft Java 1.21.11 · Fabric · Java 21 · **0.9.2-rc.3**
 
 Client-side Fabric mod with a custom menu, HUD, cosmetics, replays and performance settings. This repository contains the mod, its resources, build files and client tests. Unofficial project. You need your own game and account. Mojang and Microsoft do not sponsor or endorse Licho.
 
@@ -15,6 +15,28 @@ Use JDK 21. Run the wrapper from the project root.
 On Windows run gradlew.bat build. The JAR is written to build/libs. Gradle gets Sodium from Modrinth for compilation. For an offline build with pre-cached Gradle dependencies, put the [Fabric build of Sodium 0.8.12](https://modrinth.com/mod/sodium/version/NFkjnzWE) in mods-dev first.
 
 Use a separate Minecraft 1.21.11 instance. The release was tested with Fabric Loader 0.19.3 and Fabric API 0.141.6. For the Sodium integration, use Sodium 0.8.12 for Minecraft 1.21.11. Back up your worlds and remove any previous Licho JAR from that instance before updating.
+
+## Sprint
+
+On a fresh **Licho FPS** modpack profile, Fabric loads the included client and 13 required dependencies at startup. The standalone JAR has no downloader. For a pack installation, import the entire .mrpack into a new instance. Do not mix it with older versions of Licho.
+
+Use **Right Shift → FPS → Ready-made settings → Sprint** or type **Sprint** in the Tune chat. The preset targets throughput. It uses four chunks, reduces chest range to 12 blocks and simplifies armor on distant hostile mobs beyond eight blocks. Helmets and held items stay visible. The armor simplification and stationary mob cache skip players. The crowd filter limits distant passive animals and dropped items. Glint on distant equipment is reduced. These visual trade-offs can be disabled. They do not guarantee a frame rate.
+
+Only the mod source, test sources, build tooling and license material are tracked here. The following separately downloaded dependencies were selected for the pack.
+
+- [cloth-config-21.11.153-fabric.jar](https://cdn.modrinth.com/data/9s6osm5g/versions/xuX40TN5/cloth-config-21.11.153-fabric.jar)
+- [ferritecore-8.2.0-fabric.jar](https://cdn.modrinth.com/data/uXXizFIs/versions/Ii0gP3D8/ferritecore-8.2.0-fabric.jar)
+- [iris-fabric-1.10.7+mc1.21.11.jar](https://cdn.modrinth.com/data/YL57xq9U/versions/fDpuVzVr/iris-fabric-1.10.7%2Bmc1.21.11.jar)
+- [lithium-fabric-0.21.4+mc1.21.11.jar](https://cdn.modrinth.com/data/gvQqBUqZ/versions/Ow7wA0kG/lithium-fabric-0.21.4%2Bmc1.21.11.jar)
+- [modernfix-5.26.3-build.1.jar](https://cdn.modrinth.com/data/TjSm1wrD/versions/yPCwXBn8/modernfix-5.26.3-build.1.jar)
+- [moreculling-fabric-1.21.11-1.6.2.jar](https://cdn.modrinth.com/data/51shyZVL/versions/wOzykoLV/moreculling-fabric-1.21.11-1.6.2.jar)
+- [sodium-fabric-0.8.12+mc1.21.11.jar](https://cdn.modrinth.com/data/AANobbMI/versions/NFkjnzWE/sodium-fabric-0.8.12%2Bmc1.21.11.jar)
+- [fabric-api-0.141.6+1.21.11.jar](https://cdn.modrinth.com/data/P7dR8mSH/versions/6qAuTtLR/fabric-api-0.141.6%2B1.21.11.jar)
+- [BadOptimizations-3.0.3-1.21.10-11.jar](https://cdn.modrinth.com/data/g96Z4WVZ/versions/TzhBjUI6/BadOptimizations-3.0.3-1.21.10-11.jar)
+- [entityculling-fabric-1.12.3-mc1.21.11.jar](https://cdn.modrinth.com/data/NNAgCjsB/versions/TEVSrwME/entityculling-fabric-1.12.3-mc1.21.11.jar)
+- [ImmediatelyFast-Fabric-1.14.5+1.21.11.jar](https://cdn.modrinth.com/data/5ZwdcRci/versions/cXgZrUSN/ImmediatelyFast-Fabric-1.14.5%2B1.21.11.jar)
+- [krypton-0.2.10.jar](https://cdn.modrinth.com/data/fQEb0iXm/versions/O9LmWYR7/krypton-0.2.10.jar)
+- [ScalableLux-0.1.6+fabric.c25518a-all.jar](https://cdn.modrinth.com/data/Ps1zyz6x/versions/PV9KcrYQ/ScalableLux-0.1.6%2Bfabric.c25518a-all.jar)
 
 ## Personal settings
 
@@ -36,7 +58,7 @@ The tests cover layout, profile import, tuning and undo, repeated teleports, ren
 
 ## Po polsku
 
-Wciśnij **prawy Shift → FPS → Licho Tune**. Wpisz „Więcej FPS w tłumie, zostaw mój styl” i zatwierdź Enterem. Wypróbuj też „Ustaw 240 FPS”, „Włącz zorzę”, „Sprzęt”, „Status” oraz „Cofnij”. Lokalny klasyfikator obsługuje ustawienia gry. Możesz też skorzystać z kafelków. Wybierz priorytet, styl i ograniczenie ruchu. „Dopasuj i zastosuj” uruchamia lokalne dostrajanie. „Wróć do moich ustawień” przywraca poprzednią konfigurację. Ustawienia Arena ograniczają dalekie szczegóły. Cel FPS nie gwarantuje wyniku.
+W profilu Licho FPS mody uruchamiają się automatycznie. Sprint upraszcza pancerz mobów poza 8 m i ogranicza zasięg skrzyń do 12 m. W czacie Tune możesz wpisać „Sprint” lub „cofnij”. Wciśnij **prawy Shift → FPS → Licho Tune**. Wpisz „Więcej FPS w tłumie, zostaw mój styl” i zatwierdź Enterem. Wypróbuj też „Ustaw 240 FPS”, „Włącz zorzę”, „Sprzęt”, „Status” oraz „Cofnij”. Lokalny klasyfikator obsługuje ustawienia gry. Możesz też skorzystać z kafelków. Wybierz priorytet, styl i ograniczenie ruchu. „Dopasuj i zastosuj” uruchamia lokalne dostrajanie. „Wróć do moich ustawień” przywraca poprzednią konfigurację. Ustawienia Arena ograniczają dalekie szczegóły. Cel FPS nie gwarantuje wyniku.
 
 ## License
 

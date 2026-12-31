@@ -1,6 +1,11 @@
 package pl.licho.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.Entity;
+import pl.licho.szybko.Sprint;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -20,6 +25,20 @@ import pl.licho.ust.Moduly;
 @Mixin(LevelRenderer.class)
 abstract class LevelRendererMixin {
     @Shadow @Final private LevelRenderState levelRenderState;
+    @Unique private final Sprint licho$sprint = new Sprint();
+
+    @Inject(method = "setLevel", at = @At("HEAD"))
+    private void licho$resetSprint(CallbackInfo ci) { licho$sprint.wyczysc(); }
+
+    @Inject(method = "extractVisibleEntities", at = @At("HEAD"))
+    private void licho$startSprint(CallbackInfo ci) { licho$sprint.poczatek(); }
+
+    @WrapOperation(method = "extractVisibleEntities", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/LevelRenderer;extractEntity(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;"))
+    private EntityRenderState licho$odczyt(LevelRenderer renderer, Entity e, float pt, Operation<EntityRenderState> gra) {
+        return licho$sprint.odczyt(e, pt, gra, renderer);
+    }
+
     /** Czy na płótnie obrysu coś zostało z poprzedniej klatki. */
     @Unique private boolean licho$obrysBrudny = true;
 

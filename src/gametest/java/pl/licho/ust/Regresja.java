@@ -108,6 +108,11 @@ public final class Regresja implements FabricClientGameTest {
             if(Moduly.AKCENT.argb!=akcent) throw new AssertionError("Original palette");
             dialog.odpowiedz("cofnij");
             dialog.odpowiedz("cofnij");
+            double skrzynie = Moduly.KLO_ODL.v;
+            dialog.odpowiedz("Sprint");
+            if (!Moduly.ARENA_SPRINT.v || Moduly.ARENA_AUTO.v || Moduly.KLO_ODL.v!=12) throw new AssertionError("Sprint");
+            dialog.odpowiedz("cofnij");
+            if (Moduly.ARENA_SPRINT.v || Moduly.KLO_ODL.v!=skrzynie) throw new AssertionError("Undo sprint");
             System.out.println("TUNE OK");
             var menu=(pl.licho.gui.Menu)mc.screen;
             "Więcej FPS w tłumie, zostaw mój styl".codePoints().forEach(cp -> menu.charTyped(new net.minecraft.client.input.CharacterEvent(cp,0)));
