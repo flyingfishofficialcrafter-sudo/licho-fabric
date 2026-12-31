@@ -105,7 +105,7 @@ public final class Studio {
             PEL_WZOR.v=cape; PEL_ODCIEN.ustaw(i("hue",0,-180,180)); PEL_NASYC.ustaw(i("sat",100,0,200));
             PEL_TEMPO.ustaw(i("speed",100,20,250)); PELERYNA.ustaw(true);
         }
-        int fin=i("fin",-1,-1,26);
+        int fin=i("fin",-1,-1,FIN_STYL.nazwy.length-1);
         if(fin>=0){
             FIN_STYL.v=fin;FINISHER.ustaw(true);
             if(fin<11){

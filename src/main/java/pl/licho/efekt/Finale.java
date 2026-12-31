@@ -7,8 +7,8 @@ import pl.licho.ust.Moduly;
 /** World-space paths in a local frame fixed at the impact. Render-thread only.
  * All geometry uses the existing light batch. No per-particle tasks or entities. */
 final class Finale {
-    private static final int[] MAIN={0xffad43,0xff6c1a,0xff591e,0xffdf8b,0xff6a20,0x52ffce,0x6ab8ff,0x60ffe1,0xffaf39,0xff3973,0x9951ff,0xfff0cc,0xffba57,0xff90c1,0x78edff};
-    private static final int[] EDGE={0xff437e,0xffdf68,0xffbd36,0xa05aff,0xffcd6c,0x9752eb,0xd4f8ff,0x2369ff,0xf04425,0xffbdce,0x55eaff,0x96baff,0xd44b22,0xffedb5,0xff64b1};
+    private static final int[] MAIN={0xffad43,0xff6c1a,0xff591e,0xffdf8b,0xff6a20,0x52ffce,0x6ab8ff,0x60ffe1,0xffaf39,0xff3973,0x9951ff,0xfff0cc,0xffba57,0xff90c1,0x78edff,0xbf4aff,0x148bff,0x18cfef,0xf71f41,0x22eaae,0xff3d13};
+    private static final int[] EDGE={0xff437e,0xffdf68,0xffbd36,0xa05aff,0xffcd6c,0x9752eb,0xd4f8ff,0x2369ff,0xf04425,0xffbdce,0x55eaff,0x96baff,0xd44b22,0xffedb5,0xff64b1,0xffceff,0xc0fbff,0xc9ffff,0xff9a78,0xffda49,0xffebb5};
     private static float x,y,z,r,cs,sn,u,fade,detail;
     private static int a,b,seed,steps;
     private Finale(){}
@@ -386,6 +386,127 @@ final class Finale {
         glow(0,.71f,.15f,1.22f,1.08f,0xffb457,window(.15f,.84f,u));
     }
 
+    // A rotating bundle of meridians. The local depth axis points towards the attacker.
+    private static void charge(float h,float v,float d,float radius,int color,int rim,float alpha,int loops){
+        if(alpha<.01f || radius<=0)return;
+        glow(h,v,d,2.35f*radius,2.35f*radius,color,.86f*alpha);
+        glow(h,v,d,radius,radius,rim,alpha);
+        int n=steps/2;
+        for(int j=0;j<loops;j++){
+            float roll=j*2.39996f+u*7,tilt=j*1.72f+u*11;
+            for(int i=0;i<=n;i++){
+                float f=i/(float)n,p=5.1f*f+u*(13+j)+j;
+                float xx=cos(p)*radius,yy=sin(p)*radius;
+                point(i,h+xx*cos(roll)-yy*sin(roll)*cos(tilt),v+xx*sin(roll)+yy*cos(roll)*cos(tilt),
+                    d+yy*sin(tilt),radius*(.06f+.08f*f)*sin(PI*f),f);
+            }
+            stroke(n,j%3==0?rim:color,WHITE,alpha);
+        }
+    }
+    private static void pressure(float start,float duration,float height,float reach,float tilt,int c){
+        float t=(u-start)/duration;
+        if(t<=0||t>=1)return;
+        float rad=reach*t*(2-t);
+        for(int j=0;j<5;j++){
+            int n=steps/2;
+            for(int i=0;i<=n;i++){
+                float f=i/(float)n,ph=(j+f*.94f)*TWO_PI/5+t*.48f;
+                float rr=rad*(1+.024f*sin(ph*12+t*7));
+                point(i,rr*cos(ph),height+rr*sin(ph)*sin(tilt),rr*sin(ph)*cos(tilt),
+                    (.031f+.085f*(1-t))*sin(f*PI),f);
+            }
+            stroke(n,c,WHITE,1-ease(t));
+        }
+    }
+    private static void fusion(){
+        float q=ease(u/.33f),hold=1-ease((u-.29f)*12);
+        for(int sign=-1;sign<=1;sign+=2){
+            float offset=sign*(1-q);
+            charge(offset*1.36f,1.12f+offset*.55f,offset*.28f,.22f+.12f*q,
+                sign==1?0xff1748:0x104bff,WHITE,hold,5);
+        }
+        float fire=window(.27f,.85f,u);
+        charge(0,1.06f,-ease((u-.39f)*3)*1.7f,.28f+.47f*fire,a,b,fire,11);
+        pressure(.33f,.34f,1.06f,1.95f,1.33f,b);
+        lightning(.34f,-.87f,2.43f,a,b,.85f);
+        smoke(.32f,.99f,.12f,1.52f,.91f,-.35f,0x21102d,a,19);
+        sparks(.34f,1,0,2.6f,2.9f,4.7f,a,b,65);
+    }
+    private static void beam(){
+        float t=window(.21f,.85f,u),front=1.6f-4.8f*ease((u-.21f)*5);
+        charge(-.54f,1.07f,1.54f,.34f,a,b,window(.01f,.55f,u),6);
+        if(t>.01f)for(int j=0;j<9;j++){
+            for(int i=0;i<=steps;i++){
+                float f=i/(float)steps,ph=j*2.4f+f*10-u*28,rad=j==0?0:(.13f+.21f*f)*t;
+                point(i,-.54f+(1.6f-front)*f*.34f+rad*cos(ph),1.07f+rad*sin(ph),1.6f+(front-1.6f)*f,
+                    (j==0?.33f:.068f)*t*(1+.3f*f),f);
+            }
+            stroke(steps,j==0?WHITE:a,b,t);
+        }
+        glow(0,1.04f,0,1.31f,1.23f,a,t);
+        pressure(.32f,.31f,1.06f,1.51f,1.57f,b);
+        sparks(.32f,1.04f,0,2.1f,2.4f,3.8f,b,a,58);
+        smoke(.36f,.98f,.15f,1.32f,.65f,.38f,0x304353,b,15);
+    }
+    private static void vortex(){
+        float t=window(0,.82f,u),q=ease(u*3.2f);
+        float h=-1.05f*(1-q),v=.61f+.45f*q;
+        charge(h,v,.41f,.14f+.42f*t,a,b,t,13);
+        for(int j=0;j<6;j++){
+            for(int i=0;i<=steps;i++){
+                float f=i/(float)steps,ph=f*6+j*TWO_PI/6-u*23,rad=.36f+f*f*(.4f+u*1.72f);
+                point(i,h+rad*cos(ph),v+rad*sin(ph)*(.7f+.27f*cos(j)),.36f+rad*sin(ph)*.43f-f*f,
+                      .067f*(1-f)*t,f);
+            }
+            stroke(steps,b,a,t);
+        }
+        ground(1.7f,a,t); sparks(.34f,.74f,0,1.5f,3.7f,4.1f,a,b,49);
+        smoke(.28f,.95f,.14f,.95f,1.72f,.24f,0x193053,b,12);
+    }
+    private static void crescent(){
+        float t=window(.11f,.76f,u),cut=ease((u-.16f)*3.1f);
+        if(t>.01f)for(int j=0;j<6;j++){
+            for(int i=0;i<=steps;i++){
+                float f=i/(float)steps,ph=(f-.5f)*2.57f,arc=sin(ph)*2.38f;
+                float edge=1.16f-2.42f*cut+(1-cos(ph))*1.41f+.093f*j;
+                point(i,.78f*arc+.63f*edge,1.14f+.63f*arc-.78f*edge,.16f+.45f*sin(ph)+.03f*j,
+                    (j==2?.29f:j==0?.07f:.03f)*sin(PI*f)*t,f);
+            }
+            stroke(steps,j==0?WHITE:j==2?0x31021e:a,j==2?a:b,t);
+        }
+        sparks(.31f,.96f,0,2.04f,2.46f,3.75f,a,b,52);
+        smoke(.32f,.85f,.22f,1.06f,.97f,-.58f,0x24091b,a,15);
+    }
+    private static void uppercut(){
+        float t=window(.19f,.8f,u),lift=ease((u-.25f)*3.4f);
+        for(int j=0;j<8;j++){
+            for(int i=0;i<=steps;i++){
+                float f=i/(float)steps,ph=f*4.5f+j*2.39996f-u*12,rad=.31f+.64f*f;
+                point(i,cos(ph)*rad+.62f*f*f,.07f+f*(.65f+3.68f*lift),sin(ph)*rad,
+                    .1f*sin(PI*f)*t,f);
+            }
+            stroke(steps,j%2==0?a:b,WHITE,t);
+        }
+        lightning(.23f,.69f,2.86f,a,b,.84f);
+        pressure(.29f,.42f,.09f,2.61f,0,b);
+        pressure(.38f,.34f,1.32f,1.39f,.18f,a);
+        sparks(.29f,.07f,0,1.8f,5.23f,4.31f,b,a,62);
+        smoke(.28f,.98f,.11f,1.67f,.83f,.31f,0x433425,b,20);
+    }
+    private static void punch(){
+        float q=ease(u/.41f);
+        for(int j=0;j<17;j++){
+            float ph=j*2.39996f,rr=(1-q)*(1.43f+rnd(j));
+            ember(rr*cos(ph),1.01f+rr*sin(ph),.25f,.025f,.24f,ph-PI/2,a,1-q);
+        }
+        float t=window(.39f,.59f,u);
+        glow(0,1,.04f,2.72f,.21f,WHITE,t);
+        glow(0,1,.04f,.46f,1.81f,a,t);
+        for(int j=0;j<3;j++)pressure(.41f+j*.047f,.34f,.96f,2.51f-.38f*j,1.37f,j==0?WHITE:a);
+        pressure(.41f,.39f,.07f,2.87f,0,b);
+        sparks(.41f,1,0,3.32f,2.95f,4.3f,a,b,89);
+        smoke(.41f,1,.19f,1.95f,1.34f,-.32f,0x382a26,0xfaab7a,28);
+    }
     static void draw(int style,double wx,double wy,double wz,float factor,float yaw,float age,int hash,int first,int second){
         x=(float)(wx-kx);y=(float)(wy-ky);z=(float)(wz-kz);
         float dist=x*x+y*y+z*z;
@@ -398,6 +519,12 @@ final class Finale {
         fade=ease(u*21)*(1-ease((u-.68f)/.32f));
         float blast=window(.12f,.62f,u),spin=TWO_PI*u;
         switch(style){
+            case 27 -> fusion();
+            case 28 -> beam();
+            case 29 -> vortex();
+            case 30 -> crescent();
+            case 31 -> uppercut();
+            case 32 -> punch();
             case 0 -> { // The floor opens as the captured silhouette sinks into the smoke.
                 groundCracks(12,2.08f,b,a,window(.02f,.77f,u));
                 smoke(.04f,1,.08f,1.31f,.85f,.37f,0x0d0a11,0x842b1a,23);

@@ -261,9 +261,9 @@ public final class Podglad {
         float koniec = m == Moduly.OKO ? .98f : m == Moduly.ZNACZNIK ? .95f : m == Moduly.CZASTKI ? .70f : m == Moduly.BLYSK ? .60f : .64f;
         if (s == Scena.WALKA && m != Moduly.HITBOXY && m != Moduly.MALO) return kroki(koniec, .04f, 0, .47f);
         if (s == Scena.BIEG) return kroki(m == Moduly.KREGI ? 2.16f : 2.3f, .05f, 0);
-        if (s == Scena.FINISHER && !Moduly.FIN_KLASYCZNE.v) {
+        if (s == Scena.FINISHER && (!Moduly.FIN_KLASYCZNE.v || Moduly.FIN_STYL.v>=27)) {
             int id=Moduly.FIN_STYL.v;
-            float seconds=id>11?.75f:.75f*Moduly.FIN_CZAS[id==11?0:id].f()/100;
+            float seconds=id>=27?1.95f:id>11?.75f:.75f*Moduly.FIN_CZAS[id==11?0:id].f()/100;
             return kroki(.45f+seconds,.045f,0,.43f,.47f);
         }
         if (s == Scena.FINISHER && Moduly.FIN_STYL.v > 11) return kroki(.45f + pl.licho.efekt.ZGry.CHWILA[Moduly.FIN_STYL.v - 12], .045f, 0, .43f, .47f);

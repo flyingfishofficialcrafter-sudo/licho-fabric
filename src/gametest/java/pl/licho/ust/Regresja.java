@@ -250,6 +250,21 @@ public final class Regresja implements FabricClientGameTest {
             for(int k:new int[]{268,262,264}) menu.keyPressed(new net.minecraft.client.input.KeyEvent(k,0,0));
         });
         c.waitTicks(4); zdj("gridFocus");
+        c.setScreen(()->{
+            var menu=pl.licho.gui.Menu.naStart(null);
+            Moduly.FIN_KLASYCZNE.v=true;
+            Moduly.FIN_STYL.v=32;
+            pl.licho.gui.Menu.pokaz(Moduly.FINISHER);
+            return menu;
+        });
+        c.waitTicks(22);
+        c.runOnClient(mc->{
+            var menu=(pl.licho.gui.Menu)mc.screen;
+            for(int key:new int[]{262,263,263,263})menu.keyPressed(new net.minecraft.client.input.KeyEvent(key,0,0));
+            if(Moduly.FIN_STYL.v!=30)throw new AssertionError("Finisher navigation");
+        });
+        c.waitTicks(20);zdj("anime");
+        c.runOnClient(mc->Moduly.FIN_KLASYCZNE.v=false);
         c.setScreen(() -> null);
         try (var w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(u -> {
             u.setSeed("licho5"); u.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE); u.setAllowCommands(true);
@@ -320,8 +335,8 @@ public final class Regresja implements FabricClientGameTest {
                 s.runCommand("tp @p 0.5 120 0.5 0 6");
             }
             c.waitTicks(55);
-            for (int i = Boolean.getBoolean("licho.testAllFinishers")?0:24; i <= 26; i++) {
-                if(i==11) continue;
+            for (int i = Boolean.getBoolean("licho.testAllFinishers")?0:24; i < Moduly.FIN_STYL.nazwy.length; i++) {
+                if(i==11 || (i<27 && Boolean.getBoolean("licho.animeOnly"))) continue;
                 if(Boolean.getBoolean("licho.sample") && !java.util.Set.of(0,4,6,13,16,20,26).contains(i))continue;
                 int nr = i;
                 s.runCommand("summon mannequin 0.5 120 4.5 {Rotation:[180f,0f]}"); c.waitTicks(7);
@@ -336,7 +351,7 @@ public final class Regresja implements FabricClientGameTest {
                 for (int k = 1; k < 44; k++) { c.runOnClient(mc -> pl.licho.Zegar.film += 50_000_000L); c.waitTick(); if (k % (showcase?2:5) == 0 || (showcase && (i==4 || i==16 || i==13 || i==25 || i==17 || i==9))) zdj("efekt_" + i + "_" + k); }
                 c.runOnClient(mc -> { WOknie.wyczysc(); pl.licho.Zegar.film = 0; });
             }
-            if(showcase){
+            if(showcase && !Boolean.getBoolean("licho.animeOnly")){
                 for(int style:new int[]{4,6,13,16,25}){
                     s.runCommand("tp @p 0.5 120 0.5 0 6");
                     s.runCommand("summon mannequin 0.5 120 4.5 {Rotation:[180f,0f]}"); c.waitTicks(7);

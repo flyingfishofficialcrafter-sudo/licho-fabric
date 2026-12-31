@@ -254,7 +254,7 @@ public final class Menu extends Screen {
         return result;
     }
     /** Pole stoi na każdej stronie w tym samym miejscu, a pisać można od razu. */
-    private int poleSzukania(int x0, int w) { int px = x0 + w - Math.min(440, w / 2); pole(szukaj, w > 800 ? "Szukaj, np. peleryna" : "Szukaj", Obrazki.LUPA, px, 36, x0 + w - px, this::resetSearch); return px; }
+    private int poleSzukania(int x0, int w) { int px = x0 + w - Math.min(440, w / 2); pole(szukaj, w > 800 ? "Szukaj  /  Ctrl+F" : "Szukaj", Obrazki.LUPA, px, 36, x0 + w - px, this::resetSearch); return px; }
 
     // ------------------------------------------------------------------ pierwsza strona
     /** Duży kafelek: nazwa słowami gracza, funkcja z obrazka i miejsce, do którego prowadzi. */
@@ -265,10 +265,25 @@ public final class Menu extends Screen {
         new Skrot("Niebo", Moduly.NIEBO, Moduly.NIEBO, null), new Skrot("Paski i liczniki", Hud.ZYCIE, null, Dzial.HUD),
         new Skrot("Więcej FPS", Moduly.GOTOWE, null, Dzial.FPS), new Skrot("Tapeta w menu", Moduly.START, Moduly.START, null)};
     private final float[] najSkrotu = new float[NA_SKROTY.length];
+    private void quick(String text,int x,int w,boolean hot,Runnable action){
+        boolean hover=nad(x,100,w,44);
+        int color=hover?Styl.BIEL:hot?Styl.akcent:0xF2221C10;
+        kafelek(x,100,w,44,color);
+        int size=r.szer(text,Styl.DUZA)<=w-14?Styl.DUZA:Styl.MALA;
+        r.srodek(text,size,x+w/2,size==Styl.DUZA?115:118,hover||hot?Styl.naTle(color):Styl.BIEL);
+        strefy.add(new Strefa(x,100,w,44,(b,a,e)->{action.run();Dzwieki.klik();}));
+    }
     private void skroty() {
-        int x0 = W0 + 44, w = W - x0 - 44, g0 = 104, wid = H - g0;
+        int x0 = W0 + 44, w = W - x0 - 44, g0 = 156, wid = H - g0;
         wielki(NAZWY_DZIALOW[SKROTY], x0, 40, Styl.BIEL); poleSzukania(x0, w);
-        kol = w >= 880 ? 4 : w >= 560 ? 2 : 1;
+        int width=(w-24)/4;
+        quick("Anime",x0,width,true,()->{wybierz(Moduly.FINISHER);finishGroup=0;});
+        quick("Smugi",x0+width+8,width,false,()->wybierz(Moduly.SLAD));
+        quick("Licho Tune",x0+2*(width+8),width,false,()->wybierz(Moduly.TUNE));
+        quick(minecraft.player==null?"HUD":"Edytuj HUD",x0+3*(width+8),width,false,()->{
+            if(minecraft.player==null)idz(Dzial.HUD.ordinal());else ustawiaHud=true;
+        });
+        kol = w >= 880 ? 4 : w >= 705 ? 3 : w >= 455 ? 2 : 1;
         int kw = (w - ODST * (kol - 1)) / kol, kh = kw * 9 / 16 + PASEK, y = 20;
         // Funkcje z dużych kafelków już tu są, więc niżej stoją tylko inne.
         List<Modul> ost = new ArrayList<>();
@@ -307,7 +322,7 @@ public final class Menu extends Screen {
         }
         kafel(x, y, w, h, Styl.alfa(Styl.miks(0xFF1B170D, 0xFF2B2415, n), u));
         if (!obrazek(s.obraz, x, y, w, ph, nad && n > .4f, Styl.alfa(0xFFFFFFFF, u))) { r.prost(x + 4, y, w - 8, 4, 0xFF221C10); r.prost(x, y + 4, w, ph - 4, 0xFF221C10); }
-        r.duzy(s.nazwa, x + 16, y + ph + 18, Styl.alfa(nad ? Styl.akcent : Styl.BIEL, u));
+        opis(s.nazwa, x + 16, y + ph + 18, w-54, Styl.alfa(nad ? Styl.akcent : Styl.BIEL, u));
         r.obraz(Obrazki.STRZALKA, x + w - 26, y + ph + 17, 3, nad ? Styl.akcent : Styl.SZARY);
         p.popMatrix();
         if (y + h > gora) strefy.add(new Strefa(x, gora, w, y + h - gora, (b, a, e) -> openShortcut(nr)));
@@ -383,7 +398,7 @@ public final class Menu extends Screen {
         int kw = Math.min(360, (w - ODST * (kol - 1)) / kol), kh = kw * 9 / 16 + PASEK;
         wielki(szuka ? "Wyniki" : NAZWY_DZIALOW[widok], x0, 40, Styl.BIEL);
         int px = poleSzukania(x0, w);
-        if (!szuka && widok == Dzial.HUD.ordinal() && minecraft.player != null) { int bw = r.szer("Ustaw na ekranie", Styl.DUZA) + 40; if (px - bw - 14 > x0 + 120) guzikDuzy("Ustaw na ekranie", px - bw - 14, 36, bw, true, () -> ustawiaHud = true); }
+        if (!szuka && widok == Dzial.HUD.ordinal() && minecraft.player != null) { int bw = r.szer("Ustaw na ekranie", Styl.DUZA) + 40; if (px - bw - 14 > x0 + 2*r.szer(NAZWY_DZIALOW[widok],Styl.DUZA)+8) guzikDuzy("Ustaw na ekranie", px - bw - 14, 36, bw, true, () -> ustawiaHud = true); }
 
         // Najpierw miejsca, potem rysowanie, bo wysokość jest potrzebna do przewijania.
         visibleCards.clear();visibleCards.addAll(m);
@@ -604,6 +619,14 @@ public final class Menu extends Screen {
 
     private void wybierz(Modul z) {
         if (z == wybrany) return;
+        if(z==Moduly.FINISHER){
+            finishGroup=groupOf(Moduly.FIN_STYL.v);
+            if(!szukaj.isEmpty()){
+                String query=Moduly.uprosc(szukaj.trim());
+                for(int i=27;i<Moduly.FIN_STYL.nazwy.length;i++)
+                    if(Moduly.uprosc(Moduly.FIN_STYL.nazwy[i]).contains(query))finishGroup=0;
+            }
+        }
         if (z == null) wejscieKart = pl.licho.Zegar.nano();
         else if (szukaj.isEmpty() && widok != ULUBIONE && widok != SKROTY && z.miejsce != dzial) { dzial = z.miejsce; widok = dzial.ordinal(); }
         ustawiaHud = false; wybrany = z; zmianaWyboru = pl.licho.Zegar.nano(); celU = przewU = 0; wysU = 0; otwarty = null; czekaNa = null;
@@ -1297,6 +1320,7 @@ public final class Menu extends Screen {
                 return y + 46;
             }
             case Opcja.Wybor c -> {
+                if(c==Moduly.FIN_STYL)return finishPicker(x,y,w);
                 opis(c.nazwa, x, y + 10, w, Styl.BIEL);
                 return przyciski(c.nazwy, c.v, x, y + 36, w, i -> { c.v = i; zmiana(m); Dzwieki.probka(c); }) + 10;
             }
@@ -1321,6 +1345,63 @@ public final class Menu extends Screen {
 
     /** Nazwa ustawienia: duża, a gdy się nie mieści, mała. */
     private void opis(String s, int x, int y, int w, int k) { if (r.szer(s, Styl.DUZA) <= w) r.duzy(s, x, y, k); else r.maly(s, x, y + 3, k); }
+
+    private static final String[] FIN_GROUPS={"Anime","Sceny","Żywioły","Blask"};
+    private static final int[] FIRST={27,0,12,20}, LAST={32,10,19,26};
+    private int finishGroup=-1;
+    private static int groupOf(int i){return i>=27?0:i<12?1:i<20?2:3;}
+    private void selectFinish(int i){
+        var c=Moduly.FIN_STYL;
+        c.v=i;
+        if(i!=11)finishGroup=groupOf(i);
+        zmiana(Moduly.FINISHER);
+        Dzwieki.probka(c);
+    }
+    private void nextFinish(int direction){
+        int n=Moduly.FIN_STYL.nazwy.length;
+        int i=Math.floorMod(Moduly.FIN_STYL.v+direction,n);
+        if(i==11)i+=direction;
+        selectFinish(i);
+    }
+    private int finishPicker(int x,int y,int w){
+        var c=Moduly.FIN_STYL;
+        if(finishGroup<0)finishGroup=groupOf(c.v);
+        int group=finishGroup;
+        r.prost(x,y,w,46,Styl.CZERN2);
+        r.srodek(c.nazwy[c.v],r.szer(c.nazwy[c.v],Styl.DUZA)<w-112?Styl.DUZA:Styl.MALA,x+w/2,y+17,Styl.akcent);
+        for(int dir=-1;dir<=1;dir+=2){
+            int d=dir,bx=x+(dir<0?0:w-48);
+            r.prost(bx,y,48,46,nad(bx,y,48,46)?Styl.CZERN3:Styl.CZERN);
+            r.srodek(dir<0?"<":">",Styl.DUZA,bx+24,y+17,Styl.BIEL);
+            strefa(bx,y,48,46,(b,a,e)->nextFinish(d));
+        }
+        y+=58;
+        int cell=(w-18)/4;
+        for(int j=0;j<4;j++){
+            int bx=x+j*(cell+6),g=j;
+            r.prost(bx,y,cell,40,nad(bx,y,cell,40)?Styl.CZERN3:Styl.CZERN2);
+            if(g==group)r.prost(bx,y+37,cell,3,Styl.akcent);
+            r.srodek(FIN_GROUPS[g],Styl.MALA,bx+cell/2,y+15,g==group?Styl.akcent:Styl.BIEL);
+            strefa(bx,y,cell,40,(b,a,e)->{finishGroup=g;Dzwieki.klik();});
+        }
+        y+=50;
+        int cw=(w-8)/2;
+        for(int i=FIRST[group];i<=LAST[group];i++){
+            int nr=i,slot=i-FIRST[group],bx=x+slot%2*(cw+8),by=y+slot/2*46;
+            boolean selected=i==c.v;
+            int color=selected?Styl.akcent:nad(bx,by,cw,40)?Styl.CZERN3:Styl.CZERN2;
+            kafelek(bx,by,cw,40,color);
+            String name=c.nazwy[i];
+            int size=r.szer(name,Styl.DUZA)>cw-20?Styl.MALA:Styl.DUZA;
+            r.srodek(name,size,bx+cw/2,by+(size==Styl.DUZA?14:16),selected?Styl.naTle(color):Styl.BIEL);
+            strefa(bx,by,cw,40,(b,a,e)->selectFinish(nr));
+        }
+        y+=((LAST[group]-FIRST[group]+2)/2)*46;
+        r.prost(x,y,w,38,c.v==11?Styl.akcent:nad(x,y,w,38)?Styl.CZERN3:Styl.CZERN2);
+        r.srodek(c.nazwy[11],Styl.MALA,x+w/2,y+14,c.v==11?Styl.naTle(Styl.akcent):Styl.SZARY);
+        strefa(x,y,w,38,(b,a,e)->selectFinish(11));
+        return y+56;
+    }
 
     private int przyciski(String[] n, int ktory, int x, int y, int w, java.util.function.IntConsumer co) {
         int bx = x, by = y;
@@ -1553,6 +1634,9 @@ public final class Menu extends Screen {
             if(szukaj.isEmpty())resetSearch();
             else {focus=-1;celSz=0;visibleCards.clear();}
             return true;
+        }
+        if(wybrany==Moduly.FINISHER && (k==GLFW.GLFW_KEY_LEFT||k==GLFW.GLFW_KEY_RIGHT)){
+            nextFinish(k==GLFW.GLFW_KEY_RIGHT?1:-1);return true;
         }
         if(k==GLFW.GLFW_KEY_F&&e.hasControlDown()){idz(SKROTY);return true;}
         if(k==GLFW.GLFW_KEY_PAGE_UP||k==GLFW.GLFW_KEY_PAGE_DOWN){

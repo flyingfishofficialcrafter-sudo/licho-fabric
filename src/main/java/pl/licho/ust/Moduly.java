@@ -145,9 +145,9 @@ public final class Moduly {
     public static final Kolor ROZP_KOL = ROZPAD.wlasny("kolor", "Kolor", 0xFFFFFFFF), ROZP_KOL2 = ROZPAD.kolor("kolor2", "Drugi kolor", 0xFF);
 
     // ---------------------------------------------------------------- Finisher
-    public static final Modul FINISHER = new Modul(Dzial.EFEKTY, "finisher", "Finisher", true, "Po Twoim zabójstwie ciało przeciwnika znika w krótkim pokazie. To sam wygląd: niczego nie zmienia w walce.", "kill effect zabojstwo smierc finiszer egzekucja karty katana czarna dziura piorun lod zacmienie lotos komety eclipse lotus comets");
-    public static final Tak FIN_KLASYCZNE = FINISHER.tak("classic", "Klasyczne animacje", false);
-    public static final Wybor FIN_STYL = FINISHER.wybor("styl", "Animacja", 12, "Połknięcie", "Ostatnie rozdanie", "Jedno cięcie", "Klątwa leszego", "Grom z nieba", "Czarna dziura", "Lodowy grób", "Łapy z cienia", "Rozpad w światło", "Płatki róży", "Dusza do nieba", "Za każdym razem inna", "Fajerwerki", "Feniks", "Ognisty wir", "Supernowa", "Rozpad w żar", "Zorza polarna", "Fala uderzeniowa", "Błędne ogniki", "Wybuch", "Wielkie serce", "Kryształy", "Anielskie pióra", "Zaćmienie", "Kwiat lotosu", "Bliźniacze komety");
+    public static final Modul FINISHER = new Modul(Dzial.EFEKTY, "finisher", "Finisher", true, "Wybierz grupę i efekt. Strzałki w lewo i w prawo zmieniają animację.", "kill effect zabojstwo smierc finiszer egzekucja karty katana czarna dziura piorun lod zacmienie lotos komety eclipse lotus comets anime hollow purple kamehameha kame hame ha rasengan getsuga tensho detroit smash serious punch");
+    public static final Tak FIN_KLASYCZNE = FINISHER.tak("classic", "Klasyczne animacje", false).gdyTak(() -> !animeSelected());
+    public static final Wybor FIN_STYL = FINISHER.wybor("styl", "Animacja", 12, "Połknięcie", "Ostatnie rozdanie", "Jedno cięcie", "Klątwa leszego", "Grom z nieba", "Czarna dziura", "Lodowy grób", "Łapy z cienia", "Rozpad w światło", "Płatki róży", "Dusza do nieba", "Za każdym razem inna", "Fajerwerki", "Feniks", "Ognisty wir", "Supernowa", "Rozpad w żar", "Zorza polarna", "Fala uderzeniowa", "Błędne ogniki", "Wybuch", "Wielkie serce", "Kryształy", "Anielskie pióra", "Zaćmienie", "Kwiat lotosu", "Bliźniacze komety", "Hollow Purple", "Kamehameha", "Rasengan", "Getsuga Tensho", "Detroit Smash", "Serious Punch");
     public static final Liczba FIN_MC_ILE = FINISHER.liczba("mc_ile", "Ile światła", 30, 200, 10, 100, "%").gdyTak(() -> FIN_STYL.v >= 11), FIN_MC_ROZM = FINISHER.liczba("mc_rozm", "Wielkość", 50, 160, 10, 100, "%").gdyTak(() -> FIN_STYL.v >= 11), FIN_MC_GLOS = FINISHER.liczba("mc_glos", "Głośność", 0, 100, 5, 60, "%").gdyTak(() -> FIN_STYL.v >= 11);
     private static final int[][] FIN_BARWY = {{0xF2CB2E, 0xE0541A}, {0x980E27, 0xFFF0D5}, {0xFFFFFF, 0xF2CB2E}, {0xE8C832, 0x7E8F2A}, {0x8FC8FF, 0x5A5CF0}, {0xFF9A3C, 0x8A3CF0}, {0x7CCBFF, 0xE8F8FF}, {0xF2CB2E, 0xA83A10}, {0xBFE8FF, 0xFFE9A0}, {0xE0284A, 0xFF9AB0}, {0xFFE9A8, 0xFFFFFF}};
     public static final Kolor[] FIN_KOL = new Kolor[11], FIN_KOL2 = new Kolor[11];
@@ -160,6 +160,7 @@ public final class Moduly {
             FIN_GLOS[i] = FINISHER.liczba("glos" + i, "Głośność", 0, 100, 5, 60, "%").gdyTak(() -> FIN_STYL.v == n);
         }
     }
+    private static boolean animeSelected(){return FIN_STYL.v>=27;}
     public static final Tak FIN_GRACZE = FINISHER.tak("gracze", "Tylko po zabiciu gracza", false);
 
     public static final Modul SLEPIA = new Modul(Dzial.EFEKTY, "slepia", "Ślepia w ciemności", false, "W nocy coś rogatego patrzy na Ciebie z ciemności.", "eyes las noc");

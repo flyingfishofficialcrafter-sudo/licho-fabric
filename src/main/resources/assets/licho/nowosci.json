@@ -1,5 +1,23 @@
 [
  {
+  "wersja": "0.9.9",
+  "tytul": "Sześć nowych ciosów",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "miecz",
+    "tytul": "Anime",
+    "opis": "Hollow Purple, Kamehameha, Rasengan, Getsuga Tensho, Detroit Smash i Serious Punch. Obejrzyj je w Studio przed wejściem do gry."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Prawy Shift",
+    "opis": "Od razu przejdziesz do efektów, smug, Tune i HUD. W efektach strzałki zmieniają animację."
+   }
+  ]
+ },
+ {
   "wersja": "0.9.8",
   "tytul": "Grom i żar",
   "bronie": false,
