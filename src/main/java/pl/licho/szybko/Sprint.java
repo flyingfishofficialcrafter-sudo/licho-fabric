@@ -11,6 +11,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import pl.licho.efekt.Shadery;
 import pl.licho.ust.Moduly;
+import pl.licho.ust.Gotowe;
 import pl.licho.ust.Tune;
 
 /** Wyłącznie podczas rysowania świata. Nie zmieniamy encji ani ich prawdziwego wyposażenia. */
@@ -50,20 +51,21 @@ public final class Sprint {
             return gra.call(renderer, e, pt);
         Minecraft mc = Minecraft.getInstance();
         double d = e.distanceToSqr(mc.gameRenderer.getMainCamera().position());
-        if (d <= 36 || e == mc.crosshairPickEntity || e == mc.getCameraEntity() || Moduly.ZOOM.wl && pl.licho.Zoom.ostatni() > 1.01f)
+        if (d <= (Gotowe.turbo ? 16 : 36) || e == mc.crosshairPickEntity || e == mc.getCameraEntity() || Moduly.ZOOM.wl && pl.licho.Zoom.ostatni() > 1.01f)
             return gra.call(renderer, e, pt);
-        boolean prosty = Moduly.ARENA_SPRINT.v && e instanceof Enemy && d > 64;
+        boolean prosty = Moduly.ARENA_SPRINT.v && e instanceof Enemy && d > (Gotowe.turbo ? 25 : 64);
         Wpis w = null;
         if (Moduly.ARENA_CACHE.v && pamiec.size() < 512 && mob.getDeltaMovement().horizontalDistanceSqr() < 1e-8
                 && e.xo == e.getX() && e.yo == e.getY() && e.zo == e.getZ()) {
             w = pamiec.computeIfAbsent(e, unused -> new Wpis());
-            if (w.stan != null && w.tick == e.tickCount && prosty == w.prosty && teraz - w.czas < 8_000_000L) {
+            if (w.stan != null && w.tick == e.tickCount && prosty == w.prosty && teraz - w.czas < (Gotowe.turbo ? 16_000_000L : 8_000_000L)) {
                 w.stan.distanceToCameraSq = d;
                 return w.stan;
             }
         }
         EntityRenderState stan = gra.call(renderer, e, pt);
         if (prosty && stan instanceof HumanoidRenderState h && !h.appearsGlowing()) {
+            if (Gotowe.pvp) h.headEquipment = ItemStack.EMPTY;
             h.chestEquipment = h.legsEquipment = h.feetEquipment = ItemStack.EMPTY;
         }
         if (w != null && !stan.appearsGlowing()) {

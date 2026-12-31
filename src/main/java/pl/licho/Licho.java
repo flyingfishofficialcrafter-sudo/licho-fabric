@@ -59,7 +59,7 @@ public final class Licho implements ClientModInitializer {
         pl.licho.efekt.Shadery.start();
         ClientTickEvents.END_CLIENT_TICK.register(Licho::tick);
         ResourceLoader.registerBuiltinPack(Styl.id("interfejs"), FabricLoader.getInstance().getModContainer("licho").orElseThrow(), Component.literal("Licho: przyciski i paski"), PackActivationType.DEFAULT_ENABLED);
-        ClientLifecycleEvents.CLIENT_STARTED.register(mc -> { Konfig.odblokuj(mc); pl.licho.bron.Zbrojownia.wybrano(); Gra.kolorTrafienia(); Gra.pilnujInterfejsu(mc); pl.licho.konto.Konta.start(); });
+        ClientLifecycleEvents.CLIENT_STARTED.register(mc -> { Konfig.odblokuj(mc); pl.licho.ust.Gotowe.zLaunchera(); pl.licho.bron.Zbrojownia.wybrano(); Gra.kolorTrafienia(); Gra.pilnujInterfejsu(mc); pl.licho.konto.Konta.start(); });
         ClientPlayConnectionEvents.JOIN.register((h, w, mc) -> {
             dolaczyl = Zegar.ms();
             ServerData d = mc.getCurrentServer();

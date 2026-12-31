@@ -41,6 +41,36 @@ public final class Regresja implements FabricClientGameTest {
         c = ctx;
         var in = c.getInput();
         c.runOnClient(mc -> {
+            // A launcher preset may already own the graphics snapshot. Check and close it
+            // before creating the eight-chunk baseline for the in-game undo test.
+            String poczatek = System.getProperty("licho.tempo");
+            try {
+                // The game test harness supplies its own video settings after CLIENT_STARTED.
+                if ("turbo".equals(poczatek) && (!Gotowe.turbo || Gotowe.przedLauncherem == null))
+                    throw new AssertionError("Turbo przy starcie");
+                System.setProperty("licho.tempo", "moje");
+                Gotowe.zLaunchera();
+                var przed = Gotowe.zbierz(mc.options);
+                for (String profil : new String[]{"pvp", "sprint", "turbo", "moje"}) {
+                    System.setProperty("licho.tempo", profil);
+                    Gotowe.zLaunchera();
+                    int cel = switch(profil) {
+                        case "pvp" -> 2;
+                        case "sprint" -> 4;
+                        case "turbo" -> 3;
+                        default -> przed.get("zasieg").getAsInt();
+                    };
+                    if (mc.options.renderDistance().get() != cel) throw new AssertionError("Start " + profil);
+                    if (Moduly.IST_MOBY.v != ("pvp".equals(profil) ? 8 : przed.get("moby").getAsDouble()))
+                        throw new AssertionError("Mob range " + profil);
+                }
+                if (!przed.equals(Gotowe.zbierz(mc.options)) || Gotowe.przedLauncherem != null)
+                    throw new AssertionError("Powrót do ustawień launchera");
+                System.out.println("LAUNCHER OK");
+            } finally {
+                if (poczatek == null) System.clearProperty("licho.tempo");
+                else System.setProperty("licho.tempo", poczatek);
+            }
             mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
             for (Modul m : Moduly.WSZYSTKIE) { m.domyslne(); m.ustaw(m.domyslnieWl); }
             Moduly.TLO_FPS.ustaw(false);

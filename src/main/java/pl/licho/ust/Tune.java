@@ -30,12 +30,13 @@ public final class Tune {
         liczba = mc.level.getEntityCount();
         tlum = Moduly.ARENA.wl && (!Moduly.ARENA_AUTO.v || liczba > (tlum ? 44 : 64));
         double r = Math.max(5, Moduly.ARENA_ODL.v - (aktywny ? Straz.stopien() : 0));
+        if (Gotowe.turbo && Moduly.ARENA_SPRINT.v && r == 5) r = 4;
         zasieg2 = r*r;
     }
 
     /** Pomijamy wyłącznie dalekie elementy otoczenia. Nie zmieniamy logiki ani hitboxów. */
     public static boolean pomin(Entity e, double x, double y, double z) {
-        if (!tlum || e.distanceToSqr(x,y,z) <= zasieg2 || e == Minecraft.getInstance().crosshairPickEntity) return false;
+        if (!tlum || e instanceof net.minecraft.world.entity.player.Player || e.distanceToSqr(x,y,z) <= zasieg2 || e == Minecraft.getInstance().crosshairPickEntity) return false;
         if (!(e instanceof net.minecraft.world.entity.item.ItemEntity || e instanceof net.minecraft.world.entity.ExperienceOrb
                 || e instanceof net.minecraft.world.entity.decoration.ItemFrame || e instanceof net.minecraft.world.entity.npc.villager.Villager
                 || e instanceof net.minecraft.world.entity.animal.sheep.Sheep || e instanceof net.minecraft.world.entity.animal.cow.Cow

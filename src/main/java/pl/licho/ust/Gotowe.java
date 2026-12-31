@@ -10,6 +10,38 @@ import net.minecraft.server.level.ParticleStatus;
 public final class Gotowe {
     /** Ustawienia gry sprzed użycia gotowego zestawu, zapisywane razem z konfiguracją. */
     static JsonObject przed;
+    static JsonObject przedLauncherem;
+    public static boolean turbo, pvp;
+
+    /** Profil przychodzi tylko z uruchomienia gry przez Licho. Osobna kopia chroni poprzedni zestaw Tune. */
+    public static void zLaunchera() {
+        String tryb = System.getProperty("licho.tempo", "");
+        pvp = "pvp".equals(tryb);
+        boolean szybki = pvp || "turbo".equals(tryb) || "sprint".equals(tryb);
+        if (!szybki && !"moje".equals(tryb)) return;
+        turbo = pvp || "turbo".equals(tryb);
+        if (!szybki && przedLauncherem == null) return;
+        if (przedLauncherem == null) {
+            przedLauncherem = zbierz(Minecraft.getInstance().options);
+            if (przed != null) przedLauncherem.add("poprzedniZestaw", przed.deepCopy());
+        }
+        JsonObject kopia = przedLauncherem.deepCopy();
+        kopia.remove("poprzedniZestaw");
+        przed = kopia;
+        if (szybki) {
+            szybki(true, turbo);
+            detaleSprint();
+            if (turbo) Moduly.KLO_ODL.ustaw(8);
+            if (pvp) Moduly.IST_MOBY.ustaw(8);
+        } else {
+            JsonObject starszy = przedLauncherem.getAsJsonObject("poprzedniZestaw");
+            cofnij();
+            przed = starszy;
+            przedLauncherem = null;
+        }
+        Konfig.zmieniono();
+        System.out.println("[Licho] " + tryb + " / " + Minecraft.getInstance().options.renderDistance().get() + " chunks");
+    }
     private Gotowe() { }
 
     static JsonObject zbierz(Options o) {
@@ -27,6 +59,7 @@ public final class Gotowe {
         j.addProperty("arenaAuto", Moduly.ARENA_AUTO.v);
         j.addProperty("sprint", Moduly.ARENA_SPRINT.v);
         j.addProperty("pamiecMobow", Moduly.ARENA_CACHE.v);
+        j.addProperty("moby", Moduly.IST_MOBY.v);
         j.addProperty("skrzynie", Moduly.KLO_ODL.v);
         j.addProperty("celStrazy", Moduly.PILN_CEL.v);
         j.addProperty("model", Tune.aktywny);
@@ -46,6 +79,7 @@ public final class Gotowe {
         if (przed.has("arenaOdleglosc")) Moduly.ARENA_ODL.ustaw(przed.get("arenaOdleglosc").getAsDouble());
         if (przed.has("sprint")) Moduly.ARENA_SPRINT.v = przed.get("sprint").getAsBoolean();
         if (przed.has("pamiecMobow")) Moduly.ARENA_CACHE.v = przed.get("pamiecMobow").getAsBoolean();
+        if (przed.has("moby")) Moduly.IST_MOBY.ustaw(przed.get("moby").getAsDouble());
         if (przed.has("skrzynie")) Moduly.KLO_ODL.ustaw(przed.get("skrzynie").getAsDouble());
         if (przed.has("arenaAuto")) Moduly.ARENA_AUTO.v = przed.get("arenaAuto").getAsBoolean();
         if (przed.has("celStrazy")) Moduly.PILN_CEL.ustaw(przed.get("celStrazy").getAsDouble());
@@ -85,7 +119,8 @@ public final class Gotowe {
         Moduly.KLO_ODL.ustaw(12);
         Konfig.zmieniono();
     }
-    private static void szybki(boolean arena) {
+    private static void szybki(boolean arena) { szybki(arena, false); }
+    private static void szybki(boolean arena, boolean maksimum) {
         Options o = Minecraft.getInstance().options;
         if (przed == null) przed = zbierz(o);
         JsonObject j = zbierz(o);
@@ -96,10 +131,10 @@ public final class Gotowe {
             Moduly.ARENA_AUTO.v = false;
             Moduly.ARENA_ODL.ustaw(6);
         }
-        j.addProperty("zasieg", arena ? 4 : 5); j.addProperty("symulacja", 5);
+        j.addProperty("zasieg", maksimum ? (pvp ? 2 : 3) : arena ? 4 : 5); j.addProperty("symulacja", 5);
         j.addProperty("czastki", ParticleStatus.MINIMAL.ordinal());
         j.addProperty("chmury", CloudStatus.OFF.ordinal());
-        j.addProperty("cienie", false); j.addProperty("istoty", .75);
+        j.addProperty("cienie", false); j.addProperty("istoty", maksimum ? .5 : .75);
         j.addProperty("biomy", 0); j.addProperty("pogoda", 3);
         j.addProperty("winieta", false); j.addProperty("swiatlo", false);
         j.addProperty("vsync", false); j.addProperty("limit", 260);
@@ -152,6 +187,7 @@ public final class Gotowe {
         Tune.przywroc(przed);
         ustaw(przed);
         przywrocDodatki();
+        turbo = pvp = false;
         przed = null;
         Konfig.zmieniono();
     }

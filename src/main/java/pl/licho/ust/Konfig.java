@@ -76,6 +76,7 @@ public final class Konfig {
         o.add("serwery", s); o.addProperty("profil", Profile.obecny);
         if (!ostatniIp.isEmpty()) { o.addProperty("ostatniNazwa", ostatniNazwa); o.addProperty("ostatniIp", ostatniIp); }
         if (Tune.aktywny) o.addProperty("tuneAktywny", true);
+        if (Gotowe.przedLauncherem != null) o.add("grafikaStart", Gotowe.przedLauncherem);
         if (Gotowe.przed != null) o.add("grafikaPrzed", Gotowe.przed);
         if (GotowePvp.przed != null) o.add("pvpPrzed", GotowePvp.przed);
         return o;
@@ -84,6 +85,7 @@ public final class Konfig {
     public static void zJson(JsonObject o) {
         JsonObject m = o.getAsJsonObject("funkcje"), h = o.getAsJsonObject("hud");
         if (o.has("tuneAktywny")) Tune.aktywny = o.get("tuneAktywny").getAsBoolean();
+        Gotowe.przedLauncherem = o.get("grafikaStart") instanceof JsonObject kopia ? kopia : null;
         if (o.get("grafikaPrzed") instanceof JsonObject g) Gotowe.przed = g;
         if (o.get("pvpPrzed") instanceof JsonObject g) GotowePvp.przed = g;
         if (o.has("ostatniIp") && o.has("ostatniNazwa")) { ostatniIp = o.get("ostatniIp").getAsString(); ostatniNazwa = o.get("ostatniNazwa").getAsString(); }

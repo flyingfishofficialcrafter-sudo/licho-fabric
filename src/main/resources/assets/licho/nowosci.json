@@ -1,5 +1,23 @@
 [
  {
+  "wersja": "0.9.2-rc.4",
+  "tytul": "Profile FPS",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "blyskawica",
+    "tytul": "Turbo i Sprint",
+    "opis": "W launcherze Licho wybierz profil nad przyciskiem Graj. Turbo zmniejsza zasięg świata do 3 chunków i ogranicza detale w tłumie."
+   },
+   {
+    "znak": "gracz",
+    "tytul": "Licho Tune",
+    "opis": "Wciśnij prawy Shift i otwórz FPS. W czacie Tune wpisz „Sprzęt”, „Sprint” albo „Cofnij”."
+   }
+  ]
+ },
+ {
   "wersja": "0.9.2-rc.3",
   "tytul": "Licho Sprint",
   "bronie": false,

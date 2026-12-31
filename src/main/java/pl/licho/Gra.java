@@ -51,6 +51,8 @@ public final class Gra {
         if (e == mc.player || e.isPassengerOfSameVehicle(mc.player) || e == mc.crosshairPickEntity || e instanceof EnderDragon || e instanceof WitherBoss) return false;
         if (pl.licho.ust.Tune.pomin(e, x, y, z)) return true;
         double d = e instanceof Player ? Moduly.IST_GRACZE.v : e instanceof ItemEntity || e instanceof ExperienceOrb ? Moduly.IST_PRZEDM.v : e instanceof HangingEntity || e instanceof ArmorStand || e instanceof Display ? Moduly.IST_OZDOBY.v : e instanceof LivingEntity ? Moduly.IST_MOBY.v : Math.max(Moduly.IST_MOBY.v, 64);
+        if (pl.licho.ust.Gotowe.pvp && e instanceof LivingEntity && !(e instanceof Player)
+                && (e.isCurrentlyGlowing() || e.hasCustomName() || e.isVehicle() || e.isPassenger())) return false;
         return e.distanceToSqr(x, y, z) > d * d;
     }
 

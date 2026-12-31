@@ -1,6 +1,6 @@
 # Licho Client
 
-**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.2-rc.3
+**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.2-rc.4
 
 Choose a game version, manage your add-ons and customize your character in **Licho Launcher**. Once you’re in the game, press **Right Shift** to customize your HUD, equip cosmetics, set up replays or tune performance with **Licho Tune**.
 
@@ -21,6 +21,19 @@ Use JDK 21. Run the wrapper from the project root.
 On Windows run gradlew.bat build. The JAR is written to build/libs. Gradle gets Sodium from Modrinth for compilation. For an offline build with pre-cached Gradle dependencies, put the [Fabric build of Sodium 0.8.12](https://modrinth.com/mod/sodium/version/NFkjnzWE) in mods-dev first.
 
 Use a separate Minecraft 1.21.11 instance. The release was tested with Fabric Loader 0.19.3 and Fabric API 0.141.6. For the Sodium integration, use Sodium 0.8.12 for Minecraft 1.21.11. Back up your worlds and remove any previous Licho JAR from that instance before updating.
+
+## Launcher profiles
+
+In Licho Launcher 0.9.2 RC4, select the FPS button above **Play**. The client recognizes four startup choices. Window sizes apply in windowed mode.
+
+| Profile | Window | Terrain | Trade-off |
+| --- | --- | --- | --- |
+| Turbo | 960 × 540 | 3 chunks | Simplifies distant hostile armor past 5 blocks, limits chests to 8 blocks |
+| Sprint | 1280 × 720 | 4 chunks | Simplifies distant hostile armor past 8 blocks, limits chests to 12 blocks |
+| PvP | 854 × 480 | 2 chunks | Limits ordinary mobs to 8 blocks and reduces armor detail. Distant threats can be hidden |
+| Moje / Mine | User settings | User settings | Restores graphics settings saved before the launcher presets |
+
+The chosen profile applies at startup. In-game changes can be overridden on the next launch. Switch to **Mine** before customizing persistent settings. The standalone client leaves this feature inactive unless the launcher supplies a recognized profile.
 
 ## Sprint
 
@@ -68,6 +81,8 @@ The tests cover layout, profile import, tuning and undo, repeated teleports, ren
 ## Po polsku
 
 Licho Client to launcher i klient Minecraft Java. W launcherze wybierasz wersję gry, zarządzasz dodatkami i zmieniasz wygląd postaci. Na GitHubie znajdziesz kod klienta działającego w grze. Launcher dla Windows jest rozwijany osobno.
+
+W launcherze RC4 przycisk nad „Graj” wybiera profil na kolejne uruchomienia gry. „Moje” przywraca wcześniejsze ustawienia grafiki. PvP ogranicza zasięg zwykłych mobów do 8 bloków, więc możesz nie zauważyć zagrożenia.
 
 W profilu Licho FPS gra automatycznie wczytuje wszystkie 13 dodatków. Sprint upraszcza pancerz mobów poza 8 m i ogranicza zasięg skrzyń do 12 m. W czacie Tune możesz wpisać „Sprint” lub „cofnij”. Wciśnij **prawy Shift → FPS → Licho Tune**. Wpisz „Więcej FPS w tłumie, zostaw mój styl” i zatwierdź Enterem. Wypróbuj też „Ustaw 240 FPS”, „Włącz zorzę”, „Sprzęt”, „Status” oraz „Cofnij”. Lokalny klasyfikator obsługuje ustawienia gry. Możesz też skorzystać z kafelków. Wybierz priorytet, styl i ograniczenie ruchu. „Dopasuj i zastosuj” uruchamia lokalne dostrajanie. „Wróć do moich ustawień” przywraca poprzednią konfigurację. Ustawienia Arena ograniczają dalekie szczegóły. Cel FPS nie gwarantuje wyniku.
 
