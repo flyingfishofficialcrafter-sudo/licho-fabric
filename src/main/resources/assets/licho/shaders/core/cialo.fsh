@@ -11,6 +11,7 @@ in vec3 norm;
 in vec3 rel;
 in vec3 poz;
 in vec2 plask;
+in vec4 flake;
 
 out vec4 fragColor;
 
@@ -169,6 +170,38 @@ void main() {
         if (poz.y - EX.y < 0.0) discard; float g = poz.y - EX.y, f = fbm(vec2(plask.x * 4.0, g * 5.0 - czas * 2.0)); c *= mix(1.0, 0.10, clamp(postep * 1.4 - 0.1 + 0.8 * exp(-g * 3.0), 0.0, 1.0));
         c = mix(c, vec3(0.02, 0.016, 0.01), smoothstep(0.42 + g * 0.6, 0.30 + g * 0.6, 1.0 - f) * step(0.02, postep)); c += kol * exp(-g * 14.0) * 0.9 * step(0.01, postep);
     } else if (t == 12) { float q = length(rel - EX.xyz); c = mix(c, kol2, smoothstep(0.15, 0.6, postep) * 0.55); c += kol * smoothstep(0.55, 0.0, q) * smoothstep(0.1, 0.4, postep); c *= 1.0 - 0.6 * smoothstep(0.55, 1.0, postep);
+    } else if (t == 18 || t == 19) {
+        float age = flake.w;
+        float grain = szum3(rel*24.+barwa.rgb*13.);
+        float radius = length(flake.xyz);
+        float opening = smoothstep(0., .14, age);
+        float ragged = radius*(7.4+3.1*barwa.b) + .64*(grain-.5);
+        if(t == 19){
+            // Fine frost appears before the impact. Let the facets catch grazing light.
+            vec3 cell = komorki(plask*4.+rel.z*2.);
+            float crack = exp(-cell.x*cell.x*560.);
+            float bevel = abs(dot(flake.xyz, normalize(barwa.rgb-.501)));
+            float cut = mix(3.,1.,opening) - radius*6.8 - 13.*bevel - .26*grain;
+            if(cut < 0.)discard;
+            float shine = pow(1.-clamp(abs(dot(n,normalize(poz))),0.,1.),3.);
+            vec3 ice = mix(kol*.26,kol2,.27+.31*cell.y+.14*grain+.23*shine);
+            ice += BIEL*(.44*crack+.48*opening*(1.-smoothstep(0.,.20,cut))+.28*shine);
+            c = mix(c,ice*(.5+.34*s.r+.16*swiatlo(n)),smoothstep(.55*h,.55*h+.30,skala));
+        }else{
+            float crust = mix(2.7,.90,opening)-ragged-.31*age;
+            if(crust < 0.)discard;
+            float rim = 1.-smoothstep(0.,.28,crust);
+            float heat = .19+.45*grain+.39*barwa.r;
+            vec3 ember = mix(kol*.16,kol2,heat*heat)*(.63+.45*swiatlo(n));
+            c = mix(c,ember+kol*(rim*.81+.18*grain),smoothstep(.0,.09,age));
+        }
+    } else if (t == 16 && skala > 1.5) {
+        float drift = szum3(rel*4.8-vec3(.18,postep*2.,.0));
+        float mist = .62*h+.38*drift - (1.21*postep-.11);
+        if(mist<0.)discard;
+        float rim = 1.-abs(dot(n,normalize(poz)));
+        vec3 soul = mix(kol*.26,kol2,.23+.43*drift+.25*rim);
+        c = mix(c,soul*(.42+.45*s.r+.24*rim)+kol*(1.-smoothstep(0.,.125,mist)),smoothstep(0.,.23,postep));
     } else if (t == 13) { // zamrozony
         vec3 v = komorki(plask * 3.0); float l = dot(s.rgb, vec3(0.3, 0.59, 0.11)); vec3 z = mix(kol * 0.45, mix(kol, BIEL, 0.55), l * 0.7 + 0.3 * v.y) * mix(0.75, 1.0, swiatlo(n)) + kol2 * exp(-v.x * v.x * 500.0) * 0.45; c = mix(c, z, smoothstep(ile * 0.0 + h * 0.6, h * 0.6 + 0.25, EX.x * 1.0 + skala)); 
     } else if (t == 14) { float w = smoothstep(0.0, 0.35, postep - rel.y * 0.10); c = mix(c, mix(kol, BIEL, 0.35 + 0.4 * barwa.b), w * 0.85);

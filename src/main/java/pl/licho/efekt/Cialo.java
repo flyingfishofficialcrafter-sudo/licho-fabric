@@ -65,7 +65,7 @@ public final class Cialo {
     private Cialo() { }
 
     /** Tryby shadera. */
-    static final int ENERGIA = 0, POWIDOK = 1, CIECIE = 10, ZAPAD = 11, WIR = 12, LOD = 13, ROZLOT = 14, WYPAL = 15, DUSZA = 16, BLYSK = 17, BRYLA = 20;
+    static final int ENERGIA = 0, POWIDOK = 1, CIECIE = 10, ZAPAD = 11, WIR = 12, LOD = 13, ROZLOT = 14, WYPAL = 15, DUSZA = 16, BLYSK = 17, POPIOL = 18, SZRON = 19, BRYLA = 20;
 
     static final class Kopia {
         /** Kamera w chwili zdjęcia; punkty są liczone od niej. */

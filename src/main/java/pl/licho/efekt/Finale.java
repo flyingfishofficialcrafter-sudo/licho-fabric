@@ -63,7 +63,7 @@ final class Finale {
         for(int i=0;i<n;i++){
             float t=(life-.31f*rnd(i+5))*1.36f;
             if(t<=0||t>=1)continue;
-            float ph=i*2.39996f+seed,dx=cos(ph),dz=sin(ph);
+            float ph=i*2.39996f+rnd(732)*TWO_PI+.68f*t*sin(i),dx=cos(ph),dz=sin(ph);
             float rad=radius*(.21f+.79f*rnd(i+38))*(.22f+.78f*t*(2-t));
             float v=level+height*(.18f+.91f*rnd(i+79))*t+.15f*sin(i+t*6);
             float w=(.28f+.47f*rnd(i+61))*(.43f+1.05f*t);
@@ -77,13 +77,13 @@ final class Finale {
         for(int i=0;i<n;i++){
             float t=(u-start-rnd(i+99)*.12f)*(1.38f+.81f*rnd(i+9));
             if(t<=0||t>=1)continue;
-            float ph=i*2.399963f+start*7,dx=cos(ph),dz=sin(ph);
+            float ph=i*2.399963f+start*7+.53f*rnd(i+93),dx=cos(ph),dz=sin(ph);
             float w=(.013f+.035f*rnd(i+54))*(1-.55f*t);
             float vx=power*(.15f+.85f*rnd(i+24)),vy=lift*(.12f+.88f*rnd(i+68));
             float h=side+vx*dx*t*(2-t),v=level+vy*t-gravity*t*t;
             if(v<0)continue;
             float angle=(float)Math.atan2(-vx*dx*2*(1-t),vy-2*gravity*t);
-            float len=w*(1.4f+5*(1-t)*rnd(i+100));
+            float len=w*(.94f+5*(1-t)*rnd(i+100))*(.48f+Math.min(1,Math.abs(vy-2*gravity*t)*.44f));
             ember(h,v,dz*vx*t,w,len,angle,i%3==0?c:e,(1-t*t));
         }
     }
@@ -124,7 +124,8 @@ final class Finale {
         for(int i=0;i<=n;i++){
             float s=i/(float)n,dx=(rnd(id+i)-.5f)*width*2.24f,dy=(rnd(id+60+i)-.5f)*width;
             float noise=sin(s*PI);
-            point(i,h+dh*s+noise*dx,v+dv*s+noise*dy,d+dd*s+.19f*noise*sin(i*2.4f),width*(.98f-.47f*s),s);
+            dx+=.13f*sin(8*s+id%27)+.052f*sin(19*s+id%13);
+            point(i,h+dh*s+noise*dx,v+dv*s+noise*dy,d+dd*s+.19f*noise*sin(i*2.4f),width*(1.06f-.65f*s)*(.68f+.63f*rnd(id+i+34)),s);
         }
         stroke(n,c,e,alpha);
     }
@@ -134,11 +135,20 @@ final class Finale {
         float alpha=(1-ease(t*2.71f))*(.78f+.22f*cos(t*34))*power;
         int key=seed+Math.min(3,(int)(t*12))*133;
         bolt(h,top,-.1f,-h,.07f-top,.15f,.195f,c,e,alpha,key);
+        // Sample actual main channel joints before generating each fork.
+        int n=steps/2;
         for(int j=0;j<7;j++){
-            float q=.12f+.81f*rnd(j+1),v=top*q,dx=(j%2==0?1:-1)*(.5f+1.1f*rnd(j+13));
+            int joint=clamp(Math.round(n*(.12f+.81f*rnd(j+1))),1,n-1);
+            float s=joint/(float)n, envelope=sin(PI*s);
+            float branch=h*(1-s)+envelope*((rnd(key+joint)-.5f)*.195f*2.24f+.13f*sin(8*s+key%27)+.052f*sin(19*s+key%13));
+            float depth=-.1f+.15f*s+.19f*envelope*sin(joint*2.4f);
+            float v=top+(.07f-top)*s+envelope*(rnd(key+60+joint)-.5f)*.195f,dx=(j%2==0?1:-1)*(.5f+1.1f*rnd(j+13));
             float dy=-Math.min(v-.04f,.46f+1.62f*rnd(j+81));
-            bolt(h*q,v,0,dx,dy,.31f*sin(j*2.4f),.081f,c,e,alpha,key+j*11);
-            if(steps>24)bolt(h*q+dx*.53f,v+.54f*dy,.12f,dx*.14f,-.64f,.03f,.043f,c,e,alpha*.67f,key+j*7);
+            bolt(branch,v,depth,dx,dy,.31f*sin(j*2.4f),.081f,c,e,alpha,key+j*11);
+            if(steps>24){
+                float fx=(X[n/2]-x)/r,fz=(Z[n/2]-z)/r;
+                bolt(fx*sn-fz*cs,(Y[n/2]-y)/r,fx*cs+fz*sn,dx*.17f,-.64f,.03f,.043f,c,e,alpha*.67f,key+j*7);
+            }
         }
         glow(0,1,0,.71f,2.4f,c,alpha*.39f);
         ground(2.8f,c,alpha);
@@ -159,7 +169,8 @@ final class Finale {
         if(t<=0||t>=1)return;
         float size=rad*t*(2-t);
         for(int i=0;i<Math.round(22*(.4f+.6f*detail));i++){
-            float ph=i*2.4f,h=cos(ph),d=sin(ph),w=.33f+.46f*t;
+            float ph=i*2.4f+.32f*rnd(i),spread=.73f+.42f*rnd(i+18);
+            float h=cos(ph)*spread,d=sin(ph)*spread,w=(.33f+.46f*t)*(.72f+.47f*rnd(i+39));
             float v=.05f+height*(.31f+.7f*rnd(i+8))*sin(PI*t);
             sprite(0,h*size,v,d*size,w,w*.69f,-h*.54f,0x443938,c,(1-t*t)*.73f,rnd(i));
             if(i%3==0)glow(h*size,v,d*size,.44f,.13f,c,(1-t)*.57f);
@@ -175,16 +186,43 @@ final class Finale {
             if(i%2==0)ember(h,v,d,.022f,.134f,-sin(ph)*1.21f,c,sin(PI*t));
         }
     }
+    // Short, independently advected wakes. The leading edge follows the gust,
+    // the older samples keep their earlier phase as the vortex tightens.
+    private static void wakes(int count,float speed,float span,float lift,boolean inward,int c,int e){
+        int n=steps/2;
+        float life=window(.025f,.87f,u);
+        if(life<.01f)return;
+        for(int j=0;j<Math.round(count*(.4f+.6f*detail));j++){
+            if(!miejsce(n))return;
+            float age=(1.68f*u+rnd(j+18))%1;
+            float start=rnd(j+77)*TWO_PI,base=.6f+.48f*rnd(j);
+            for(int i=0;i<=n;i++){
+                float s=i/(float)n,t=Math.max(0,age-.31f*(1-s));
+                float phase=start+speed*t,rad=span*base*(inward?1-t:.24f+t*.71f);
+                float v=inward?1+(rnd(j+15)-.5f)*lift*(1-t):.21f+lift*t;
+                point(i,cos(phase)*rad,v+.13f*sin(phase*2),sin(phase)*rad,(.08f+.12f*rnd(j+9))*sin(s*PI),s);
+            }
+            farba(20,1,paint(c,.81f*life*sin(age*PI)),e);
+            doKamery(n+1);wstega(n+1,rnd(j));
+        }
+    }
+
     // Debris uses a drag term and a delayed wind gust after the initial impact.
     private static void scatter(int material,int count,float lift,float breeze,int c,int e){
         for(int i=0;i<Math.round(count*detail);i++){
             float t=(u-.06f-.26f*rnd(i+11))*1.36f;
             if(t<=0||t>=1)continue;
-            float ph=i*2.4f+t*2.7f,rad=.24f+(.53f+.86f*rnd(i+43))*t*(2-t);
+            float ph=i*2.4f+t*(1.4f+2.6f*rnd(i+37)),rad=.24f+(.53f+.86f*rnd(i+43))*t*(2-t);
             float h=rad*cos(ph)+breeze*t*t,v=.31f+1.2f*rnd(i)+lift*t-2.27f*t*t;
             if(v<.035f)continue;
             float d=rad*sin(ph),sz=(.046f+.088f*rnd(i+63))*sin(PI*t);
             float tilt=ph+t*(i%2==0?3:-4),ww=sz*(.26f+.74f*Math.abs(sin(tilt)));
+            if(material==42||material==3){
+                boolean feather=material==3;
+                sprite(feather?3:4,h+.13f*sin(tilt*2),v+.12f*cos(tilt),d,ww*1.38f,sz*(feather?2.36f:1.55f),
+                       tilt,c,e,.93f,rnd(i));
+                continue;
+            }
             farba(material,i%4,paint(i%3==0?c:e,1),c);
             obrazek(xx(h,d),y+r*v,zz(h,d),ww*r,sz*(material==24?1.58f:1.32f)*r,tilt,1,0);
         }
@@ -232,6 +270,64 @@ final class Finale {
         sparks(start,.36f,0,2.11f*size,4.14f,4.5f,inner,outer,93);
         shock(start,0xcca27d,2.2f*size,.41f);
     }
+    // Two wind-swept curtains with a continuous vertical gradient along the folds.
+    private static void aurora(int layer){
+        int n=steps;
+        if(!miejsce(n))return;
+        float phase=layer*.61f;
+        farba(22,5,paint(layer==0?0x43f5c2:0x588aff,window(.01f,.98f,u)*(layer==0?.93f:.62f)),layer==0?0x3672de:0xdf8eff);
+        for(int i=0;i<n;i++)for(int k=0;k<4;k++){
+            float s=(i+((k==1||k==2)?1:0))/(float)n;
+            float wave=s*7.7f-u*3.2f+phase, h=(s-.5f)*3.95f;
+            float v=.21f+.36f*layer+.41f*sin(wave)+.08f*cos(wave*2.8f)+.52f*u;
+            float d=-.28f+.47f*cos(wave)-.53f*layer;
+            float top=k<2?0:1;
+            w(xx(h+top*.31f,d),y+r*(v+top*2.27f),zz(h+top*.31f,d),s,top*2-1,u,phase);
+        }
+    }
+
+    // Primary feathers fan out from a raised shoulder. Tips lag the downstroke.
+    private static void phoenix(){
+        float beat=ease((u-.09f)*3.64f),sweep=ease((u-.35f)*3.3f);
+        float life=window(.09f,.89f,u);
+        if(life<.01f)return;
+        for(int side=-1;side<=1;side+=2)for(int j=0;j<2;j++)for(int i=0;i<12;i++){
+            float q=(11-i)/11f,noise=rnd(113+j*12+i);
+            float open=ease((u-.072f-.093f*q)*3.58f);
+            float flap=sin(7.6f*u-.4f-.9f*q);
+            float shoulder=1.11f+.58f*beat+.54f*sin(2.84f*q)+.48f*q*flap+.44f*sweep;
+            float root=.16f+beat*q*1.13f;
+            float len=(.55f+q*.53f+.19f*noise)*(j==0?1:.64f)*open;
+            float pitch=.36f+q*1.24f+(.14f+.74f*q)*flap+.19f*noise-.19f*j;
+            float dh=side*len*sin(pitch),dv=-len*cos(pitch);
+            float h=side*root+.5f*dh,v=shoulder+.5f*dv-.09f*j,d=-.25f-.42f*q+.16f*j+.21f*q*sweep;
+            float width=(.19f-.065f*q)*open;
+            farba(22,3,paint(j==0?0x871327:0xd32308,life),j==0?0xff730c:0xffe682);
+            kartka(xx(h,d),y+r*v,zz(h,d),sn*width*cos(pitch)*r,side*width*sin(pitch)*r,-cs*width*cos(pitch)*r,
+                   .5f*r*sn*dh,.5f*r*dv,-.5f*r*cs*dh,u,noise);
+            if(j==1 && i%2==0){
+                sprite(1,h,v+.12f,d,.24f,.46f,-side*.61f,FIRE,GOLD,.67f*life,noise);
+                glow(h,v,d,.54f,.56f,0xff6216,.41f*life);
+            }
+        }
+    }
+
+    private static void lotus(){
+        // Petals grow from a common stem. The outer whorl opens first.
+        for(int layer=0;layer<3;layer++)for(int i=0;i<9;i++){
+            float ph=i*TWO_PI/9+.31f*layer+.28f*u,dx=cos(ph),dz=sin(ph);
+            float q=rnd(i+layer*9),open=ease((u-.05f-.061f*layer-.055f*q)*3.2f);
+            float len=(1.34f-.19f*layer+.18f*q)*open,tilt=(1.23f-.42f*layer+.13f*q)*open;
+            if(len<.013f)continue;
+            float rad=len*sin(tilt),up=len*cos(tilt),width=(.53f-.11f*layer)*open;
+            float h=dx*rad*.55f,d=dz*rad*.55f;
+            farba(22,4,paint(layer==0?0x820c46:0xd83276,window(.05f,.91f,u)),layer==2?WHITE:0xffb6cc);
+            kartka(xx(h,d),y+r*(.094f+up*.5f),zz(h,d),r*width*(cs*dx-sn*dz),0,r*width*(sn*dx+cs*dz),
+                   r*.5f*rad*(sn*dx+cs*dz),r*.5f*up,r*.5f*rad*(sn*dz-cs*dx),u,q);
+        }
+        glow(0,.71f,.15f,1.22f,1.08f,0xffb457,window(.15f,.84f,u));
+    }
+
     static void draw(int style,double wx,double wy,double wz,float factor,float yaw,float age,int hash,int first,int second){
         x=(float)(wx-kx);y=(float)(wy-ky);z=(float)(wz-kz);
         float dist=x*x+y*y+z*z;
@@ -286,7 +382,8 @@ final class Finale {
             case 5 -> {
                 float t=1-ease((u-.54f)*5);
                 smoke(.02f,.82f,.42f,.72f,.96f,.32f,0x0f0b1c,0x3c2c75,16);
-                wind(96,4.8f,1.99f,2,b,a,true);
+                wind(53,4.8f,1.99f,2,b,a,true);
+                wakes(13,5.1f,2.1f,1.51f,true,b,a);
                 for(int i=0;i<12;i++){
                     float ph=spin*1.7f+i*2.4f,w=(.27f+.22f*rnd(i))*t;
                     sprite(0,.52f*t*cos(ph),1+.22f*sin(ph),.58f*t*sin(ph),w,w*1.2f,ph,0x100b1b,b,.87f,rnd(i+22));
@@ -314,20 +411,21 @@ final class Finale {
                 smoke(.03f,1,.36f,.73f,1.37f,.87f,0x6d8891,0xffd790,13);
                 for(int i=0;i<7;i++){
                     float ph=i*2.4f+u;
-                    sprite(2,.6f*cos(ph),1.25f,.58f*sin(ph),.29f,1.73f,.18f*sin(ph),a,b,.47f*blast,rnd(i));
+                    sprite(2,.6f*cos(ph),1.25f,.58f*sin(ph),.29f,1.73f,.18f*sin(ph),a,b,.21f*blast,rnd(i));
                 }
                 cinders(164,1.45f,1.58f,a,b);
-                glow(0,1,0,1.41f,1.36f,b,blast*.61f);
+                glow(0,1,0,1.41f,1.36f,b,blast*.32f);
             }
             case 9 -> {
                 smoke(.05f,.96f,.25f,1.19f,1.12f,.91f,0x4f1228,0xf95172,16);
                 scatter(42,72,2.39f,1.16f,a,b);
-                wind(34,-4,1.1f,2,a,b,false);
+                wind(22,-4,1.1f,2,a,b,false);
+                wakes(7,-3.4f,1.32f,2.35f,false,a,b);
                 cinders(51,1.3f,1.29f,b,a);
             }
             case 10 -> {
                 smoke(.09f,1,.09f,.69f,1.55f,.49f,0x354c67,0x71bacd,12);
-                plume(.06f,.82f,1.78f,.4f,.92f,.22f,0x2584b8,a,12);
+                plume(.06f,.82f,1.39f,.39f,.92f,.22f,0x18477b,0x47d7ff,8);
                 wind(35,1.52f,.62f,2.72f,0x7cd8ff,b,false);
                 cinders(88,.38f,2.07f,a,b);
                 glow(0,1+1.24f*u,-.24f,.94f,1.21f,a,.42f);
@@ -345,27 +443,22 @@ final class Finale {
             case 13 -> {
                 smoke(.02f,.98f,.25f,.98f,1.92f,0,COAL,0x9e4724,14);
                 plume(.03f,.83f,1.73f,.46f,1.77f,0,FIRE,0xffe668,18);
-                float rise=ease((u-.12f)*3.1f);
-                for(int s=-1;s<=1;s+=2)for(int i=0;i<17;i++){
-                    float q=i/16f,dx=s*rise*(.21f+1.72f*q);
-                    float v=.49f+.88f*rise+.58f*sin(PI*q)+.87f*q*sin(10*u-1)+.14f*sin(q*8)+u*.53f;
-                    float size=.38f*(1-.64f*q);
-                    sprite(1,dx,v,-.13f-.34f*q,size,size*(1.71f+.51f*rnd(i)),s*.55f,0xd92e08,0xffdf4a,window(.09f,.86f,u),rnd(i));
-                    if(i%3==0)ember(dx,v+.18f,0,.043f,.24f,-s*.85f,a,rise);
-                }
+                phoenix();
+                scatter(3,19,3.32f,.58f,0xcf2809,GOLD);
                 cinders(84,.6f,1.64f,a,GOLD);
             }
             case 14 -> {
                 smoke(.02f,1,.32f,1.12f,1.97f,.38f,COAL,0xae4a22,21);
                 plume(.01f,.91f,2.59f,.73f,8.35f,.12f,FIRE,GOLD,29);
-                wind(78,7.63f,1.15f,2.76f,GOLD,FIRE,false);
+                wind(44,7.63f,1.15f,2.76f,GOLD,FIRE,false);
+                wakes(11,7.65f,1.26f,2.64f,false,FIRE,GOLD);
                 cinders(94,-.74f,1.91f,GOLD,FIRE);
             }
             case 15 -> {
                 wind(59,-4.06f,1.47f,2.16f,a,b,true);
                 smoke(.12f,.95f,.56f,1.16f,1.53f,-.14f,0x382a4c,0xff9563,13);
                 glow(0,1,.25f,2.38f,.23f,a,window(.09f,.57f,u));
-                glow(0,1,.25f,1.42f,1.43f,b,window(.11f,.48f,u));
+                glow(0,1,.25f,1.42f,1.43f,b,.61f*window(.11f,.48f,u));
                 lightning(.16f,.34f,3.56f,b,a,.73f);
                 sparks(.23f,1,0,2.44f,2.31f,3.12f,b,a,162);
                 shock(.25f,a,2.42f,.53f);
@@ -377,10 +470,8 @@ final class Finale {
             }
             case 17 -> {
                 smoke(.04f,1,.1f,1.18f,.87f,-.56f,0x184653,0x37a697,13);
-                for(int i=0;i<19;i++){
-                    float h=(i-9)*.157f,ph=h*2.6f+spin,d=.42f*sin(ph),v=1.42f+.39f*cos(ph);
-                    sprite(2,h,v,d,.29f,1.42f,.24f*sin(ph),i%4==0?b:a,0x429eca,.48f*window(0,.95f,u),rnd(i));
-                }
+                aurora(1);
+                aurora(0);
                 cinders(80,-1.35f,1.86f,a,b);
             }
             case 18 -> {
@@ -396,7 +487,11 @@ final class Finale {
                     float ph=i*2.4f+u*(4+rnd(i)*3),radius=(.23f+1.31f*u);
                     float v=.24f+u*(1.42f+1.3f*rnd(i))+.23f*sin(ph*2);
                     float h=cos(ph)*radius,d=sin(ph)*radius;
-                    sprite(1,h,v,d,.22f,.46f,cos(ph)*.62f,b,a,1,rnd(i));
+                    for(int j=1;j<=6;j++){
+                        float trail=ph-j*.135f;
+                        sprite(2,cos(trail)*radius,v-.07f*j,sin(trail)*radius,.14f,.22f,cos(trail),b,a,.61f-.09f*j,rnd(i+j));
+                    }
+                    sprite(1,h,v,d,.16f,.31f,cos(ph)*.62f,b,a,.91f,rnd(i));
                     glow(h,v,d,.54f,.6f,a,.58f);
                 }
                 wind(36,5.3f,.94f,2.61f,b,a,false);
@@ -413,7 +508,9 @@ final class Finale {
                     sparks(t,1.25f,0,1.41f,2.26f,3.82f,b,a,68);
                     shock(t,a,1.71f,.24f);
                 }
-                scatter(42,33,1.93f,.44f,a,b);
+                streak(-1.43f,.74f,.79f,1.62f,.09f,.16f,a,b);
+                streak(1.43f,.92f,-.78f,1.34f,.32f,.21f,b,a);
+                cinders(105,-1.12f,1.32f,a,b);
             }
             case 22 -> {
                 groundCracks(13,1.81f,a,b,blast);
@@ -425,24 +522,21 @@ final class Finale {
             case 23 -> {
                 smoke(.06f,.99f,.27f,.91f,1.51f,-.59f,0x89817a,0xfffcd3,16);
                 for(int i=-2;i<=2;i++)
-                    sprite(2,.19f*i,1.58f,-.24f,.39f,2.16f,.084f*i,a,b,.62f*window(0,.93f,u),.3f+i*.13f);
-                scatter(43,31,2.84f,-1.1f,a,WHITE);
+                    sprite(2,.19f*i,1.58f,-.24f,.39f,2.16f,.084f*i,a,b,.28f*window(0,.93f,u),.3f+i*.13f);
+                scatter(3,38,2.84f,-1.1f,0xc17b35,WHITE);
                 cinders(76,-.81f,2.31f,a,b);
             }
             case 24 -> {
                 groundCracks(12,1.63f,b,a,blast);
                 smoke(0,.99f,.44f,.91f,1.66f,.31f,0x080711,0x422337,27);
                 lightning(.12f,.04f,4.67f,0xfb8241,a,.88f);
-                wind(57,-3.44f,1.15f,2.05f,0x451730,b,true);
+                wind(39,-3.44f,1.15f,2.05f,0x451730,b,true);
+                wakes(10,-4.4f,1.67f,2.13f,true,0xe75024,a);
                 sparks(.28f,.23f,0,1.41f,3.84f,4.68f,b,a,77);
             }
             case 25 -> {
                 smoke(0,1,.18f,1.18f,1.1f,-.14f,0x482039,0xde7ca7,16);
-                for(int i=0;i<12;i++){
-                    float ph=i*TWO_PI/12+.49f*u,dx=cos(ph),dz=sin(ph);
-                    float t=ease((u-.1f)*2.6f);
-                    sprite(1,dx*t,.37f+.54f*t,dz*t,.38f,.84f,-dx*.97f,0xde2a78,b,window(.08f,.84f,u),rnd(i));
-                }
+                lotus();
                 scatter(42,49,2.62f,.34f,a,b);
                 sparks(.24f,.13f,0,1.01f,4.29f,4.15f,b,a,61);
             }

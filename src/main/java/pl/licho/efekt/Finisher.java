@@ -147,15 +147,15 @@ public final class Finisher {
             }
             case 6,22 -> {
                 float crack=li(.76f,1.85f);
-                if(t<1.85f)cialo(Cialo.LOD,crack*1.29f,od(.02f,.58f),1.42f,0,1.14f,0,4.7f,0,0,0);
+                if(t<1.85f)cialo(Cialo.SZRON,crack*1.29f,od(.02f,.58f),1.42f,0,1.14f,0,4.7f,0,0,0);
             }
             case 10,17,19,23 -> {
-                if(t<1.62f)cialo(Cialo.DUSZA,li(.19f,1.62f),1,0,0,0,0,0,0,1.08f*age,0);
+                if(t<1.62f)cialo(Cialo.DUSZA,li(.19f,1.62f),2,0,0,0,0,0,0,1.08f*age,0);
             }
             case 1,8,9,12,18,20,21,25 -> {
                 boolean shock=style==18||style==20;
                 float step=li(shock?.32f:.05f,shock?1.31f:1.88f);
-                if(step<1)cialo(Cialo.ROZLOT,1.81f*step,1,shock?1.7f:.72f,.24f,shock?.87f:1.43f,.03f,shock?2.45f:.14f,0,0,0);
+                if(step<1)cialo(Cialo.POPIOL,1.81f*step,style,shock?2.1f:.77f,style==1?-.93f:.74f,shock?1.22f:1.49f,.12f,shock?3.12f:.31f,0,0,0);
             }
             default -> {if(t<1.45f)cialo(Cialo.WYPAL,li(.16f,1.45f),1,0,0,0,0,0,0,0,0);}
         }

@@ -295,6 +295,7 @@ public final class Regresja implements FabricClientGameTest {
             s.runCommand("item replace entity @p weapon.mainhand with air"); s.runCommand("time set 13200");
             boolean showcase=Boolean.getBoolean("licho.testAllFinishers");
             if(showcase){
+                c.runOnClient(mc -> Moduly.POWIETRZE.ustaw(false));
                 in.resizeWindow(960,540);
                 s.runCommand("time set 13750");
                 s.runCommand("setblock 3 120 6 air");

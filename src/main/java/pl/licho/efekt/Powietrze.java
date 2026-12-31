@@ -56,7 +56,13 @@ final class Powietrze {
             if (od < .5f || kraj <= 0) continue;
             float al = Math.min(1, kraj * 4) * jas;
             switch (rodz) {
-                case SWIETLIKI -> { float j = Mth.sin((float) (s * (1 + d * 1.5) + d * 20)); if (j <= 0) continue; farba(40, i, Styl.alfa(kol, al * j), dr); obrazek(x, y, z, .13f * roz * (.7f + a * .6f), 0, 0, 0); }
+                case SWIETLIKI -> {
+                    float j = Mth.sin((float) (s * (1 + d * 1.5) + d * 20));
+                    if (j <= 0 || od <= 1) continue;
+                    float visibility = Math.min(1, (od - 1) * .28f);
+                    farba(21, 0, Styl.alfa(kol, al * j * visibility), dr);
+                    obrazek(x, y, z, .093f * roz * (.7f + a * .6f), 0, 0, 0);
+                }
                 case ISKRY -> { farba(41, i, Styl.alfa(kol, al * (.5f + .5f * Mth.sin((float) (s * (3 + d * 5) + c * 30)))), dr); obrazek(x, y, z, .13f * roz * (.5f + a), 0, 0, 0); }
                 case LAMPIONY -> { farba(52, i, Styl.alfa(kol, al), dr); obrazek(x, y, z, .42f * roz * (.7f + a * .6f), Mth.sin((float) (s * .7 + a * 20)) * .10f, 0, 0); }
                 case BANKI -> { farba(48, i, Styl.alfa(kol, al * .9f), dr); obrazek(x, y, z, .12f * roz * (.5f + a), 0, 0, 0); }

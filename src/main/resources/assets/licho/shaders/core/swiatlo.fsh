@@ -366,17 +366,58 @@ vec4 obrazek(vec2 p) {
 void main() {
     float v = uv.y;
     vec4 o;
-    if (rodz == 20) {
+    if (rodz == 20 && ziarno == 1.) {
+        float s=uv.x;
+        float l=szum(vec2(s*6.,par*14.));
+        float band=abs(v+.29*sin(s*7.+par*22.));
+        float strength=sin(s*PI)*(.51+.49*l)*(1.-v*v);
+        float core=exp(-band*(4.5+3.*l));
+        o=vec4(mix(kol.rgb,kol2,s)*core*strength,.24*core*strength)*kol.a;
+    } else if (rodz == 20) {
         float d=abs(v);
-        float hot=exp(-d*d*135.),light=exp(-d*4.8)*(1.-d);
+        float hot=exp(-d*d*108.),light=exp(-d*4.8)*(1.-d);
+        hot*=.68+.46*szum(vec2(uv.x*29.,par));
         vec3 hue=mix(kol.rgb,kol2,uv.x);
         o=vec4(hue*(.86*light+.44*hot)+vec3(.75*hot),.21*light+.62*hot)*kol.a;
     } else if (rodz == 21) {
         float d=dot(uv,uv),radius=max(0.,1.-d);
         float energy=radius*radius/(1.+8.*d);
         o=vec4(kol.rgb*energy+kol2*energy*energy*.17,.09*energy)*kol.a;
+    } else if (rodz == 22 && ziarno == 5.) {
+        // Continuous, folded sheet. Fine rays share coordinates across every segment.
+        float x=uv.x, h=.5+.5*uv.y;
+        float drift=1.6*wiek+.28*sin(7.*x+5.*wiek);
+        float ray=szum(vec2(84.*x+drift,par+2.*wiek));
+        float folds=szum(vec2(13.*x+drift,5.*par));
+        float edge=.13+.33*folds+.04*ray;
+        float veil=exp(-abs(h-edge)*(h<edge?46.:5.6));
+        float light=veil*(.45+.7*ray)*smoothstep(.0,.13,x)*(1.-smoothstep(.87,1.,x))*(1.-smoothstep(.75,1.,h));
+        vec3 hue=mix(kol.rgb,kol2,smoothstep(.03,.46,h-edge+folds*.13));
+        o=vec4((hue+.32*veil*veil)*light,.35*light)*kol.a;
+    } else if (rodz == 22 && (ziarno == 3. || ziarno == 4.)) {
+        // Bent quill or cupped petal, lit along the fold.
+        bool plume = ziarno==3.;
+        float t=uv.y*.5+.5;
+        float bend=(par-.5)*.81+.11*sin(wiek*8.+6.*par);
+        float x=uv.x-bend*(1.-uv.y*uv.y);
+        float thread=t*29.-abs(x)*3.3+par*12.;
+        float fibers=szum(vec2(thread,par*8.));
+        float profile=sin(PI*clamp(t,0.,1.));
+        float width=plume ? (.52+.24*x)*pow(max(0.,profile),.68)*(.67+.47*fibers)
+                          : (.51+.39*t)*sqrt(max(0.,profile))-.12*smoothstep(.68,.96,t)*exp(-17.*x*x);
+        float lip=width-abs(x), aa=clamp(fwidth(lip),.024,.28);
+        float shape=smoothstep(-aa,aa,lip)*smoothstep(.0,.1,t)*(1.-smoothstep(.95,1.,t));
+        float mid=exp(-abs(x)*21.);
+        float rim=1.-smoothstep(.0,.19,lip);
+        float light=plume ? .16+.44*t+.24*fibers+.23*mid : .09+.64*t+.15*x+.11*cos(x*8.+par*5.);
+        vec3 c=mix(kol.rgb,kol2,clamp(light,0.,1.))*(.84+.16*fibers)+kol2*(.26*rim+.17*mid);
+        o=vec4(c*shape,shape*(plume?.84:.96))*kol.a;
     } else if (rodz == 22) {
-        float r2=dot(uv,uv);
+        vec2 parcel=uv;
+        float envelope=max(0.,1.-uv.y*uv.y);
+        float shear=sin(uv.y*4.+par*13.-wiek*10.)+.5*sin(7.*uv.y+par*24.-wiek*14.);
+        parcel.x+=envelope*shear*(ziarno==1.?.205:.086);
+        float r2=dot(parcel,parcel)+uv.x*uv.x*.12;
         if(r2>=1.)discard;
         float age=wiek, id=par*37.;
         vec2 st=uv*1.72+vec2(id,-age*3.5-id);
@@ -384,7 +425,7 @@ void main() {
         vec2 curl=vec2(n,szum(st.yx*1.8+vec2(11.9,age*3.0)))-.5;
         float billow=fbm(st*1.76+curl*1.47+vec2(0.,age*1.53));
         float turbulence=.53*n+.47*billow;
-        float mass=1.-r2;
+        float mass=(1.-r2)*(1.-smoothstep(.77,1.,abs(uv.x)));
         if(ziarno==0.){
             // Backlit smoke. The core is dense, the outer wisps catch the flash.
             float f=smoothstep(.03,.71,mass+.84*(turbulence-.55))*smoothstep(0.,.26,mass);
@@ -394,11 +435,12 @@ void main() {
         }else if(ziarno==1.){
             // Fire tongues advect upwards. The two noise scales shear in opposite directions.
             float tip=.5+.5*uv.y;
-            float fuel=mass-.32*tip+1.24*(turbulence-.53)-abs(uv.x)*tip*.58;
+            float split=szum(vec2(parcel.x*5.+id,uv.y*2.-age*6.));
+            float fuel=mass-.27*tip+1.46*(turbulence-.53)-abs(parcel.x)*tip*.69+.36*(split-.52);
             float shell=smoothstep(.05,.35,fuel)*smoothstep(0.,.26,mass);
             float heat=smoothstep(.30,.96,fuel+.14*billow);
             vec3 c=mix(kol.rgb*.73,kol2,heat);
-            c+=vec3(.7,.57,.30)*heat*heat*heat;
+            c+=vec3(.36,.29,.12)*heat*heat*heat;
             o=vec4(c*shell+.074*kol.rgb*mass*mass,.8*shell)*kol.a;
         }else{
             float haze=smoothstep(.09,.8,mass+.64*(billow-.52))*mass;
@@ -406,7 +448,7 @@ void main() {
         }
     } else if (rodz == 23) {
         float len=max(0.,1.-abs(uv.y)),d=abs(uv.x);
-        float core=(1.-smoothstep(.0,.32,d))*len;
+        float core=(1.-smoothstep(.0,.32,d))*len*len;
         float bloom=max(0.,1.-d)*len;
         o=vec4(kol.rgb*(bloom*bloom*.65+core)+kol2*(core*.83),.54*core)*kol.a;
     } else if (rodz >= 24) {

@@ -1,5 +1,23 @@
 [
  {
+  "wersja": "0.9.7",
+  "tytul": "Żar i popiół",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "miecz",
+    "tytul": "Ślady po starciu",
+    "opis": "Wiatr rozwiewa popiół, a lód pęka i spada na ziemię. Pioruny rozgałęziają się od miejsca wyładowania."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Feniks, zorza i lotos",
+    "opis": "Zobacz, jak rozkładają się skrzydła, faluje zorza i otwierają się płatki. W launcherze naciśnij Ctrl+K i wpisz „efekty”."
+   }
+  ]
+ },
+ {
   "wersja": "0.9.6",
   "tytul": "Po starciu",
   "bronie": false,
