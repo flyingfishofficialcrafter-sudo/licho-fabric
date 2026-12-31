@@ -1,8 +1,14 @@
-# Licho Client • Fabric
+# Licho Client
 
-Minecraft Java 1.21.11 · Fabric · Java 21 · **0.9.2-rc.3**
+**Minecraft Java launcher and game client** · Minecraft 1.21.11 · 0.9.2-rc.3
 
-Client-side Fabric mod with a custom menu, HUD, cosmetics, replays and performance settings. This repository contains the mod, its resources, build files and client tests. Unofficial project. You need your own game and account. Mojang and Microsoft do not sponsor or endorse Licho.
+Choose a game version, manage your add-ons and customize your character in **Licho Launcher**. Once you’re in the game, press **Right Shift** to customize your HUD, equip cosmetics, set up replays or tune performance with **Licho Tune**.
+
+### What's on GitHub
+
+This repository contains the open-source **in-game client**, including its assets, build files and tests. The client runs on Fabric and Java 21. Building it produces the client JAR. The Windows launcher is maintained separately and is outside the scope of this repository.
+
+Licho is an unofficial project. You need your own game and account. Mojang and Microsoft do not sponsor or endorse Licho.
 
 ## Build
 
@@ -22,7 +28,8 @@ On a fresh **Licho FPS** modpack profile, Fabric loads the included client and 1
 
 Use **Right Shift → FPS → Ready-made settings → Sprint** or type **Sprint** in the Tune chat. The preset targets throughput. It uses four chunks, reduces chest range to 12 blocks and simplifies armor on distant hostile mobs beyond eight blocks. Helmets and held items stay visible. The armor simplification and stationary mob cache skip players. The crowd filter limits distant passive animals and dropped items. Glint on distant equipment is reduced. These visual trade-offs can be disabled. They do not guarantee a frame rate.
 
-Only the mod source, test sources, build tooling and license material are tracked here. The following separately downloaded dependencies were selected for the pack.
+<details>
+<summary>13 dependencies included in the Licho FPS profile</summary>
 
 - [cloth-config-21.11.153-fabric.jar](https://cdn.modrinth.com/data/9s6osm5g/versions/xuX40TN5/cloth-config-21.11.153-fabric.jar)
 - [ferritecore-8.2.0-fabric.jar](https://cdn.modrinth.com/data/uXXizFIs/versions/Ii0gP3D8/ferritecore-8.2.0-fabric.jar)
@@ -37,6 +44,8 @@ Only the mod source, test sources, build tooling and license material are tracke
 - [ImmediatelyFast-Fabric-1.14.5+1.21.11.jar](https://cdn.modrinth.com/data/5ZwdcRci/versions/cXgZrUSN/ImmediatelyFast-Fabric-1.14.5%2B1.21.11.jar)
 - [krypton-0.2.10.jar](https://cdn.modrinth.com/data/fQEb0iXm/versions/O9LmWYR7/krypton-0.2.10.jar)
 - [ScalableLux-0.1.6+fabric.c25518a-all.jar](https://cdn.modrinth.com/data/Ps1zyz6x/versions/PV9KcrYQ/ScalableLux-0.1.6%2Bfabric.c25518a-all.jar)
+
+</details>
 
 ## Personal settings
 
@@ -58,7 +67,9 @@ The tests cover layout, profile import, tuning and undo, repeated teleports, ren
 
 ## Po polsku
 
-W profilu Licho FPS mody uruchamiają się automatycznie. Sprint upraszcza pancerz mobów poza 8 m i ogranicza zasięg skrzyń do 12 m. W czacie Tune możesz wpisać „Sprint” lub „cofnij”. Wciśnij **prawy Shift → FPS → Licho Tune**. Wpisz „Więcej FPS w tłumie, zostaw mój styl” i zatwierdź Enterem. Wypróbuj też „Ustaw 240 FPS”, „Włącz zorzę”, „Sprzęt”, „Status” oraz „Cofnij”. Lokalny klasyfikator obsługuje ustawienia gry. Możesz też skorzystać z kafelków. Wybierz priorytet, styl i ograniczenie ruchu. „Dopasuj i zastosuj” uruchamia lokalne dostrajanie. „Wróć do moich ustawień” przywraca poprzednią konfigurację. Ustawienia Arena ograniczają dalekie szczegóły. Cel FPS nie gwarantuje wyniku.
+Licho Client to launcher i klient Minecraft Java. W launcherze wybierasz wersję gry, zarządzasz dodatkami i zmieniasz wygląd postaci. Na GitHubie znajdziesz kod klienta działającego w grze. Launcher dla Windows jest rozwijany osobno.
+
+W profilu Licho FPS gra automatycznie wczytuje wszystkie 13 dodatków. Sprint upraszcza pancerz mobów poza 8 m i ogranicza zasięg skrzyń do 12 m. W czacie Tune możesz wpisać „Sprint” lub „cofnij”. Wciśnij **prawy Shift → FPS → Licho Tune**. Wpisz „Więcej FPS w tłumie, zostaw mój styl” i zatwierdź Enterem. Wypróbuj też „Ustaw 240 FPS”, „Włącz zorzę”, „Sprzęt”, „Status” oraz „Cofnij”. Lokalny klasyfikator obsługuje ustawienia gry. Możesz też skorzystać z kafelków. Wybierz priorytet, styl i ograniczenie ruchu. „Dopasuj i zastosuj” uruchamia lokalne dostrajanie. „Wróć do moich ustawień” przywraca poprzednią konfigurację. Ustawienia Arena ograniczają dalekie szczegóły. Cel FPS nie gwarantuje wyniku.
 
 ## License
 
