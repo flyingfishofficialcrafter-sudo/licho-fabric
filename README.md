@@ -6,7 +6,7 @@ This repository contains the **in-game client**, resources, build scripts and re
 
 ## Downloads
 
-For a first installation, download the [full 0.9.9 package for your system](https://www.lichoclient.pl/en#systemy). On Windows, keep `Licho.exe`, the WebView2 libraries and the `pakiet` folder together. [Check the release hashes](https://www.lichoclient.pl/SHA256SUMS.txt) and review the [scan results](SECURITY.md#launcher-reports) before installing.
+[Download Licho for your system](https://www.lichoclient.pl/en#systemy). The Windows installer includes the launcher, game client and 13 add-ons. Linux and macOS use ZIP packages. See [SHA-256 checksums](https://www.lichoclient.pl/SHA256SUMS.txt) and [scan results](SECURITY.md#launcher-reports).
 
 The shield and dropped-item changes on this branch are newer than the 0.9.9 packages.
 
@@ -22,7 +22,7 @@ Use JDK 21. Run `./gradlew build` on macOS or Linux, or `.\gradlew.bat build` on
 
 ## Po polsku
 
-To kod części Licho działającej w grze. Launcher rozwijamy osobno. Do pierwszej instalacji [pobierz pełną paczkę](https://www.lichoclient.pl/#systemy). W Windows trzymaj `Licho.exe`, biblioteki WebView2 i folder `pakiet` w jednym katalogu. Sprawdź [sumy SHA-256](https://www.lichoclient.pl/SHA256SUMS.txt) i [wyniki skanów](SECURITY.md#launcher-reports). Jeśli antywirus zgłasza zagrożenie, przerwij instalację i pozostaw ochronę włączoną.
+To kod części Licho działającej w grze. Launcher rozwijamy osobno. [Pobierz Licho dla swojego systemu](https://www.lichoclient.pl/#systemy). Instalator Windows zawiera launcher, klienta i 13 dodatków. Na Linuksie i macOS rozpakuj pobrany ZIP. Sprawdź [sumy SHA-256](https://www.lichoclient.pl/SHA256SUMS.txt) i [wyniki skanów](SECURITY.md#launcher-reports).
 
 Licho is an unofficial project. Mojang and Microsoft do not sponsor or endorse it.
 

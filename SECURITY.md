@@ -9,16 +9,19 @@ The public source covers the in-game client. A review of this repository cannot 
 - [Studio](src/main/java/pl/licho/ust/Studio.java) reads local launcher preferences. Replays and screenshots may contain other players’ names or chat. Review recordings before sharing.
 - [Gradle dependencies](build.gradle) and [bundled components](docs/guide.md) describe separate software with its own releases.
 
-## Reporting a problem
+## Contact
 
-If a scanner reports a detection, stop before running the affected file. Note the exact filename, version, SHA-256, scanner name, detection label and date. Contact the team through the [official contact section](https://www.lichoclient.pl/en#kontakt). Remove account details and private paths. Do not send passwords, account tokens, session files or unredacted logs.
+[Contact the team](https://www.lichoclient.pl/en#kontakt) with your Licho version, operating system and a short description. Keep account details private.
 
 ## Launcher reports
 
-On 1 January 2027, Microsoft Security Intelligence showed **No malware detected** for both the cloud and client scans of the Windows `Licho.exe` from release 0.9.9. The analyst's final determination was still pending at the time of this check. These results apply only to the executable below.
+The Windows installer and the launcher it installs are different files. Both are named `Licho.exe`. [Release hashes](https://www.lichoclient.pl/SHA256SUMS.txt) identify the files.
+
+On 1 January 2027, a local Defender scan found no threats in the 0.9.9 installer. Microsoft Security Intelligence showed **No malware detected** for the cloud and client scans of the bundled launcher. The analyst's decision on that launcher was pending at the time of the check.
 
 ```text
-SHA-256  e8600c0c0db8cbc33a8c310f3dcdb281eb99345764de3501cf369a6ac0440a71  Licho.exe
+SHA-256  6ff83398d76c464b9c5ad6d5f024fb0cb26f1fe1b9756564c697e0b1fdcffd13  Licho.exe
+SHA-256  e8600c0c0db8cbc33a8c310f3dcdb281eb99345764de3501cf369a6ac0440a71  installed/Licho.exe
 ```
 
-Earlier scans flagged the Windows executables and ZIP packages for 0.9.8 and 0.9.9. A local Defender scan found no threats. The cause of the differing results hasn't been confirmed. Check the [release hashes](https://www.lichoclient.pl/SHA256SUMS.txt) to identify the exact files. If your security software blocks a file, keep protection enabled and report the detection.
+Earlier scans of the 0.9.8 and 0.9.9 launchers and ZIP packages produced conflicting results. If a security tool blocks a file, keep protection enabled and contact us.
