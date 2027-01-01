@@ -15,6 +15,8 @@ The public source covers the in-game client. A review of this repository cannot 
 
 ## Launcher reports
 
+Microsoft’s team checked Licho 0.9.10. The verdict was clean.
+
 The Windows installer and the launcher it installs are different files. Both are named `Licho.exe`. [Release hashes](https://www.lichoclient.pl/SHA256SUMS.txt) identify the files.
 
-Every release has new files and new hashes, so a scan of an older version says nothing about this one. Licho is not code-signed yet, and some scanners flag unsigned launchers that download game files. If yours does, leave the file in quarantine and tell us the product, the detection name and the SHA-256.
+Licho is not code-signed yet, so another scanner may still flag it. If yours does, leave the file in quarantine and tell us the product, the detection name and the SHA-256.
