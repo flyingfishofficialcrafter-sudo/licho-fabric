@@ -23,5 +23,3 @@ On 1 January 2027, a local Defender scan found no threats in the 0.9.9 installer
 SHA-256  6ff83398d76c464b9c5ad6d5f024fb0cb26f1fe1b9756564c697e0b1fdcffd13  Licho.exe
 SHA-256  e8600c0c0db8cbc33a8c310f3dcdb281eb99345764de3501cf369a6ac0440a71  installed/Licho.exe
 ```
-
-Earlier scans of the 0.9.8 and 0.9.9 launchers and ZIP packages produced conflicting results. If a security tool blocks a file, keep protection enabled and contact us.
