@@ -20,4 +20,4 @@ Microsoft’s team checked the first Licho 0.9.10 installer and the verdict was 
 
 The Windows installer and the launcher it installs are different files. Both are named `Licho.exe`. [Release hashes](https://www.lichoclient.pl/SHA256SUMS.txt) identify the files.
 
-Licho is not code-signed yet, so another scanner may still flag it. If yours does, leave the file in quarantine and tell us the product, the detection name and the SHA-256.
+Licho is not code-signed yet, so another scanner may still flag it.
