@@ -14,6 +14,7 @@ import static pl.licho.arena.Arena.t;
 public final class Panel extends Screen {
     private final Screen parent;
     private boolean more;
+    private int page;
     private record Row(String name, String note, Runnable click){}
     private final ArrayList<Row> rows=new ArrayList<>();
     private int chosen, left, top, size, row;
@@ -28,27 +29,49 @@ public final class Panel extends Screen {
             toggle("stats",t("Historia walk","Fight history"));
             toggle("trails",t("Smugi pocisków","Projectile trails"));
             toggle("evolve",t("Efekty serii","Streak effects"));
-            toggle("dynamic",t("Skala świata • test","World scale • test"));
+            toggle("dynamic",t("Skala świata","World scale"));
         }else if(minecraft.level==null||Arena.running()){
-            add(t("Cele treningowe","Practice targets"),t("Trzy nieruchome cele","Three stationary targets"),()->Arena.enter(minecraft,1));
-            add(t("Pojedynek","Duel"),t("Strażnik z mieczem","One sword guard"),()->Arena.enter(minecraft,2));
-            add(t("Fale","Waves"),t("Strażnicy i łucznicy","Guards and archers"),()->Arena.enter(minecraft,3));
+            if(page==1){
+                add(t("Poziom","Difficulty"),Training.levelName()+"   ›",()->set(0));
+                add(t("Sprzęt","Kit"),Training.kitName()+"   ›",()->set(1));
+                add(t("Przeciwnicy naraz","Opponents at once"),Training.foes+"   ›",()->set(2));
+                add(t("Mapa","Map"),Training.mapName()+"   ›",()->set(3));
+            }else if(page==2){
+                var last=Training.last(8);
+                for(var w:last)add(w[0],w[1],()->{});
+                if(last.isEmpty())add(t("Nie ma jeszcze wyników","No results yet"),t("Zagraj rundę","Play a round"),()->page(0));
+                else add(t("Wyczyść wyniki","Clear results"),clear?t("Kliknij jeszcze raz","Click again"):"",()->{if(clear)Training.clear();clear=!clear;init();});
+            }else{
+                mode(1,t("Cele treningowe","Practice targets"),t("Trzy cele na czas","Three targets, timed"));
+                mode(2,t("Pojedynek","Duel"),t("Pokonaj strażnika","Beat the guard"));
+                mode(3,t("Fale","Waves"),t("Strażnicy i łucznicy","Guards and archers"));
+                mode(4,t("60 sekund","60 seconds"),t("Pokonaj jak najwięcej","Defeat as many as you can"));
+                add(t("Ustawienia treningu","Training setup"),Training.levelName()+", "+Training.kitName()+"   ›",()->page(1));
+                add(t("Wyniki","Results"),"›",()->page(2));
+            }
         }
-        if(!more && minecraft.level!=null){
+        if(!more && page==0 && minecraft.level!=null){
             add(t("Profil FPS","FPS preset"),Gotowe.aktualny()+"   ›",()->{Gotowe.nastepny();init();});
             add(t("Opcje Studio","Studio options"),t("Płynność, walka","Performance, combat"),()->{more=true;chosen=0;init();});
             add(t("Ustawienia Licha","Licho settings"),t("HUD, efekty, grafika","HUD, effects, graphics"),()->minecraft.setScreen(pl.licho.gui.Menu.naStart(this)));
         }
         add(t("Wróć","Back"),"Esc",this::onClose);
-        size=Math.min(300,width-20);left=(width-size)/2;
+        size=Math.min(320,width-20);if(chosen>=rows.size())chosen=0;left=(width-size)/2;
         row=Math.clamp((height-48)/rows.size(),19,31);top=(height-row*rows.size()+28)/2;
+    }
+    private boolean clear;
+    private void page(int n){page=n;chosen=0;clear=false;init();}
+    private void set(int n){Training.next(n);init();}
+    private void mode(int n,String name,String note){
+        String r=Training.record(n);
+        add(name,r.isEmpty()?note:t("Rekord: ","Record: ")+r,()->Arena.enter(minecraft,n));
     }
     private void add(String name,String note,Runnable click){rows.add(new Row(name,note,click));}
     private void toggle(String k,String label){
         add(label,Studio.enabled(k)?t("Wł.","On"):t("Wył.","Off"),()->{Studio.toggle(k);init();});
     }
     @Override public void onClose(){
-        if(more){more=false;chosen=0;init();}else minecraft.setScreen(parent);
+        if(more){more=false;chosen=0;init();}else if(page!=0)page(0);else minecraft.setScreen(parent);
     }
     private int hover(double x,double y){
         if(x<left||x>=left+size||y<top||y>=top+row*rows.size())return -1;
@@ -60,7 +83,7 @@ public final class Panel extends Screen {
         g.fill(left-7,top-32,left+size+7,top+row*rows.size()+5,0xf5151009);
         g.fill(left-7,top-32,left+size+7,top-30,0xfff5cc28);
         g.drawString(font,!more&&(Arena.running()||minecraft.level==null)?"LICHO  /  ARENA":"LICHO  /  STUDIO",left+5,top-20,0xfff5cc28,false);
-        if(!more&&Arena.running())g.drawString(font,t("Tryb = nowa runda","Mode = new round"),left+size-110,top-20,0xffd5c9ab,false);
+        if(!more&&page==0&&Arena.running())g.drawString(font,t("Tryb = nowa runda","Mode = new round"),left+size-110,top-20,0xffd5c9ab,false);
         int hit=hover(x,y);if((lastX!=x||lastY!=y)&&hit>=0)chosen=hit;lastX=x;lastY=y;
         for(int i=0;i<rows.size();i++){
             int b=top+i*row;boolean on=chosen==i;

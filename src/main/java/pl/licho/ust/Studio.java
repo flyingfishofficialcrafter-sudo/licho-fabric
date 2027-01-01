@@ -58,7 +58,7 @@ public final class Studio {
             if(msg.equals(seen))return;
             seen=msg;
             var parts=msg.split(" ");
-            if(parts.length==3 && parts[0].equals(Long.toString(ProcessHandle.current().pid())))Gotowe.zmien(parts[2]);
+            if(parts.length==3 && parts[0].equals(Long.toString(ProcessHandle.current().pid())))Gotowe.zmienZLaunchera(parts[2]);
         }catch(java.io.IOException ignored){}
     }
     private static long modified=-1, begin, last, pending, prev, window;
@@ -66,6 +66,12 @@ public final class Studio {
     private static final int[] times=new int[131072];
     private static int i(String key, int fallback,int min,int max) {
         try {return Math.clamp(cfg.get(key).getAsInt(),min,max);}catch(RuntimeException e){return fallback;}
+    }
+    /** Czy gracz zmienił to w ostatnim zapisie w launcherze. Starszy launcher nie podaje listy, wtedy liczy się całość. */
+    private static boolean nowe(String... k){
+        if(!(cfg.get("nowe") instanceof com.google.gson.JsonArray a)){for(String x:k)if(cfg.has(x))return true;return false;}
+        for(String x:k)if(a.contains(new com.google.gson.JsonPrimitive(x)))return true;
+        return false;
     }
     private static boolean on(String key) {return i(key,0,0,1)==1;}
     private static void color(Opcja.Kolor k,int c){k.tryb=Opcja.Kolor.WLASNY;k.argb=c|0xff000000;}
@@ -80,33 +86,41 @@ public final class Studio {
         crowd=on("crowd"); quiet=on("smart"); dynamic=on("dynamic"); target=i("goal",240,60,1200);
         trails=on("trails");stats=on("stats");highlights=on("highlights");evolve=on("evolve");
         sound=i("sound",0,0,3);motion=i("motion",0,0,2);
-        if(cfg.has("low")){
+        if(!dynamic){step=slower=faster=windowFrames=0;window=0;}
+        int request=i("bench",0,0,Integer.MAX_VALUE);
+        if(request==0){pending=begin=0;started=measuring=false;}
+        else if(request!=pending && request!=done()){
+            pending=request; measuring=true; started=false; begin=0;
+        }
+        // Wygląd z launchera wchodzi raz na każdy zapis. Później liczy się to, co gracz zmieni w grze.
+        String nr;
+        try{nr=cfg.get("nr").getAsString();}catch(RuntimeException e){return;}
+        if(nr.equals(Konfig.studioNr))return;
+        Konfig.studioNr=nr;
+        if(nowe("low")){
             if(on("low"))MYSZ.ustaw(true);
             MYSZ_JAK.v=on("low")?1:0;
         }
-        if(!dynamic){step=slower=faster=windowFrames=0;window=0;}
         int sky=i("sky",-1,-1,21);
-        if(sky>=0){NIEBO_KTORE.v=sky;NIEBO.ustaw(sky!=0);}
+        if(sky>=0&&nowe("sky")){NIEBO_KTORE.v=sky;NIEBO.ustaw(sky!=0);}
         int weapon=i("weapon",-1,-1,17);
-        if(weapon>=0){BRON_KTORA.v=weapon; BRON.ustaw(true);pl.licho.bron.Zbrojownia.wybrano();}
+        if(weapon>=0&&nowe("weapon")){BRON_KTORA.v=weapon; BRON.ustaw(true);pl.licho.bron.Zbrojownia.wybrano();}
         int wings=i("wings",-1,-1,7);
-        if(wings>=0){
+        if(wings>=0&&nowe("wings","span","speed","tint","ink")){
             if(wings>0){
-                {
-                    SKRZYDLA.ktory.v=wings-1;
-                    SKRZYDLA.rozm.ustaw(i("span",100,50,170)); SKRZYDLA.tempo.ustaw(i("speed",100,20,250));
-                    SKRZYDLA.barwaWl.v=on("tint"); color(SKRZYDLA.barwa,i("ink",15911726,0,16777215));
-                }
+                SKRZYDLA.ktory.v=wings-1;
+                SKRZYDLA.rozm.ustaw(i("span",100,50,170)); SKRZYDLA.tempo.ustaw(i("speed",100,20,250));
+                SKRZYDLA.barwaWl.v=on("tint"); color(SKRZYDLA.barwa,i("ink",15911726,0,16777215));
             }
             SKRZYDLA.m.ustaw(wings>0);
         }
         int cape=i("cape",-1,-1,Math.min(8,pl.licho.stroj.Peleryna.WLASNY-1));
-        if(cape>=0){
+        if(cape>=0&&nowe("cape","hue","sat","speed")){
             PEL_WZOR.v=cape; PEL_ODCIEN.ustaw(i("hue",0,-180,180)); PEL_NASYC.ustaw(i("sat",100,0,200));
             PEL_TEMPO.ustaw(i("speed",100,20,250)); PELERYNA.ustaw(true);
         }
         int fin=i("fin",-1,-1,FIN_STYL.nazwy.length-1);
-        if(fin>=0){
+        if(fin>=0&&nowe("fin","size","volume","tint","ink")){
             FIN_STYL.v=fin;FINISHER.ustaw(true);
             if(fin<11){
                 FIN_ROZM[fin].ustaw(i("size",100,50,160)); FIN_GLOS[fin].ustaw(i("volume",60,0,100));
@@ -116,19 +130,14 @@ public final class Studio {
             }
         }
         int hud=i("hud",0,0,4);
-        if(hud>0){
+        if(hud>0&&nowe("hud")){
             Hud.COMBO.ustaw(hud==2||hud==3); Hud.CPS.ustaw(hud==2||hud==3); Hud.ZASIEG.ustaw(hud==2);
             Hud.ZAPASY.ustaw(hud!=2); Hud.ODNOW.ustaw(hud==1||hud==4); Hud.ZBROJA.ustaw(true);
             Hud.KOORD.ustaw(hud==4); Hud.CEL.ustaw(hud!=4); Hud.WYNIK.ustaw(hud!=4);
         }
-        if(cfg.has("record")){
+        if(nowe("record")){
             POWT.ustaw(on("record"));
             if(!POWT.wl)pl.licho.powtorki.Nagrywanie.zatrzymaj();
-        }
-        int request=i("bench",0,0,Integer.MAX_VALUE);
-        if(request==0){pending=begin=0;started=measuring=false;}
-        else if(request!=pending && request!=done()){
-            pending=request; measuring=true; started=false; begin=0;
         }
         Konfig.zmieniono();
     }
@@ -216,12 +225,20 @@ public final class Studio {
         j.addProperty("fps",fps);j.addProperty("seconds",(now-begin)/1e9);
         j.addProperty("width",mc.getWindow().getWidth());j.addProperty("height",mc.getWindow().getHeight());
         j.addProperty("chunks",mc.options.renderDistance().get());j.addProperty("auto",dynamic);
-        j.addProperty("profile",System.getProperty("licho.tempo","moje"));
+        j.addProperty("profile",Konfig.tempoGry==null?System.getProperty("licho.tempo","moje"):Konfig.tempoGry);
         int[] sample=Arrays.copyOf(times,frames);int nr=(int)pending;
         IO.execute(()->{
             Arrays.sort(sample);int count=Math.max(1,sample.length/100);long sum=0;
             for(int k=0;k<count;k++)sum+=sample[sample.length-1-k];
-            j.addProperty("low",Math.round(count*1e9/Math.max(1,sum)));store("pomiary",j,24,nr);
+            j.addProperty("low",Math.round(count*1e9/Math.max(1,sum)));
+            int rare=Math.max(1,sample.length/1000);long tail=0;
+            for(int k=0;k<rare;k++)tail+=sample[sample.length-1-k];
+            j.addProperty("low01",Math.round(rare*1e9/Math.max(1,tail)));
+            int middle=sample[sample.length/2],hitch=0;
+            for(int v:sample)if(v>12_000_000&&v>middle*3L)hitch++;
+            j.addProperty("hitches",hitch);j.addProperty("worst",Math.round(sample[sample.length-1]/1e5)/10.0);
+            j.addProperty("median",Math.round(middle/1e4)/100.0);
+            store("pomiary",j,24,nr);
         });
         note(mc,fps+" FPS • Studio");
     }

@@ -33,6 +33,8 @@ public final class Arena {
     private static boolean launched;
     private static volatile MinecraftServer active;
     private static int wave, delay, points, tick;
+    private static int rounds, hits, swings, combo, best, start, limit, pause;
+    private static boolean dead;
     private static final List<Mob> team=new ArrayList<>();
     private static final int Y=64;
     static String t(String pl,String en){return Jezyk.angielski()?en:pl;}
@@ -59,7 +61,7 @@ public final class Arena {
         if(launched||mc.getOverlay()!=null||mc.level!=null)return false;
         launched=true;
         int choice=Integer.getInteger("licho.arena",0);
-        if(choice<1||choice>3)return false;
+        if(choice<1||choice>4)return false;
         queued=choice;return true;
     }
     private static int queued;
@@ -70,7 +72,7 @@ public final class Arena {
         }
     }
     public static void enter(Minecraft mc,int choice){
-        if(choice<1||choice>3)return;
+        if(choice<1||choice>4)return;
         if(mc.level!=null){
             var s=mc.getSingleplayerServer();
             if(s==null||s!=active||s.isPublished())return;
@@ -118,25 +120,31 @@ public final class Arena {
         var pos=new BlockPos(x,Y+y,z);
         if(!w.getBlockState(pos).is(b))w.setBlock(pos,b.defaultBlockState(),2);
     }
+    /** Podłoga A i B, rant, krąg, środek, obwódka, ściana, pas na ścianie, światło. */
+    private static final Block[][] MAPS={
+        {Blocks.SMOOTH_SANDSTONE,Blocks.CUT_SANDSTONE,Blocks.POLISHED_BLACKSTONE_BRICKS,Blocks.YELLOW_TERRACOTTA,Blocks.BLACK_CONCRETE,Blocks.GOLD_BLOCK,Blocks.DEEPSLATE_BRICKS,Blocks.YELLOW_CONCRETE,Blocks.SHROOMLIGHT},
+        {Blocks.BLACKSTONE,Blocks.POLISHED_BLACKSTONE,Blocks.NETHER_BRICKS,Blocks.RED_NETHER_BRICKS,Blocks.CRYING_OBSIDIAN,Blocks.GILDED_BLACKSTONE,Blocks.NETHER_BRICKS,Blocks.RED_NETHER_BRICKS,Blocks.SHROOMLIGHT},
+        {Blocks.SNOW_BLOCK,Blocks.PACKED_ICE,Blocks.STONE_BRICKS,Blocks.LIGHT_BLUE_TERRACOTTA,Blocks.BLUE_ICE,Blocks.QUARTZ_BLOCK,Blocks.STONE_BRICKS,Blocks.LIGHT_BLUE_CONCRETE,Blocks.SEA_LANTERN}};
     private static void build(ServerLevel w){
+        Block[] k0=MAPS[Training.map];
         for(int x=-16;x<=16;x++)for(int z=-16;z<=16;z++){
             int r=Math.max(Math.abs(x),Math.abs(z)),d=x*x+z*z;
-            Block tile=(x+z&1)==0?Blocks.SMOOTH_SANDSTONE:Blocks.CUT_SANDSTONE;
-            if(r>=13)tile=Blocks.POLISHED_BLACKSTONE_BRICKS;
-            if(r==13 || d>=60&&d<74)tile=Blocks.YELLOW_TERRACOTTA;
-            if(d<=32)tile=Blocks.BLACK_CONCRETE;
-            if(d<15&&d>5)tile=Blocks.GOLD_BLOCK;
-            if(r==15 && (x+z)%4==0)tile=Blocks.SHROOMLIGHT;
+            Block tile=(x+z&1)==0?k0[0]:k0[1];
+            if(r>=13)tile=k0[2];
+            if(r==13 || d>=60&&d<74)tile=k0[3];
+            if(d<=32)tile=k0[4];
+            if(d<15&&d>5)tile=k0[5];
+            if(r==15 && (x+z)%4==0)tile=k0[8];
             block(w,x,0,z,tile);
             if(r!=16)continue;
             int k=Math.abs(x)==16?z:x;
             boolean post=k%8==0;
             int h=post?10:Math.abs(k)<6?8:6;
             for(int y=1;y<=h;y++){
-                Block b=post?Blocks.POLISHED_BASALT:Blocks.DEEPSLATE_BRICKS;
-                if(y==2)b=Blocks.YELLOW_CONCRETE;
+                Block b=post?Blocks.POLISHED_BASALT:k0[6];
+                if(y==2)b=k0[7];
                 if(y==h)b=Blocks.POLISHED_BLACKSTONE;
-                if(post && (y==5||y==9))b=Blocks.SHROOMLIGHT;
+                if(post && (y==5||y==9))b=k0[8];
                 block(w,x,y,z,b);
             }
             if(k%2==0)block(w,x,h+1,z,Blocks.DEEPSLATE_TILES);
@@ -149,7 +157,7 @@ public final class Arena {
         }
         for(int x:new int[]{-10,10})for(int z:new int[]{-8,8})for(int y=1;y<=4;y++)
             block(w,x,y,z,y==4?Blocks.SHROOMLIGHT:y==2?Blocks.GOLD_BLOCK:Blocks.POLISHED_BLACKSTONE_BRICKS);
-        w.setDayTime(3500);
+        w.setDayTime(Training.map==1?18000:Training.map==2?23200:3500);
     }
     private static void clear(ServerLevel w){
         for(var e:w.getEntities((Entity)null,new AABB(-20,Y-4,-20,21,Y+20,21),e->e.getTags().contains(TAG)
@@ -157,7 +165,7 @@ public final class Arena {
         team.clear();
     }
     private static void restart(ServerLevel w,ServerPlayer p){
-        clear(w);points=0;wave=0;delay=55;tick=0;
+        clear(w);build(w);points=0;wave=0;delay=55;tick=0;rounds=hits=swings=combo=best=start=limit=pause=0;dead=false;
         p.setGameMode(GameType.ADVENTURE);
         p.teleportTo(w,.5,Y+1,9.5,Set.of(),180,0,true);
         p.setHealth(p.getMaxHealth());p.removeAllEffects();p.getFoodData().setFoodLevel(20);
@@ -166,60 +174,124 @@ public final class Arena {
         p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(Items.IRON_CHESTPLATE));
         p.setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);
         p.getInventory().setSelectedSlot(0);
-        for(Item item:List.of(Items.IRON_SWORD,Items.IRON_AXE,Items.BOW,Items.GOLDEN_APPLE,Items.ARROW,Items.SHIELD))
-            p.addItem(new ItemStack(item,item==Items.ARROW?64:item==Items.GOLDEN_APPLE?4:1));
+        for(Item item:switch(Training.kit){
+            case 1 -> List.of(Items.IRON_SWORD,Items.GOLDEN_APPLE);
+            case 2 -> List.of(Items.IRON_AXE,Items.IRON_SWORD,Items.GOLDEN_APPLE);
+            case 3 -> List.of(Items.BOW,Items.IRON_SWORD,Items.ARROW);
+            case 4 -> List.of(Items.MACE,Items.WIND_CHARGE,Items.IRON_SWORD,Items.GOLDEN_APPLE);
+            default -> List.of(Items.IRON_SWORD,Items.IRON_AXE,Items.BOW,Items.GOLDEN_APPLE,Items.ARROW,Items.SHIELD);
+        })p.addItem(new ItemStack(item,item==Items.ARROW||item==Items.WIND_CHARGE?64:item==Items.GOLDEN_APPLE?4:1));
+        if(Training.kit==2)p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
         System.out.println("[Licho] Arena mode="+mode);
+    }
+    private static void stat(Mob m,net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a,double v){
+        var x=m.getAttribute(a);if(x!=null)x.setBaseValue(v);
+    }
+    private static void gear(Mob m,int level,boolean ranged){
+        m.setItemSlot(EquipmentSlot.HEAD,new ItemStack(level==2?Items.DIAMOND_HELMET:Items.GOLDEN_HELMET));
+        if(level>0)m.setItemSlot(EquipmentSlot.CHEST,new ItemStack(level==2?Items.DIAMOND_CHESTPLATE:Items.CHAINMAIL_CHESTPLATE));
+        m.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(ranged?Items.BOW:level==2?Items.IRON_SWORD:level==1?Items.STONE_SWORD:Items.WOODEN_SWORD));
+        if(level==2&&!ranged)m.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
+        for(var slot:EquipmentSlot.values())m.setDropChance(slot,0);
     }
     private static void spawn(ServerLevel w,ServerPlayer p){
         wave++;
-        int count=mode==1?3:mode==2?1:Math.min(5,wave+1);
+        int level=Training.level;
+        int count=mode==1?3:mode==3?Math.min(5+Training.foes-1,wave+Training.foes):Training.foes;
         for(int i=0;i<count;i++){
             boolean ranged=mode==3&&wave>=2&&i==count-1;
-            Mob m=ranged?EntityType.SKELETON.create(w,EntitySpawnReason.EVENT):EntityType.HUSK.create(w,EntitySpawnReason.EVENT);
-            if(m==null)continue;
-            double x=(i-(count-1)/2.0)*5;
-            m.snapTo(.5+x,Y+1,mode==1?-2.5:mode==2?-.5:-4.5,0,0);
-            var speed=m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-            if(speed!=null && !ranged)speed.setBaseValue(mode==2?.31:.265);
-            if(mode==1){
-                var resist=m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
-                if(resist!=null)resist.setBaseValue(1);
-            }
-            m.setPersistenceRequired();m.addTag(TAG);
-            m.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.GOLDEN_HELMET));
-            m.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(ranged?Items.BOW:Items.WOODEN_SWORD));
-            m.setNoAi(mode==1);
-            m.setCustomName(Component.literal(mode==1?t("Cel ","Target ")+(i+1):ranged?t("Łucznik","Archer"):t("Strażnik","Guard")));
-            m.setCustomNameVisible(true);
-            if(mode!=1)m.setTarget(p);
-            if(w.addFreshEntity(m))team.add(m);
+            add(w,p,i,count,level,ranged);
         }
-        if(p.getInventory().countItem(Items.ARROW)<8)p.addItem(new ItemStack(Items.ARROW,32));
+        if(mode!=4||wave==1)start=tick;
+        if(mode==4&&wave==1)limit=tick+1200;
+        if(p.getInventory().countItem(Items.ARROW)<8&&(Training.kit==0||Training.kit==3))p.addItem(new ItemStack(Items.ARROW,32));
         p.setHealth(Math.min(20,p.getHealth()+4));
+    }
+    private static void add(ServerLevel w,ServerPlayer p,int i,int count,int level,boolean ranged){
+        Mob m=ranged?EntityType.SKELETON.create(w,EntitySpawnReason.EVENT):EntityType.HUSK.create(w,EntitySpawnReason.EVENT);
+        if(m==null)return;
+        double x=(i-(count-1)/2.0)*(count>4?3.4:5);
+        m.snapTo(.5+x,Y+1,mode==1?-2.5:mode==2?-.5:-4.5,0,0);
+        if(!ranged)stat(m,net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,(mode==2?.31:.265)+(level-1)*.025);
+        if(!ranged)stat(m,net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,level==0?1.5:level==1?3:4);
+        if(mode==1)stat(m,net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,1);
+        m.setPersistenceRequired();m.addTag(TAG);
+        gear(m,mode==1?0:level,ranged);
+        m.setNoAi(mode==1);
+        m.setCustomName(Component.literal(mode==1?t("Cel ","Target ")+(i+1):ranged?t("Łucznik","Archer"):t("Strażnik","Guard")));
+        m.setCustomNameVisible(true);
+        if(mode!=1)m.setTarget(p);
+        if(w.addFreshEntity(m))team.add(m);
+    }
+    /** Przeciwnik krąży, doskakuje i odchodzi po trafieniu, a na trudnym podnosi tarczę. */
+    private static void move(ServerPlayer p,Mob m,int i){
+        if(mode==1){
+            if(Training.level==0)return;
+            double a=(tick+i*37)*(Training.level==1?.055:.11),x=(i-1)*5+.5+Math.sin(a)*(Training.level==1?1.3:1.9)*(Training.level==2&&Math.sin(a*.37)>0?-1:1);
+            double y=Y+1+(Training.level==2?Math.max(0,Math.sin(a*1.7))*.9:0);
+            m.setPos(x,y,-2.5);return;
+        }
+        if(!(m instanceof net.minecraft.world.entity.monster.zombie.Husk)||!m.onGround())return;
+        double dx=p.getX()-m.getX(),dz=p.getZ()-m.getZ(),d=Math.sqrt(dx*dx+dz*dz);
+        if(d<.4||d>7)return;
+        int beat=tick+i*23,side=(beat/(Training.level==2?17:29)+m.getId())%2==0?1:-1;
+        double k=Training.level==0?.012:Training.level==1?.045:.07,f=0;
+        if(Training.level>0&&m.hurtTime>0)f=-.05;
+        else if(Training.level==2&&d>2.6&&d<4.4&&beat%34==0){m.getJumpControl().jump();f=.16;}
+        m.setDeltaMovement(m.getDeltaMovement().add((dx*f-dz*k*side)/d,0,(dz*f+dx*k*side)/d));
+        if(Training.level==2){
+            boolean up=beat%110<34&&d<5&&m.hurtTime==0;
+            if(up&&!m.isUsingItem())m.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+            else if(!up&&m.isUsingItem())m.stopUsingItem();
+        }
+    }
+    private static void result(ServerPlayer p,double v){
+        boolean rec=Training.save(mode,v,best,swings==0?0:Math.min(100,hits*100/swings));
+        String line=Training.show(mode,v)+"  •  "+t("najdłuższe combo ","best combo ")+best;
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(4,38,12));
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal(line)));
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal(rec?t("Nowy rekord!","New record!"):t("Koniec rundy","Round over")).withStyle(net.minecraft.ChatFormatting.GOLD)));
     }
     private static void tick(MinecraftServer s){
         String id=folder;
         if(id==null||!s.isSingleplayer()||s.isPublished()||s.getPlayerList().getPlayerCount()!=1)return;
         ServerLevel w=s.overworld();ServerPlayer p=s.getPlayerList().getPlayers().getFirst();
-        if(p.level()!=w||!p.isAlive())return;
+        if(!p.isAlive()){dead=s==active;return;}
+        if(p.level()!=w)return;
         if(s!=active){
             if(!s.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().equals(ROOT.resolve("saves").resolve(id))
                 ||!TITLE.equals(s.getWorldData().getLevelName()))return;
-            build(w);restart(w,p);active=s;
+            restart(w,p);active=s;
         }
+        if(dead){if(mode==3)result(p,rounds);else if(mode==4&&limit>0)result(p,points);restart(w,p);return;}
         if(p.getY()<Y-2||p.distanceToSqr(.5,Y+1,.5)>27*27){restart(w,p);return;}
         tick++;
+        if(pause>0){if(--pause==0)restart(w,p);return;}
+        if(p.swinging&&p.swingTime==0)swings++;
+        if(p.hurtTime>0&&p.hurtTime==p.hurtDuration)combo=0;
         for(int i=team.size()-1;i>=0;i--){
             var mob=team.get(i);
+            if(mob.hurtTime>0&&mob.hurtTime==mob.hurtDuration&&mob.getLastHurtByMob()==p){
+                combo++;best=Math.max(best,combo);
+                var src=mob.getLastDamageSource();if(src!=null&&src.getDirectEntity()==p){hits++;swings=Math.max(swings,hits);}
+            }
             if(!mob.isAlive()){if(mob.isDeadOrDying())points++;team.remove(i);}
+            else move(p,mob,i);
         }
-        if(team.isEmpty()){
-            if(delay==0)delay=40;
+        if(mode==4&&limit>0){
+            if(tick>=limit){result(p,points);clear(w);pause=100;return;}
+            if(team.size()<Training.foes&&tick%12==0)add(w,p,(int)(tick/12%Training.foes),Training.foes,Training.level,false);
+        }else if(team.isEmpty()){
+            if(delay==0){
+                delay=40;rounds++;
+                if(mode!=3&&wave>0)result(p,(tick-start)/20.0);
+            }
             if(--delay==0)spawn(w,p);
         }
-        if(tick%10==0){
-            String line=(delay>0?t("Start za ","Start in ")+(delay+19)/20:t("Runda ","Round ")+wave+"  •  "+
-                t("Pozostało ","Remaining ")+team.size())+"  •  "+t("Pokonani ","Defeated ")+points+"  •  F8";
+        if(tick%5==0){
+            String line=delay>0&&limit==0?t("Start za ","Start in ")+(delay+19)/20
+                :mode==4?t("Czas ","Time ")+Math.max(0,(limit-tick+19)/20)+" s":t("Runda ","Round ")+wave+"  •  "+t("Zostało ","Left ")+team.size();
+            line+="  •  "+t("Pokonani ","Defeated ")+points+"  •  Combo "+combo+(swings>0?"  •  "+t("Celność ","Accuracy ")+Math.min(100,hits*100/swings)+"%":"")+"  •  F8";
             p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GOLD),true);
         }
     }

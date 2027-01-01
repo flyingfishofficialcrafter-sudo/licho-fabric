@@ -123,6 +123,8 @@ public final class Finisher {
     private static Pokaz p;
 
     private static float duration(Pokaz q) { return q.classic ? DLUGO[q.rodz] : 2.15f; }
+    /** Kiedy cios dochodzi celu. Dźwięk, ciało i fala uderzeniowa muszą ruszyć razem. */
+    private static float contact(int style) { return switch(style){case 27->.74f;case 28->.55f;case 29->.66f;case 30->.55f;case 31->.44f;default->.80f;}; }
     private static void cinematicBody(int style,float age) {
         if(!p.ma)return;
         float h=p.h;
@@ -132,7 +134,7 @@ public final class Finisher {
                 if(sink<1)cialo(Cialo.ZAPAD,sink,1,0,0,y+.016f,0,0,0,-h*1.2f*sink,0);
             }
             case 2,7,30 -> {
-                float cut=style==30?od(.68f,1.53f):od(.22f,1.29f),dx=-.45f*Mth.sin(p.kat),dz=.45f*Mth.cos(p.kat);
+                float cut=style==30?od(contact(30),1.50f):od(.22f,1.29f),dx=-.45f*Mth.sin(p.kat),dz=.45f*Mth.cos(p.kat);
                 if(cut<1){
                     cialo(Cialo.CIECIE,cut,1,0,dx,.82f,dz,h*.43f,-dx*cut,.19f*cut,-dz*cut);
                     cialo(Cialo.CIECIE,cut,1,0,-dx,-.82f,-dz,-h*.43f,dx*cut,-.19f*cut,dz*cut);
@@ -146,10 +148,10 @@ public final class Finisher {
                 if(t<2.1f)cialo(Cialo.SPALENIE,li(.06f,2.1f),h,0,Mth.sin(p.kat),0,-Mth.cos(p.kat),0,0,0,0);
             }
             case 27,29 -> {
-                if(t<1.59f)cialo(Cialo.WIR,li(.64f,1.59f),1,0,0,h*.53f,0,0,0,0,0);
+                float s=contact(style);if(t<s+.58f)cialo(Cialo.WIR,li(s,s+.58f),1,0,0,h*.53f,0,0,0,0,0);
             }
             case 28,31,32 -> {
-                float impact=style==32?.88f:.66f;
+                float impact=contact(style);
                 float q=li(impact,impact+.96f),push=style==31?0:1.55f*q;
                 if(q<1)cialo(Cialo.POPIOL,1.81f*q,style,1.22f,0,1.35f,.2f,2.1f,
                     -Mth.cos(p.kat)*push,style==31?2.45f*q:0,-Mth.sin(p.kat)*push);
@@ -189,7 +191,7 @@ public final class Finisher {
                     if(style<LOSOWO) dzwiek(style==0?.46f:.08f,SOUNDS[style],1,.78f);
                     else if(style>=27){
                         dzwiek(.07f,style==30?"ciach":style>=31?"cien":"wir",style==29?1.32f:.85f,.46f);
-                        dzwiek(style==32?.88f:.66f,style==30?"ciach":style==29?"pyl":style==27?"trzask":"grom",style==32?.69f:1.13f,.82f);
+                        dzwiek(contact(style),style==30?"ciach":style==29?"pyl":style==27?"trzask":"grom",style==32?.69f:1.13f,.82f);
                     }
                     else if(raz(.09f))ZGry.sound(style-ZGry.OD,q.x,q.y,q.z);
                     if(style==0)dzwiek(0,"cien",.91f,.72f);

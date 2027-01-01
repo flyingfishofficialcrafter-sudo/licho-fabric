@@ -31,7 +31,7 @@ public final class Profile {
     /** To, co jest tylko Twoje: ostatni serwer, przypisania serwerów i kopie do cofania nie trafiają do profilu ani do kodu. */
     private static JsonObject czysty() {
         JsonObject o = Konfig.doJson();
-        for (String k : new String[]{"ostatniNazwa", "ostatniIp", "serwery", "profil", "ulubione", "ostatnie", "zLaunchera", "nowosci", "grafikaPrzed", "pvpPrzed", "tuneAktywny"}) o.remove(k);
+        for (String k : new String[]{"ostatniNazwa", "ostatniIp", "serwery", "profil", "ulubione", "ostatnie", "zLaunchera", "tempoGry", "tempoLaunchera", "studioNr", "nowosci", "grafikaPrzed", "grafikaStart", "pvpPrzed", "tuneAktywny"}) o.remove(k);
         return o;
     }
     public static String nazwa(String s) {
@@ -107,7 +107,7 @@ public final class Profile {
             byte[] b = d.readNBytes(2_000_001);
             if (b.length > 2_000_000) return false;
             o = JsonParser.parseString(new String(b, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (String x : new String[]{"ostatniNazwa", "ostatniIp", "serwery", "profil", "ulubione", "ostatnie", "zLaunchera", "nowosci", "grafikaPrzed", "pvpPrzed", "tuneAktywny"}) o.remove(x);
+            for (String x : new String[]{"ostatniNazwa", "ostatniIp", "serwery", "profil", "ulubione", "ostatnie", "zLaunchera", "tempoGry", "tempoLaunchera", "studioNr", "nowosci", "grafikaPrzed", "grafikaStart", "pvpPrzed", "tuneAktywny"}) o.remove(x);
             JsonObject s = start(o); if (s != null && obrazek(s)) s.addProperty("tapeta", Moduly.START_TAPETA.v);
             naloz(o);
         } catch (IOException | RuntimeException e) { Konfig.zJson(kopia); GotowePvp.przed = cofanie; return false; }

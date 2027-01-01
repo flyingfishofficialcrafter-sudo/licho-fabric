@@ -1,0 +1,27 @@
+name: Bug report
+description: Something crashed, looks wrong or runs slowly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open **Studio → Help → Report a bug** in the launcher. It builds a report without your name, server address or account data. Read it, then paste it below.
+        Never post account files, login codes or tokens.
+  - type: input
+    id: version
+    attributes: { label: Licho version, placeholder: "0.9.10" }
+    validations: { required: true }
+  - type: dropdown
+    id: system
+    attributes: { label: System, options: [Windows 11, Windows 10, Linux, macOS Apple Silicon, macOS Intel] }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: "What did you do, what did you expect and what happened instead?" }
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes: { label: Report from Studio, render: text }
+  - type: textarea
+    id: media
+    attributes: { label: Screenshot or video }

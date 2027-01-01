@@ -114,9 +114,23 @@ public final class Regresja implements FabricClientGameTest {
         }
     }
 
+    private static void pisz(Minecraft mc,Modul m,Opcja.Liczba l,String tekst,boolean enter){
+        var menu=(pl.licho.gui.Menu)mc.screen;
+        try{var f=menu.getClass().getDeclaredMethod("edytuj",Modul.class,Opcja.Liczba.class);f.setAccessible(true);f.invoke(menu,m,l);}
+        catch(ReflectiveOperationException e){throw new AssertionError(e);}
+        for(char z:tekst.toCharArray())menu.charTyped(new net.minecraft.client.input.CharacterEvent(z,0));
+        if(enter)menu.keyPressed(new net.minecraft.client.input.KeyEvent(257,0,0));
+    }
+    private static Object pole(Class<?> k,String n,Integer v){
+        try{var f=k.getDeclaredField(n);f.setAccessible(true);if(v!=null)f.setInt(null,v);return f.get(null);}
+        catch(ReflectiveOperationException e){throw new AssertionError(e);}
+    }
+    private static Object arena(String n,Integer v){return pole(pl.licho.arena.Arena.class,n,v);}
+    private static void trening(String n,int v){pole(pl.licho.arena.Training.class,n,v);}
     private void arena(){
+        if(Integer.getInteger("licho.arena",0)==0)c.runOnClient(mc->{mc.setScreen(new Start());pl.licho.arena.Arena.enter(mc,1);});
         var ready=new java.util.concurrent.atomic.AtomicBoolean();
-        for(int i=0;i<500&&!ready.get();i++){
+        for(int i=0;i<150&&!ready.get();i++){
             c.waitTicks(4);
             c.runOnClient(mc->ready.set(pl.licho.arena.Arena.running() && mc.player!=null && mc.screen==null));
         }
@@ -167,6 +181,46 @@ public final class Regresja implements FabricClientGameTest {
             pl.licho.arena.Arena.enter(mc,3);
         });
         c.waitTicks(85);zdj("fale");
+        for(int m=1;m<3;m++){
+            final int mapa=m;
+            c.runOnClient(mc->{
+                trening("level",2);trening("kit",mapa==1?2:4);trening("foes",mapa==1?3:2);trening("map",mapa);
+                pl.licho.arena.Arena.enter(mc,4);
+            });
+            c.waitTicks(150);zdj("proba-"+mapa);
+            c.runOnClient(mc->{
+                var server=mc.getSingleplayerServer();
+                server.execute(()->{
+                    var w=server.overworld();var p=server.getPlayerList().getPlayers().getFirst();int n=0;
+                    for(var e:w.getEntities((net.minecraft.world.entity.Entity)null,p.getBoundingBox().inflate(30),e->e.getTags().contains("licho_arena_1")))
+                        if(n++<2)e.hurtServer(w,w.damageSources().playerAttack(p),500);
+                    p.heal(20);
+                });
+            });
+            c.waitTicks(40);
+            c.runOnClient(mc->arena("limit",(Integer)arena("tick",null)+10));
+            c.waitTicks(28);zdj("koniec-"+mapa);
+            c.runOnClient(mc->{
+                if((Integer)arena("points",null)<2)throw new AssertionError("Challenge points");
+                if((Integer)arena("pause",null)<=0)throw new AssertionError("Challenge end");
+            });
+            c.waitTicks(110);
+        }
+        for(int n=0;n<3;n++){
+            final int strona=n;
+            c.runOnClient(mc->{
+                var panel=new pl.licho.arena.Panel(null);mc.setScreen(panel);
+                try{var m=panel.getClass().getDeclaredMethod("page",int.class);m.setAccessible(true);m.invoke(panel,strona);}
+                catch(ReflectiveOperationException e){throw new AssertionError(e);}
+            });
+            c.waitTicks(6);zdj("panel-"+strona);
+        }
+        c.runOnClient(mc->{
+            mc.setScreen(null);
+            try{if(!java.nio.file.Files.readString(mc.gameDirectory.toPath().resolve("launcher/arena-wyniki.json")).contains("\"tryb\":4"))throw new AssertionError("Results file");}
+            catch(java.io.IOException e){throw new AssertionError(e);}
+            System.out.println("ARENA CHALLENGE OK");
+        });
         c.runOnClient(mc->{
             try{java.nio.file.Files.writeString(mc.gameDirectory.toPath().resolve("launcher/profil-live.txt"), ProcessHandle.current().pid()+" 1 sprint");}
             catch(java.io.IOException e){throw new AssertionError(e);}
@@ -344,6 +398,29 @@ public final class Regresja implements FabricClientGameTest {
         });
         c.waitTicks(20);zdj("anime");
         c.runOnClient(mc->Moduly.FIN_KLASYCZNE.v=false);
+        // Dokładna wartość z klawiatury i cofanie zmian.
+        c.setScreen(()->{Moduly.REKA.domyslne();var menu=pl.licho.gui.Menu.naStart(null);pl.licho.gui.Menu.pokaz(Moduly.REKA);return menu;});
+        c.waitTicks(14);
+        c.runOnClient(mc->{
+            pisz(mc,Moduly.REKA,Moduly.REKA_SKALA,"140",false);
+        });
+        c.waitTicks(4);zdj("wpisywanie");
+        c.runOnClient(mc->{
+            var menu=(pl.licho.gui.Menu)mc.screen;
+            menu.keyPressed(new net.minecraft.client.input.KeyEvent(257,0,0));
+            if(Moduly.REKA_SKALA.i()!=140)throw new AssertionError("Typed value "+Moduly.REKA_SKALA.v);
+            pisz(mc,Moduly.REKA,Moduly.REKA_X,"-0,5",true);
+            if(Math.abs(Moduly.REKA_X.v+.5)>1e-6)throw new AssertionError("Typed fraction "+Moduly.REKA_X.v);
+        });
+        c.waitTicks(6);zdj("cofanie");
+        c.runOnClient(mc->{
+            var menu=(pl.licho.gui.Menu)mc.screen;var z=new net.minecraft.client.input.KeyEvent(90,0,2);
+            menu.keyPressed(z);
+            if(Moduly.REKA_X.v!=Moduly.REKA_X.dom||Moduly.REKA_SKALA.i()!=140)throw new AssertionError("Undo 1");
+            menu.keyPressed(z);
+            if(Moduly.REKA_SKALA.v!=Moduly.REKA_SKALA.dom)throw new AssertionError("Undo 2");
+            System.out.println("MENU EDIT OK");
+        });
         c.setScreen(() -> null);
         try (var w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(u -> {
             u.setSeed("licho5"); u.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE); u.setAllowCommands(true);
@@ -462,6 +539,23 @@ public final class Regresja implements FabricClientGameTest {
                 c.waitTicks(8);
             }
             c.waitTicks(30);
+            c.runOnClient(mc->{
+                // Smuga i bronie wybrane przez gracza przechodza przez zapis, skupienie, areny i gotowe ustawienia bez zmian.
+                Moduly.SLAD.domyslne();Moduly.SLAD.wl=true;Moduly.SLAD_KSZT.v=5;Moduly.SLAD_CZAS.ustaw(2.1);
+                var kolor=Moduly.SLAD_KOL.zapisz();
+                var plik=Konfig.doJson().deepCopy();
+                Runnable tak=()->{if(!Moduly.SLAD.wl||Moduly.SLAD_KSZT.v!=5||Math.abs(Moduly.SLAD_CZAS.v-2.1)>1e-6||!Moduly.SLAD_KOL.zapisz().equals(kolor))throw new AssertionError("Trail changed: "+Moduly.SLAD_KSZT.v);};
+                Moduly.SLAD_KSZT.v=2;Konfig.zJson(plik);tak.run();
+                Moduly.SKUPIENIE.ustaw(true);Moduly.SKUPIENIE.ustaw(false);tak.run();
+                Gotowe.zestaw(0);Gotowe.cofnij();tak.run();
+                Gotowe.turniej();Gotowe.cofnij();tak.run();
+                // Ustawienia ze starszej wersji: nieznane pola nie szkodza, znane zostaja.
+                var stare=com.google.gson.JsonParser.parseString("{\"wersja\":3,\"funkcje\":{\"slad\":{\"wl\":true,\"styl\":3,\"czas\":1.5},\"energia\":{\"wl\":true,\"smuga\":true},\"finisher\":{\"wl\":true,\"styl\":11},\"nieznane\":{\"wl\":true}},\"hud\":{}}").getAsJsonObject();
+                Konfig.zJson(stare);
+                if(Moduly.SLAD_KSZT.v!=3||Math.abs(Moduly.SLAD_CZAS.v-1.5)>1e-6||Moduly.ENE_SMUGA.v||Moduly.FIN_STYL.v!=11)throw new AssertionError("Old config");
+                Konfig.zJson(plik);tak.run();
+                System.out.println("SETTINGS OK");
+            });
             System.out.println("REGRESJA OK");
         }
     }

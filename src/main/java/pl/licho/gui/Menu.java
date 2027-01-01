@@ -629,7 +629,7 @@ public final class Menu extends Screen {
         }
         if (z == null) wejscieKart = pl.licho.Zegar.nano();
         else if (szukaj.isEmpty() && widok != ULUBIONE && widok != SKROTY && z.miejsce != dzial) { dzial = z.miejsce; widok = dzial.ordinal(); }
-        ustawiaHud = false; wybrany = z; zmianaWyboru = pl.licho.Zegar.nano(); celU = przewU = 0; wysU = 0; otwarty = null; czekaNa = null;
+        ustawiaHud = false; wybrany = z; zmianaWyboru = pl.licho.Zegar.nano(); celU = przewU = 0; wysU = 0; otwarty = null; czekaNa = null; edytowana = null; spisz(z);
     }
 
     /** Przełącznik-powieka. p to wielkość piksela. */
@@ -656,7 +656,11 @@ public final class Menu extends Screen {
             boolean nz = nad(ps - 44, y - 14, 34, 42);
             r.obraz(Obrazki.POWROT, ps - 36, y, 2, nz ? Styl.BIEL : Styl.SZARY);
             if (nz) r.prawy("Przywróć domyślne", Styl.MALA, ps - 50, y + 3, Styl.BIEL);
-            strefa(ps - 44, y - 14, 34, 42, (b, a, e) -> { m.domyslne(); otwarty = null; Dzwieki.klik(); });
+            strefa(ps - 44, y - 14, 34, 42, (b, a, e) -> { m.domyslne(); zapamietaj(m); otwarty = null; Dzwieki.klik(); });
+        }
+        if (!zmiany.isEmpty() && zmiany.peek().m == m) {
+            String c = "Cofnij"; int cw = r.szer(c, Styl.MALA), cx = ps - (m.zmieniony() ? 56 : 20) - cw; boolean nc = nad(cx - 6, y - 14, cw + 12, 42);
+            if (!m.zmieniony() || !nad(ps - 44, y - 14, 34, 42)) { r.tekst(c, Styl.MALA, cx, y + 3, nc ? Styl.akcent : Styl.SZARY); strefa(cx - 6, y - 14, cw + 12, 42, (b, a, e) -> cofnijZmiane()); }
         }
     }
 
@@ -1294,11 +1298,15 @@ public final class Menu extends Screen {
     }
 
     private int opcja(Modul m, Opcja o, int x, int y, int w) {
+        if (!(o instanceof Opcja.Schowek)) stan.computeIfAbsent(o, Opcja::zapisz);
         switch (o) {
             case Opcja.Liczba l -> {
-                int lw = r.szer(l.tekst(), Styl.DUZA);
+                boolean pisze = edytowana == l; String ile = pisze ? liczba + (pl.licho.Zegar.ms() / 450 % 2 == 0 ? "_" : " ") + l.jedn : l.tekst();
+                int lw = Math.max(r.szer(ile, Styl.DUZA), 30); boolean nadL = nad(x + w - lw - 8, y - 2, lw + 14, 28);
                 opis(l.nazwa, x, y + 8, w - lw - 12, Styl.BIEL);
-                r.prawy(l.tekst(), Styl.DUZA, x + w, y + 8, Styl.akcent);
+                if (pisze || nadL) r.prost(x + w - lw - 8, y - 2, lw + 14, 28, pisze ? Styl.CZERN : Styl.CZERN2);
+                r.prawy(ile, Styl.DUZA, x + w, y + 8, pisze || nadL ? Styl.BIEL : Styl.akcent);
+                strefa(x + w - lw - 8, y - 2, lw + 14, 28, (b, a, e) -> { if (b == 1) { l.domyslna(); zmiana(m); } else edytuj(m, l); });
                 float u = (float) ((l.v - l.min) / (l.max - l.min));
                 int p = Math.round(u * (w - 12));
                 boolean nad = nad(x - 6, y + 26, w + 12, 36);
@@ -1480,7 +1488,39 @@ public final class Menu extends Screen {
     }
     public static String klawisz(int k) { return InputConstants.Type.KEYSYM.getOrCreate(k).getDisplayName().getString(); }
 
-    private void zmiana(Modul m) { m.poZmianie.run(); Moduly.ruszony(m); Konfig.zmieniono(); }
+    private void zmiana(Modul m) { zapamietaj(m); m.poZmianie.run(); Moduly.ruszony(m); Konfig.zmieniono(); }
+
+    // ------------------------------------------------------------------ cofanie zmian: Ctrl+Z albo strzałka obok serca
+    private record Zmiana(Modul m, Opcja o, com.google.gson.JsonElement bylo, long kiedy) {}
+    private final java.util.ArrayDeque<Zmiana> zmiany = new java.util.ArrayDeque<>();
+    private final java.util.IdentityHashMap<Opcja, com.google.gson.JsonElement> stan = new java.util.IdentityHashMap<>();
+    private void spisz(Modul m) { if (m != null) for (Opcja o : m.opcje) if (!(o instanceof Opcja.Schowek)) stan.put(o, o.zapisz()); }
+    /** Przeciąganie suwaka to jedna zmiana, nie sto. */
+    private void zapamietaj(Modul m) {
+        long t = pl.licho.Zegar.ms();
+        for (Opcja o : m.opcje) {
+            if (o instanceof Opcja.Schowek) continue;
+            var jest = o.zapisz(); var bylo = stan.put(o, jest);
+            if (bylo == null || bylo.equals(jest)) continue;
+            var z = zmiany.peek();
+            if (z != null && z.o == o && t - z.kiedy < 700) { zmiany.pop(); bylo = z.bylo; }
+            zmiany.push(new Zmiana(m, o, bylo, t)); while (zmiany.size() > 60) zmiany.removeLast();
+        }
+    }
+    private void cofnijZmiane() {
+        var z = zmiany.poll(); if (z == null) return;
+        z.o.wczytaj(z.bylo); stan.put(z.o, z.o.zapisz()); otwarty = null; edytowana = null;
+        z.m.poZmianie.run(); Konfig.zmieniono(); Dzwieki.klik();
+        if (wybrany != z.m) wybierz(z.m);
+    }
+
+    // ------------------------------------------------------------------ dokładna wartość suwaka z klawiatury
+    private Opcja.Liczba edytowana; private Modul edytowanaW; private String liczba = "";
+    private void edytuj(Modul m, Opcja.Liczba l) { edytowana = l; edytowanaW = m; liczba = ""; Dzwieki.klik(); }
+    private void przyjmij() {
+        try { edytowana.ustaw(Double.parseDouble(liczba.replace(',', '.'))); zmiana(edytowanaW); } catch (NumberFormatException e) { }
+        edytowana = null;
+    }
 
     /** Strefa w oknie ustawień, przycięta do widocznej części. */
     private void strefa(int x, int y, int w, int h, Klik k) {
@@ -1604,6 +1644,13 @@ public final class Menu extends Screen {
             czekaNa = null; Konfig.zmieniono(); Dzwieki.klik();
             return true;
         }
+        if (edytowana != null) {
+            if (k == GLFW.GLFW_KEY_ENTER || k == GLFW.GLFW_KEY_KP_ENTER || k == GLFW.GLFW_KEY_TAB) { przyjmij(); return true; }
+            if (k == GLFW.GLFW_KEY_ESCAPE) { edytowana = null; return true; }
+            if (k == GLFW.GLFW_KEY_BACKSPACE && !liczba.isEmpty()) liczba = liczba.substring(0, liczba.length() - 1);
+            return true;
+        }
+        if (k == GLFW.GLFW_KEY_Z && e.hasControlDown() && !ustawiaHud && wybrany != Moduly.TUNE) { cofnijZmiane(); return true; }
         if (wybrany == Moduly.TUNE && !ustawiaHud) {
             if (k == GLFW.GLFW_KEY_ENTER || k == GLFW.GLFW_KEY_KP_ENTER) { wyslij(wiadomosc); return true; }
             if (k == GLFW.GLFW_KEY_ESCAPE && !wiadomosc.isEmpty()) { wiadomosc = ""; return true; }
@@ -1662,6 +1709,7 @@ public final class Menu extends Screen {
     }
     @Override public boolean charTyped(CharacterEvent e) {
         if (czekaNa != null || ustawiaHud || !e.isAllowedChatCharacter()) return false;
+        if (edytowana != null) { String z = e.codepointAsString(); if (liczba.length() < 7 && "0123456789.,-".contains(z)) liczba += z; return true; }
         if (wybrany == Moduly.TUNE) { dopisz(e.codepointAsString()); return true; }
         if (wybrany != null) { if (e.codepoint() == ' ') return false; szukaj = ""; wybierz(null); }
         if (szukaj.length() >= 24) return false;

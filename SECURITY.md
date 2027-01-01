@@ -5,7 +5,7 @@ The public source covers the in-game client. A review of this repository cannot 
 ## Where to look
 
 - [Account sign-in](src/main/java/pl/licho/konto/Microsoft.java) exchanges authorization codes with Microsoft and uses Xbox and Minecraft services. [Windows credential storage](src/main/java/pl/licho/konto/Skrytka.java) uses the Windows data protection API.
-- [Lobby](src/main/java/pl/licho/siec/Lobby.java) loads connection information for Party. Joining other players involves network traffic.
+- [Lobby](src/main/java/pl/licho/siec/Lobby.java) loads connection information for Party. It accepts only a TLS connection to a server whose key matches the published fingerprint.
 - [Studio](src/main/java/pl/licho/ust/Studio.java) reads local launcher preferences. Replays and screenshots may contain other players’ names or chat. Review recordings before sharing.
 - [Gradle dependencies](build.gradle) and [bundled components](docs/guide.md) describe separate software with its own releases.
 
@@ -17,9 +17,4 @@ The public source covers the in-game client. A review of this repository cannot 
 
 The Windows installer and the launcher it installs are different files. Both are named `Licho.exe`. [Release hashes](https://www.lichoclient.pl/SHA256SUMS.txt) identify the files.
 
-On 1 January 2027, a local Defender scan found no threats in the 0.9.9 installer. Microsoft Security Intelligence showed **No malware detected** for the cloud and client scans of the bundled launcher. The analyst's decision on that launcher was pending at the time of the check.
-
-```text
-SHA-256  6ff83398d76c464b9c5ad6d5f024fb0cb26f1fe1b9756564c697e0b1fdcffd13  Licho.exe
-SHA-256  e8600c0c0db8cbc33a8c310f3dcdb281eb99345764de3501cf369a6ac0440a71  installed/Licho.exe
-```
+Every release has new files and new hashes, so a scan of an older version says nothing about this one. Licho is not code-signed yet, and some scanners flag unsigned launchers that download game files. If yours does, leave the file in quarantine and tell us the product, the detection name and the SHA-256.

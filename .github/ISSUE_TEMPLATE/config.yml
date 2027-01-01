@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help
+    url: https://www.lichoclient.pl/en#pytania
+    about: Answers to common questions and a contact address.
+  - name: Security problem
+    url: https://github.com/flyingfishofficialcrafter-sudo/licho-fabric/security/policy
+    about: Please read this before reporting a vulnerability.

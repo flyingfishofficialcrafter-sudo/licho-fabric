@@ -30,6 +30,8 @@ public final class Konfig {
 
     /** Numer ostatniego wyboru wyglądu z launchera, który już wszedł do gry. */
     public static String zLaunchera = "";
+    /** Profil FPS z launchera, który już wszedł do gry, i numer ostatniego zapisu z Licho Studio. */
+    static String tempoGry = "", tempoLaunchera = "", studioNr = "";
 
     private Konfig() { }
 
@@ -58,6 +60,7 @@ public final class Konfig {
     public static JsonObject doJson() {
         JsonObject o = new JsonObject(), m = new JsonObject(), h = new JsonObject();
         o.addProperty("wersja", 3); o.addProperty("nowosci", nowosci); if (!zLaunchera.isEmpty()) o.addProperty("zLaunchera", zLaunchera);
+        if (!tempoGry.isEmpty()) { o.addProperty("tempoGry", tempoGry); o.addProperty("tempoLaunchera", tempoLaunchera); } if (!studioNr.isEmpty()) o.addProperty("studioNr", studioNr);
         for (Modul x : Moduly.WSZYSTKIE) {
             m.add(x.id, zModulu(x));
         }
@@ -120,6 +123,7 @@ public final class Konfig {
         try {
             JsonObject o = JsonParser.parseString(Files.readString(PLIK)).getAsJsonObject();
             zJson(o); nowosci = o.has("nowosci") ? o.get("nowosci").getAsString() : ""; zLaunchera = o.has("zLaunchera") ? o.get("zLaunchera").getAsString() : "";
+            tempoGry = o.has("tempoGry") ? o.get("tempoGry").getAsString() : ""; tempoLaunchera = o.has("tempoLaunchera") ? o.get("tempoLaunchera").getAsString() : ""; studioNr = o.has("studioNr") ? o.get("studioNr").getAsString() : "";
             Moduly.OSTATNIE.clear(); if (o.get("ostatnie") instanceof JsonArray l) for (JsonElement e : l) for (Modul x : Moduly.WSZYSTKIE) if (x.id.equals(e.getAsString()) && !Moduly.OSTATNIE.contains(x)) Moduly.OSTATNIE.add(x);
             if (!o.has("wersja") || o.get("wersja").getAsInt() < 2) { Moduly.nowyWyglad(); zmieniono(); }
             if (!o.has("wersja") || o.get("wersja").getAsInt() < 3) { Moduly.TLO_EKRAN.v = false; odblokuj = true; zmieniono(); }

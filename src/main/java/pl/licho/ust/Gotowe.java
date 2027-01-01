@@ -16,10 +16,21 @@ public final class Gotowe {
     /** Profil przychodzi tylko z uruchomienia gry przez Licho. Osobna kopia chroni poprzedni zestaw Tune. */
     public static void zLaunchera() {
         String tryb = System.getProperty("licho.tempo", "");
+        if (tryb.isEmpty()) return;
+        // Ten sam profil co przy ostatnim starcie: zostaje to, co gracz potem ustawił w grze, także inny profil.
+        if (tryb.equals(Konfig.tempoLaunchera) && !Konfig.tempoGry.isEmpty()) {
+            System.setProperty("licho.tempo", Konfig.tempoGry);
+            pvp = "pvp".equals(Konfig.tempoGry); turbo = pvp || "turbo".equals(Konfig.tempoGry);
+            return;
+        }
+        Konfig.tempoLaunchera = tryb; wlacz(tryb);
+    }
+    private static void wlacz(String tryb) {
         pvp = "pvp".equals(tryb);
         boolean szybki = pvp || "turbo".equals(tryb) || "sprint".equals(tryb);
         if (!szybki && !"moje".equals(tryb)) return;
         turbo = pvp || "turbo".equals(tryb);
+        Konfig.tempoGry = tryb; Konfig.zmieniono();
         if (!szybki && przedLauncherem == null) return;
         if (przedLauncherem == null) {
             przedLauncherem = zbierz(Minecraft.getInstance().options);
@@ -55,10 +66,12 @@ public final class Gotowe {
             case "turbo" -> "sprint"; case "sprint" -> "pvp"; case "pvp" -> "moje"; default -> "turbo";
         });
     }
+    /** Zmiana kliknięta w launcherze, gdy gra już działa. */
+    static void zmienZLaunchera(String t){ if(!java.util.Set.of("turbo","sprint","moje","pvp").contains(t))return; Konfig.tempoLaunchera=t; zmien(t); }
     public static void zmien(String t){
         if(!java.util.Set.of("turbo","sprint","moje","pvp").contains(t))return;
         System.setProperty("licho.tempo",t);
-        zLaunchera();
+        wlacz(t);
         Minecraft.getInstance().options.broadcastOptions();
     }
     private Gotowe() { }
@@ -158,7 +171,8 @@ public final class Gotowe {
         j.addProperty("winieta", false); j.addProperty("swiatlo", false);
         j.addProperty("vsync", false); j.addProperty("limit", 260);
         for (Modul m : new Modul[]{Moduly.PRZYSP, Moduly.ISTOTY, Moduly.KLOCKI, Moduly.NICKI, Moduly.PYLY}) m.ustaw(true);
-        for (Modul m : new Modul[]{Moduly.NIEBO, Moduly.POWIETRZE, Moduly.WPOG, Moduly.POSW, Moduly.SLAD, Moduly.BRON, Moduly.SLEPIA}) m.ustaw(false);
+        // Broń i smuga zostają: to wybór gracza, a kosztują ułamek procenta klatki.
+        for (Modul m : new Modul[]{Moduly.NIEBO, Moduly.POWIETRZE, Moduly.WPOG, Moduly.POSW, Moduly.SLEPIA}) m.ustaw(false);
         Moduly.PRZ_HUD.v = true;
         Moduly.PRZ_HUD_ILE.ustaw(90);
         Moduly.TLO_EKRAN.v = false;

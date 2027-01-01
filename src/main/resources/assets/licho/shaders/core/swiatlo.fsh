@@ -366,7 +366,30 @@ vec4 obrazek(vec2 p) {
 void main() {
     float v = uv.y;
     vec4 o;
-    if (rodz == 20 && ziarno == 1.) {
+    // rodz 22: dolne 4 bity to material, gorne 6 to miejsce, w ktorym obrazek dotyka ziemi
+    int mat = int(ziarno) & 15; float dol = float(int(ziarno) >> 4) / 63.0;
+    if (rodz == 20 && ziarno == 2.) { // strumien energii: biale jadro, plynaca plazma, poszarpana oslona
+        float x=uv.x,d=abs(v);
+        float flow=fbm(vec2(x*8.-czas*9.,v*1.9+par*9.)),fine=szum(vec2(x*31.-czas*23.,v*5.+par*5.));
+        float edge=.50+.24*(flow-.5)+.12*(fine-.5);
+        float body=smoothstep(edge+.10,edge-.20,d),core=exp(-d*d*(24.+10.*fine)),skin=exp(-abs(d-edge)*17.);
+        float mist=exp(-d*3.4)*(1.-d),ends=smoothstep(0.,.035,x)*(1.-smoothstep(.93,1.,x));
+        vec3 c=mix(kol.rgb*.75,kol2,smoothstep(.35,.85,flow))*body*(.55+.75*flow)+vec3(1.05*core)+mix(kol.rgb,kol2,.5)*skin*.55+kol.rgb*mist*.34;
+        o=vec4(c,clamp(.80*body+.2*skin+.06*mist,0.,1.))*ends*kol.a;
+    } else if (rodz == 20 && ziarno == 3.) { // czarne ostrze: na zewnatrz brzytwa, od srodka plomien
+        float x=uv.x,taper=pow(max(0.,sin(x*PI)),.55);
+        float n=fbm(vec2(x*9.+par*7.,v*1.6+czas*5.)),m=szum(vec2(x*27.,v*3.+czas*9.+par*4.));
+        float brzeg=.78*taper,tyl=mix(.60,-.95,taper*(.30+.80*n));
+        float w1=smoothstep(brzeg+.025,brzeg-.025,v)*smoothstep(tyl-.10,tyl+.30,v);
+        float rim=exp(-abs(v-brzeg)*30.)*taper,plom=w1*(1.-smoothstep(tyl+.05,tyl+.62,v))*(.35+1.0*m);
+        float cien=w1*smoothstep(tyl+.10,tyl+.55,v);
+        vec3 c=mix(kol.rgb*vec3(.62,.25,.30),kol.rgb,plom)*plom*1.25+mix(kol.rgb,vec3(1.),.62*rim)*rim*1.35+kol.rgb*exp(-max(v-brzeg,0.)*9.)*taper*.30+kol.rgb*.05*cien;
+        o=vec4(c,clamp(.97*cien+.42*plom+.5*rim,0.,1.))*kol.a;
+    } else if (rodz == 20 && ziarno == 4.) { // szczelina w ziemi: ciemny brzeg, zar w srodku
+        float d=abs(v),n=szum(vec2(uv.x*17.,par*9.)),hot=exp(-d*d*(30.+30.*n)),zew=smoothstep(1.,.35,d);
+        vec3 c=mix(kol.rgb,kol2,hot*hot*.65)*hot*(.75+.45*n);
+        o=vec4(c,clamp(.62*zew,0.,1.))*kol.a;
+    } else if (rodz == 20 && ziarno == 1.) {
         float s=uv.x;
         float l=szum(vec2(s*6.,par*14.));
         float band=abs(v+.29*sin(s*7.+par*22.));
@@ -383,7 +406,7 @@ void main() {
         float d=dot(uv,uv),radius=max(0.,1.-d);
         float energy=radius*radius/(1.+8.*d);
         o=vec4(kol.rgb*energy+kol2*energy*energy*.17,.09*energy)*kol.a;
-    } else if (rodz == 22 && ziarno == 5.) {
+    } else if (rodz == 22 && mat == 5) {
         // Continuous, folded sheet. Fine rays share coordinates across every segment.
         float x=uv.x, h=.5+.5*uv.y;
         float drift=1.6*wiek+.28*sin(7.*x+5.*wiek);
@@ -394,9 +417,9 @@ void main() {
         float light=veil*(.45+.7*ray)*smoothstep(.0,.13,x)*(1.-smoothstep(.87,1.,x))*(1.-smoothstep(.75,1.,h));
         vec3 hue=mix(kol.rgb,kol2,smoothstep(.03,.46,h-edge+folds*.13));
         o=vec4((hue+.32*veil*veil)*light,.35*light)*kol.a;
-    } else if (rodz == 22 && (ziarno == 3. || ziarno == 4.)) {
+    } else if (rodz == 22 && (mat == 3 || mat == 4)) {
         // Bent quill or cupped petal, lit along the fold.
-        bool plume = ziarno==3.;
+        bool plume = mat==3;
         float t=uv.y*.5+.5;
         float bend=(par-.5)*.81+.11*sin(wiek*8.+6.*par);
         float x=uv.x-bend*(1.-uv.y*uv.y);
@@ -412,11 +435,49 @@ void main() {
         float light=plume ? .16+.44*t+.24*fibers+.23*mid : .09+.64*t+.15*x+.11*cos(x*8.+par*5.);
         vec3 c=mix(kol.rgb,kol2,clamp(light,0.,1.))*(.84+.16*fibers)+kol2*(.26*rim+.17*mid);
         o=vec4(c*shape,shape*(plume?.84:.96))*kol.a;
+    } else if (rodz == 22 && mat == 6) { // kula energii; par 0 jasna, 1 ciemna w srodku
+        float r=length(uv),R=.60,halo=exp(-max(r-R,0.)*8.)*(1.-smoothstep(.72,1.,r));
+        vec3 c=mix(kol.rgb,kol2,.25)*halo*.62; float a=.10*halo;
+        if(r<R){
+            float z=sqrt(max(0.,1.-r*r/(R*R))),t=czas*2.6; vec3 n=vec3(uv/R,z);
+            n.xz=mat2(cos(t),-sin(t),sin(t),cos(t))*n.xz; n.xy=mat2(cos(t*.7),-sin(t*.7),sin(t*.7),cos(t*.7))*n.xy;
+            vec2 g=vec2(szum(n.xy*2.3+t),szum(n.zx*2.3-t))-.5;
+            float q=.5*(fbm(n.xy*2.1+g*1.9)+fbm(n.yz*2.1-g*1.7+5.)),zyla=pow(max(0.,1.-abs(2.*q-1.)*2.4),2.2);
+            float rim=pow(1.-z,2.4),jadro=pow(z,3.2);
+            vec3 jasna=mix(kol.rgb*.62,kol2,zyla)*(.62+.85*zyla)+vec3(1.)*jadro*(.80+.35*q)+kol2*rim*1.15;
+            vec3 ciemna=kol.rgb*(.07+.10*q)+mix(kol.rgb,kol2,zyla*.6)*zyla*1.25+mix(kol.rgb,kol2,.55)*rim*1.9;
+            float w1=smoothstep(R,R-.035,r); c=mix(c,mix(jasna,ciemna,par),w1); a=mix(a,mix(.90,.97,par),w1);
+        }
+        o=vec4(c,a)*kol.a;
+    } else if (rodz == 22 && mat == 7) { // kulista fala uderzeniowa: cienki, nierowny brzeg i mgla w srodku
+        float r=length(uv),n=fbm(uv*2.7+par*9.),R=.84+.07*(n-.5),brak=smoothstep(.34,.62,fbm(uv*3.9+par*23.+wiek)),rim=(exp(-abs(r-R)*(r>R?44.:17.)))*(.18+1.15*brak);
+        float w1=smoothstep(.20,R,r)*step(r,R)*.26*(.35+n),g=1.-smoothstep(.93,1.,r);
+        o=vec4((mix(kol.rgb,kol2,rim)*(rim+w1)+vec3(.26*rim*rim*brak)),.26*rim+.10*w1)*g*smoothstep(dol-.02,dol+.20,uv.y*.5+.5)*kol.a;
+    } else if (rodz == 22 && mat == 8) { // pierscien podmuchu lezacy na ziemi albo w powietrzu
+        float r=length(uv); vec2 q=uv/max(r,.001); float n=.6*szum(q*4.3+par*19.)+.4*szum(q*13.+par*7.),R=.80+.07*(n-.5);
+        float f=exp(-max(r-R,0.)*48.)*exp(-max(R-r,0.)*(6.5+9.*n)),l=f*(.25+1.05*n)*(1.-smoothstep(.95,1.,r));
+        o=vec4(mix(kol.rgb,kol2,f*f)*l*1.25,.34*l)*kol.a;
+    } else if (rodz == 22 && mat == 9) { // odlamek skaly: kanciasta bryla, swiatlo z gory, zar od srodka wybuchu
+        float id=float(int(ziarno)>>4),d=-9.,d2=-9.,L=0.;
+        for(int i=0;i<6;i++){
+            float k=(float(i)+.66*los(vec2(float(i),id)))*1.0472; vec2 m=vec2(cos(k),sin(k));
+            float h=dot(uv,m)-(.44+.34*los(vec2(float(i)+7.,id)));
+            if(h>d){d2=d;d=h;L=.5+.5*dot(m,normalize(vec2(-.45,.9)));} else d2=max(d2,h);
+        }
+        float aa=clamp(fwidth(d),.02,.25),w1=smoothstep(aa,-aa,d),plaski=smoothstep(-.20,-.26,d);
+        float s1=mix(.22+.78*L,.70,plaski)*(.82+.36*szum(uv*9.+id)),kant=exp(-abs(d-d2)*40.)*(1.-plaski)*.18;
+        vec3 c=kol.rgb*(s1+kant)+kol2*(1.-smoothstep(.1,.7,wiek))*(.20+.55*exp(d*9.))*(1.-L*.6);
+        o=vec4(c*w1,w1)*kol.a;
+    } else if (rodz == 22 && mat == 10) { // wir: gladkie ramiona spirali
+        float r=length(uv),k=atan(uv.y,uv.x),arms=pow(.5+.5*cos(3.*k+8.*log(r+.06)+czas*17.),3.2);
+        float n=szum(vec2(cos(k),sin(k))*3.1+vec2(r*6.-czas*5.,par*9.)),fall=smoothstep(.12,.34,r)*pow(max(0.,1.-r),1.15),l=arms*fall*(.55+.85*n);
+        o=vec4(mix(kol.rgb,kol2,arms*.8)*l*1.75,.42*l)*kol.a;
     } else if (rodz == 22) {
+        float przyZiemi=smoothstep(dol,dol+(mat==1?.16:.34),uv.y*.5+.5);
         vec2 parcel=uv;
         float envelope=max(0.,1.-uv.y*uv.y);
         float shear=sin(uv.y*4.+par*13.-wiek*10.)+.5*sin(7.*uv.y+par*24.-wiek*14.);
-        parcel.x+=envelope*shear*(ziarno==1.?.205:.086);
+        parcel.x+=envelope*shear*(mat==1?.205:.086);
         float r2=dot(parcel,parcel)+uv.x*uv.x*.12;
         if(r2>=1.)discard;
         float age=wiek, id=par*37.;
@@ -426,13 +487,18 @@ void main() {
         float billow=fbm(st*1.76+curl*1.47+vec2(0.,age*1.53));
         float turbulence=.53*n+.47*billow;
         float mass=(1.-r2)*(1.-smoothstep(.77,1.,abs(uv.x)));
-        if(ziarno==0.){
+        if(mat==0){
             // Backlit smoke. The core is dense, the outer wisps catch the flash.
             float f=smoothstep(.03,.71,mass+.84*(turbulence-.55))*smoothstep(0.,.26,mass);
             float light=smoothstep(.31,.93,billow*.85+.18*uv.y+.21*mass);
-            vec3 c=mix(kol.rgb,kol2,light*light);
+            // The flash tints the cloud only at the start. Later it is ordinary, self-shadowed smoke.
+            float blysk=1.-smoothstep(.16,.62,wiek), szary=dot(kol2,vec3(.3,.59,.11));
+            vec3 rim=mix(mix(vec3(szary),kol2,.38)*.62,kol2,blysk);
+            float spod=.58+.42*smoothstep(-.75,.55,uv.y+.5*(billow-.5));
+            vec3 c=mix(kol.rgb,rim,light*light*(.42+.58*blysk))*spod;
+            f*=przyZiemi;
             o=vec4(c*f,f)*kol.a;
-        }else if(ziarno==1.){
+        }else if(mat==1){
             // Fire tongues advect upwards. The two noise scales shear in opposite directions.
             float tip=.5+.5*uv.y;
             float split=szum(vec2(parcel.x*5.+id,uv.y*2.-age*6.));
@@ -441,10 +507,10 @@ void main() {
             float heat=smoothstep(.30,.96,fuel+.14*billow);
             vec3 c=mix(kol.rgb*.73,kol2,heat);
             c+=vec3(.36,.29,.12)*heat*heat*heat;
-            o=vec4(c*shell+.074*kol.rgb*mass*mass,.8*shell)*kol.a;
+            o=vec4(c*shell+.074*kol.rgb*mass*mass,.8*shell)*przyZiemi*kol.a;
         }else{
             float haze=smoothstep(.09,.8,mass+.64*(billow-.52))*mass;
-            o=vec4(mix(kol.rgb,kol2,n)*haze,.25*haze)*kol.a;
+            o=vec4(mix(kol.rgb,kol2,n)*haze,.25*haze)*przyZiemi*kol.a;
         }
     } else if (rodz == 23) {
         float len=max(0.,1.-abs(uv.y)),d=abs(uv.x);

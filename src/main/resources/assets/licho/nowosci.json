@@ -1,5 +1,58 @@
 [
  {
+  "wersja": "0.9.10",
+  "tytul": "Solidne podstawy",
+  "bronie": false,
+  "stroj": false,
+  "zmiany": [
+   {
+    "znak": "miecz",
+    "tytul": "Ciosy od nowa",
+    "opis": "Sześć efektów zabójstw zbudowaliśmy od zera: kule energii, strumień, czarne ostrze, fale uderzeniowe i odłamki skał. Dym w pozostałych wygląda jak dym."
+   },
+   {
+    "znak": "miecz",
+    "tytul": "Arena z wynikami",
+    "opis": "Cztery tryby, trzy mapy i przeciwnicy, którzy robią uniki i trzymają tarcze. Arena liczy combo i celność, zapisuje rekordy i historię."
+   },
+   {
+    "znak": "zwoj",
+    "tytul": "Licho Tune rozmawia",
+    "opis": "Napisz, w co grasz i co Ci przeszkadza. Tune pokaże listę zmian z powodem, zastosuje tylko zaznaczone i cofnie je jednym kliknięciem."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Dokładnie tyle, ile chcesz",
+    "opis": "Kliknij liczbę przy suwaku i wpisz własną wartość. Ctrl+Z cofa ostatnią zmianę w menu."
+   },
+   {
+    "znak": "plecak",
+    "tytul": "Mniejsze tarcze",
+    "opis": "Tarcze zajmują mniej ekranu, a ich rozmiar i wysokość ustawisz sam. Wybrany wygląd przedmiotu widać też, gdy leży na ziemi."
+   },
+   {
+    "znak": "blyskawica",
+    "tytul": "Dokładniejszy pomiar",
+    "opis": "Benchmark pokazuje 1% low, 0,1% low i zacięcia, rysuje wykres i mówi, co ogranicza grę: procesor czy karta."
+   },
+   {
+    "znak": "licho",
+    "tytul": "Powrót po awarii",
+    "opis": "Launcher trzyma ostatnią działającą wersję i umie do niej wrócić. Przed startem sprawdza wszystkie pliki gry."
+   },
+   {
+    "znak": "serwery",
+    "tytul": "Szyfrowane Party",
+    "opis": "Połączenie z lobby jest szyfrowane i sprawdza, czy po drugiej stronie na pewno jest Licho."
+   },
+   {
+    "znak": "tryb",
+    "tytul": "Zgłoś błąd",
+    "opis": "Studio zbiera raport bez nicków, adresów i haseł. Najpierw go czytasz, potem sam decydujesz, czy go wysłać."
+   }
+  ]
+ },
+ {
   "wersja": "0.9.9",
   "tytul": "Sześć nowych ciosów",
   "bronie": false,

@@ -1,11 +1,1 @@
-{
-  "required": true,
-  "package": "pl.licho.jazda.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": [
-    "UkryteOknoMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  }
-}
+{ "required": true, "package": "pl.licho.jazda.mixin", "compatibilityLevel": "JAVA_21", "client": ["KlatkaMixin", "OknoMixin", "MyszMixin", "UkryteOknoMixin", "LicznikMixin", "WatekMixin", "Licznik2Mixin"], "injectors": { "defaultRequire": 1 } }

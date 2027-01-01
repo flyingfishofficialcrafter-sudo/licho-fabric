@@ -13,6 +13,8 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -23,6 +25,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLEngine;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509ExtendedTrustManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import org.slf4j.Logger;
@@ -32,6 +38,7 @@ import pl.licho.ust.Moduly;
 /**
  * Połączenie z lobby Licha. Wychodzi stąd skrót numeru konta (żeby inni widzieli ikonkę) i zaszyfrowane wiadomości party.
  * Nicki, adresy serwerów i rozmowy zna tylko party. Bez adresu lobby na stronie nic się nie łączy.
+ * Połączenie jest zawsze szyfrowane (wss). Lobby stoi pod samym numerem IP, więc jego klucz potwierdza odcisk ze strony.
  */
 public final class Lobby implements WebSocket.Listener {
     static final Logger LOG = LoggerFactory.getLogger("Licho");
@@ -40,7 +47,8 @@ public final class Lobby implements WebSocket.Listener {
     private static volatile String adres = System.getProperty("licho.lobby");
     private static volatile Lobby teraz;
     private static volatile boolean laczy;
-    private static HttpClient siec;
+    private static volatile String odcisk = System.getProperty("licho.lobbyOdcisk", "");
+    private static HttpClient siec, doLobby; private static String doCzego;
     private static long nastepna, pytanie; private static int przerwa = 5; private static boolean pytany;
     private static UUID zgloszony;
     private static final Map<UUID, String> SKROTY = new HashMap<>();
@@ -69,12 +77,46 @@ public final class Lobby implements WebSocket.Listener {
     /** Adres lobby stoi na stronie, więc można je przenieść bez nowej wersji klienta. */
     private static void spytaj() {
         siec().sendAsync(HttpRequest.newBuilder(URI.create(SKAD)).timeout(Duration.ofSeconds(10)).build(), HttpResponse.BodyHandlers.ofString()).thenAccept(o -> {
-            if (o.statusCode() != 200) return; String a = JsonParser.parseString(o.body()).getAsJsonObject().get("adres").getAsString(); if (a.matches("wss?://[A-Za-z0-9.:-]+/licho")) adres = a;
+            if (o.statusCode() != 200) return; JsonObject j = JsonParser.parseString(o.body()).getAsJsonObject(); if (!j.has("bezpieczny")) return;
+            String a = j.get("bezpieczny").getAsString(), k = j.has("odcisk") ? j.get("odcisk").getAsString() : "";
+            if (a.matches("wss://[A-Za-z0-9.:-]+/licho") && k.matches("([0-9a-f]{64})?")) { odcisk = k; adres = a; }
         }).exceptionally(e -> null);
     }
+    /** Zwykłe ws:// tylko w sprawdzianach na własnym komputerze. */
+    static boolean bezpieczny(String a) { return a.startsWith("wss://") || a.matches("ws://(127\\.0\\.0\\.1|localhost)(:\\d+)?/licho"); }
+    /** Gdy strona podaje odcisk, liczy się tylko on. Bez odcisku certyfikat sprawdza Java, jak przy zwykłej stronie. */
+    private static HttpClient doLobby() throws GeneralSecurityException {
+        String k = odcisk; if (k.isEmpty()) return siec();
+        if (doLobby == null || !k.equals(doCzego)) {
+            SSLContext c = SSLContext.getInstance("TLS"); c.init(null, new TrustManager[] {new Odcisk(k)}, null);
+            doLobby = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).executor(Runnable::run).sslContext(c).build(); doCzego = k;
+        }
+        return doLobby;
+    }
+    private static final class Odcisk extends X509ExtendedTrustManager {
+        private final String wzor;
+        Odcisk(String w) { wzor = w; }
+        private void sprawdz(X509Certificate[] c) throws CertificateException {
+            try {
+                if (c == null || c.length == 0) throw new CertificateException("Brak certyfikatu lobby");
+                byte[] mam = MessageDigest.getInstance("SHA-256").digest(c[0].getPublicKey().getEncoded());
+                if (!MessageDigest.isEqual(mam, java.util.HexFormat.of().parseHex(wzor))) throw new CertificateException("Certyfikat lobby nie zgadza się z odciskiem ze strony");
+            } catch (java.security.NoSuchAlgorithmException e) { throw new CertificateException(e); }
+        }
+        @Override public void checkServerTrusted(X509Certificate[] c, String a) throws CertificateException { sprawdz(c); }
+        @Override public void checkServerTrusted(X509Certificate[] c, String a, java.net.Socket s) throws CertificateException { sprawdz(c); }
+        @Override public void checkServerTrusted(X509Certificate[] c, String a, SSLEngine s) throws CertificateException { sprawdz(c); }
+        @Override public void checkClientTrusted(X509Certificate[] c, String a) throws CertificateException { throw new CertificateException(); }
+        @Override public void checkClientTrusted(X509Certificate[] c, String a, java.net.Socket s) throws CertificateException { throw new CertificateException(); }
+        @Override public void checkClientTrusted(X509Certificate[] c, String a, SSLEngine s) throws CertificateException { throw new CertificateException(); }
+        @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+    }
     private static void polacz() {
-        laczy = true; Lobby l = new Lobby(); String a = adres;
-        siec().newWebSocketBuilder().connectTimeout(Duration.ofSeconds(10)).buildAsync(URI.create(a), l).whenComplete((w, e) -> {
+        String a = adres; HttpClient h;
+        try { if (!bezpieczny(a)) throw new GeneralSecurityException("Adres lobby bez szyfrowania"); h = doLobby(); }
+        catch (GeneralSecurityException e) { LOG.warn("Party: {}", e.getMessage()); adres = ""; return; }
+        laczy = true; Lobby l = new Lobby();
+        h.newWebSocketBuilder().connectTimeout(Duration.ofSeconds(10)).buildAsync(URI.create(a), l).whenComplete((w, e) -> {
             laczy = false; if (e != null) { nastepna = System.currentTimeMillis() + przerwa * 1000L; przerwa = Math.min(300, przerwa * 2); MC.execute(() -> Party.bezLobby()); return; }
             przerwa = 5; MC.execute(() -> { l.w = w; zgloszony = null; teraz = l; Party.polaczono(); });
         });

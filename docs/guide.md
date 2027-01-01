@@ -1,4 +1,4 @@
-# Licho Client 0.9.9
+# Licho Client 0.9.10
 
 ## Launcher profiles
 
@@ -15,12 +15,12 @@ The chosen profile applies at startup. In-game changes can be overridden on the 
 
 ## Sprint
 
-Select **Licho Client** in the launcher to load the game client and its 13 bundled add-ons. The standalone development JAR does not include them.
+Select **Licho Client** in the launcher to load the game client and 13 add-ons. Twelve are bundled. The launcher downloads EntityCulling from its author and checks its SHA-512. The standalone development JAR does not include them.
 
 Use **Right Shift → FPS → Ready-made settings → Sprint** or type **Sprint** in the Tune chat. The preset targets throughput. It uses four chunks, reduces chest range to 12 blocks and simplifies armor on distant hostile mobs beyond eight blocks. Helmets and held items stay visible. The armor simplification and stationary mob cache skip players. The crowd filter limits distant passive animals and dropped items. Glint on distant equipment is reduced. These visual trade-offs can be disabled. They do not guarantee a frame rate.
 
 <details>
-<summary>13 dependencies included in the Licho FPS profile</summary>
+<summary>13 add-ons used by the Licho FPS profile</summary>
 
 - [cloth-config-21.11.153-fabric.jar](https://cdn.modrinth.com/data/9s6osm5g/versions/xuX40TN5/cloth-config-21.11.153-fabric.jar)
 - [ferritecore-8.2.0-fabric.jar](https://cdn.modrinth.com/data/uXXizFIs/versions/Ii0gP3D8/ferritecore-8.2.0-fabric.jar)
@@ -60,9 +60,26 @@ The tests cover layout, profile import, tuning and undo, repeated teleports, ren
 
 ## Arena and live controls 
 
-Choose **Arena Licho** from the game title screen. Training uses a separate local adventure world with a random folder name under saves. The launcher can start it directly with a choice of stationary targets, a melee duel or increasingly difficult waves with archers. These opponents use Minecraft mob AI. No remote server is needed.
+Choose **Arena Licho** from the game title screen or start it from the launcher. Training uses a separate local adventure world with a random folder name under saves. Your other worlds are not touched and no remote server is needed.
+
+| Setting | Choices |
+| --- | --- |
+| Mode | Targets, duel, waves, 60 second challenge |
+| Map | Three |
+| Kit | Everything, sword, axe and shield, bow, mace |
+| Opponents | 1 to 4, three difficulty levels |
+
+Opponents strafe, jump in, back off and raise shields. The arena counts time, kills, combo and accuracy. Records and recent scores are stored in the game directory and never uploaded.
 
 Press **F8** or open **Licho Studio** from the pause menu to change the session graphics preset and edit Studio switches without exiting the game. Selecting an arena mode starts a new round and resets your training kit. Return to the game title screen before leaving another world for training. Window dimensions and JVM flags apply at the next launch.
+
+## Menu shortcuts
+
+Click the number next to a slider to type an exact value. Enter accepts it, Escape cancels it and a right click restores the default. **Ctrl+Z** or **Undo** reverts the last change, up to 60 steps.
+
+## Party
+
+Party connects to the lobby only over TLS. The client compares the SHA-256 fingerprint of the server key with the published one and refuses any other server.
 
 ## Studio
 
