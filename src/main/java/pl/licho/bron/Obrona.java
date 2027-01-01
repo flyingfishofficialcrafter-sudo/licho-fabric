@@ -195,14 +195,21 @@ public final class Obrona {
     }
 
     // ------------------------------------------------------------------ tarcza
-    private static float podniesiona;
-    private static long kiedy;
-    /** Nowa tarcza stoi w kadrze wyżej niż zwykła, a przy bloku płynnie podjeżdża jeszcze trochę. */
+    private static final float[] podniesiona = new float[2];
+    private static final long[] kiedy = new long[2];
+    /** Każda ręka prowadzi własną animację. Po zmianie ręki nie przenosimy poprzedniego bloku. */
     public static void ustawTarcze(PoseStack p, int bok, boolean blok) {
+        int i = bok > 0 ? 1 : 0;
         long n = pl.licho.Zegar.nano();
-        float dt = Math.clamp((n - kiedy) / 1e9f, 0, .1f), h = Moduly.TARCZA_WYS.f() / 100;
-        kiedy = n; podniesiona += ((blok ? 1 : 0) - podniesiona) * Math.min(1, dt * 16);
-        p.translate(-bok * (.10f - .16f * podniesiona) * h, (.44f + .20f * podniesiona) * h - .12f, -.06f * podniesiona);
+        float dt = (n - kiedy[i]) / 1e9f;
+        kiedy[i] = n;
+        float cel = blok ? 1 : 0;
+        float ruch = dt < 0 || dt > .25f ? cel
+            : podniesiona[i] + (cel - podniesiona[i]) * Math.min(1, dt * 16);
+        podniesiona[i] = ruch;
+        float h = Moduly.TARCZA_WYS.f() / 100;
+        // Model blokowania już unosi tarczę. Odsuń jej wewnętrzny róg od celownika.
+        p.translate(bok * (-.10f * h + .26f * ruch), (.51f + .01f * ruch) * h - .12f, -.06f * ruch);
     }
     public static final class Tarcza implements NoDataSpecialModelRenderer {
         @Override public void submit(ItemDisplayContext gdzie, PoseStack p, SubmitNodeCollector c, int swiatlo, int nakladka, boolean blask, int obrys) {
@@ -212,7 +219,9 @@ public final class Obrona {
             Matrix4f m = new Matrix4f();
             // Gra pokazuje graczowi tył tarczy, a cały wzór jest z przodu.
             if (Moduly.TARCZA_PRZOD.v && gdzie.firstPerson()) m.translate(0, 0, 3 / 32f).rotateY((float) Math.PI).translate(0, 0, -3 / 32f);
-            m.scale((gdzie == ItemDisplayContext.GUI ? 1 : Moduly.TARCZA_ROZM.f() / 100) / 16);
+            // Zmniejszenie tarczy gracza nie zmienia ikony ani tarcz widzianych z zewnątrz.
+            float skala = gdzie.firstPerson() ? Moduly.TARCZA_ROZM.f() / 100 : gdzie == ItemDisplayContext.GUI ? 1 : .60f;
+            m.scale(skala / 16);
             int kol = Moduly.TARCZA_SWIATLO_WL.v ? Moduly.TARCZA_SWIATLO.kolor() & 0xFFFFFF : nr > 0 ? -1 : Moduly.TARCZA_FARBA.v ? Moduly.TARCZA_OKUCIE.kolor() & 0xFFFFFF : 0xE6EBF2;
             float te = gdzie == ItemDisplayContext.GUI ? 6 : pl.licho.Zegar.ms() % 6_000_000 / 50f * Moduly.TARCZA_EFEKT_T.f(), moc = Moduly.TARCZA_MOC.f() / 100;
             for (Klocki.Czesc x : l.czesci) {

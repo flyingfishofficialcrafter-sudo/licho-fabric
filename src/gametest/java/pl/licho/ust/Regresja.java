@@ -39,6 +39,81 @@ public final class Regresja implements FabricClientGameTest {
             etykieta, cel.width, cel.height, n, n * 1e9 / (ost - poczatek), czasy[n * 99 / 100] / 1e6);
     }
 
+    private void tarcze() {
+        try (var world = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(u -> {
+            u.setSeed("licho5"); u.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE); u.setAllowCommands(true);
+        }).create()) {
+            var server = world.getServer();
+            server.runCommand("gamerule spawn_mobs false");
+            server.runCommand("time set 6000");
+            server.runCommand("weather clear");
+            server.runCommand("tp @p 0.5 120 0.5 0 7");
+            c.waitTicks(35);
+            server.runCommand("fill -10 119 -10 10 119 10 stone_bricks");
+            server.runCommand("tp @p 0.5 120 0.5 0 7");
+            server.runCommand("item replace entity @p weapon.mainhand with diamond_sword");
+            server.runCommand("item replace entity @p weapon.offhand with shield");
+            c.waitTicks(30);
+            c.runOnClient(mc -> {
+                mc.gui.getChat().clearMessages(true); mc.getToastManager().clear();
+                Moduly.TARCZA.wl = true; Moduly.TARCZA_WZOR.v = 1; Moduly.TARCZA.poZmianie.run();
+                if (Moduly.TARCZA_ROZM.i()!=40 || Moduly.TARCZA_WYS.i()!=75) throw new AssertionError("Shield defaults");
+            });
+            for (var arm : net.minecraft.world.entity.HumanoidArm.values()) {
+                c.runOnClient(mc -> mc.options.mainHand().set(arm));
+                c.waitTicks(15);
+                zdj("shield-"+arm.name());
+                c.runOnClient(mc -> {
+                    mc.options.keyUse.setDown(true);
+                    mc.gameMode.useItem(mc.player,net.minecraft.world.InteractionHand.OFF_HAND);
+                });
+                c.waitTicks(12);
+                c.runOnClient(mc -> {
+                    if (!mc.player.isUsingItem() || !mc.player.getUseItem().is(net.minecraft.world.item.Items.SHIELD))
+                        throw new AssertionError("Not blocking");
+                });
+                zdj("block-"+arm.name());
+                c.runOnClient(mc -> mc.options.keyUse.setDown(false));
+                c.waitTicks(10);
+            }
+            System.out.println("SHIELD OK");
+            c.runOnClient(mc -> {
+                Moduly.KOLORKI.wl = true;
+                Moduly.KOL_WZOR[3].v = 8;
+                Moduly.KOL_WZOR[4].v = 9;
+                Moduly.KOL[0].v = 12;
+                Moduly.FIZYKA.wl = true;
+                pl.licho.bron.Kolorki.odswiez();
+                for (var item : java.util.List.of(net.minecraft.world.item.Items.GOLDEN_APPLE,
+                        net.minecraft.world.item.Items.ENCHANTED_GOLDEN_APPLE, net.minecraft.world.item.Items.SHIELD,
+                        net.minecraft.world.item.Items.DIAMOND_SWORD)) {
+                    var stack = item.getDefaultInstance();
+                    var base = stack.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
+                    var gui = pl.licho.bron.Kolorki.wyglad(base,stack,net.minecraft.world.item.ItemDisplayContext.GUI,null);
+                    var ground = pl.licho.bron.Kolorki.wyglad(base,stack,net.minecraft.world.item.ItemDisplayContext.GROUND,null);
+                    var frame = pl.licho.bron.Kolorki.wyglad(base,stack,net.minecraft.world.item.ItemDisplayContext.FIXED,null);
+                    if (base.equals(gui) || !gui.equals(ground) || !base.equals(frame))
+                        throw new AssertionError("Wrong dropped item model: "+item+" "+gui+" "+ground);
+                    if (Moduly.BRON_SERWER.v) {
+                        var custom = net.minecraft.resources.Identifier.withDefaultNamespace("server_model");
+                        stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL,custom);
+                        if (!custom.equals(pl.licho.bron.Kolorki.wyglad(custom,stack,net.minecraft.world.item.ItemDisplayContext.GROUND,null)))
+                            throw new AssertionError("Server model replaced");
+                    }
+                    System.out.println("DROP OK "+item+" "+ground);
+                }
+            });
+            server.runCommand("tp @p 0.5 120 0.5 0 34");
+            server.runCommand("item replace entity @p weapon.mainhand with golden_apple");
+            server.runCommand("summon item 0.5 120.3 2.8 {PickupDelay:32767s,Item:{id:\"minecraft:golden_apple\",count:1}}");
+            server.runCommand("summon item 1.5 120.3 2.8 {PickupDelay:32767s,Item:{id:\"minecraft:diamond_sword\",count:1}}");
+            server.runCommand("summon item -0.5 120.3 2.8 {PickupDelay:32767s,Item:{id:\"minecraft:shield\",count:1}}");
+            c.waitTicks(32);
+            c.runOnClient(mc -> mc.gui.getChat().clearMessages(true));
+            zdj("dropped");
+        }
+    }
+
     private void arena(){
         var ready=new java.util.concurrent.atomic.AtomicBoolean();
         for(int i=0;i<500&&!ready.get();i++){
@@ -125,6 +200,10 @@ public final class Regresja implements FabricClientGameTest {
     }
     @Override public void runTest(ClientGameTestContext ctx) {
         c = ctx;
+        if (Boolean.getBoolean("licho.testShield")) {
+            tarcze();
+            return;
+        }
         if(Boolean.getBoolean("licho.testArena")){
             arena();
             return;

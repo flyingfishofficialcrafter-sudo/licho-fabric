@@ -127,13 +127,13 @@ public final class Kolorki {
         jest = !PODMIANA.isEmpty();
     }
     static boolean odSerwera(ItemStack s) { return Moduly.BRON_SERWER.v && (s.has(DataComponents.CUSTOM_MODEL_DATA) || !java.util.Objects.equals(s.get(DataComponents.ITEM_MODEL), s.getItem().components().get(DataComponents.ITEM_MODEL))); }
-    /** Rzeczy innych graczy, na ziemi i w ramkach zostają takie, jakie są. */
+    /** Na ziemi użyj wyglądu z paska. Nie zmieniaj przedmiotów w ramkach ani w rękach innych graczy. */
     public static Identifier wyglad(Identifier z, ItemStack s, ItemDisplayContext gdzie, ItemOwner czyje) {
         if (nowePaczki) odswiez();
         if (!jest) return z;
         Identifier n = PODMIANA.get(s.getItem());
         if (n == null || odSerwera(s) || Obrona.zostaw(s)) return z;
-        if (swoj || gdzie == ItemDisplayContext.GUI || gdzie.firstPerson()) return n;
+        if (swoj || gdzie == ItemDisplayContext.GUI || gdzie == ItemDisplayContext.GROUND || gdzie.firstPerson()) return n;
         return czyje != null && czyje.asLivingEntity() == Minecraft.getInstance().player && czyje.asLivingEntity() != null ? n : z;
     }
     /** Wielkość rzeczy w ręce. Dużych broni nie dotyczy. */

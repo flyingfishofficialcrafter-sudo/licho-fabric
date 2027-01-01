@@ -351,7 +351,7 @@ public final class Moduly {
     public static final Wybor TARCZA_WZOR = TARCZA.wybor("wzor", "Wygląd", 1, pl.licho.bron.Obrona.TARCZE_N);
     public static final Tak TARCZA_FARBA = TARCZA.tak("farba", "Własne kolory", true).gdyTak(() -> TARCZA_WZOR.v == 0);
     public static final Kolor TARCZA_DREWNO = TARCZA.wlasny("drewno", "Deski", 0xFF3A3444).gdyTak(() -> TARCZA_WZOR.v == 0 && TARCZA_FARBA.v), TARCZA_OKUCIE = TARCZA.wlasny("okucie", "Okucie", 0xFFF2CB2E).gdyTak(() -> TARCZA_WZOR.v == 0 && TARCZA_FARBA.v);
-    public static final Liczba TARCZA_ROZM = TARCZA.liczba("rozm", "Wielkość", 40, 110, 5, 60, "%"), TARCZA_WYS = TARCZA.liczba("wys", "Wysokość w ręce", 0, 150, 5, 100, "%");
+    public static final Liczba TARCZA_ROZM = TARCZA.liczba("rozm", "Wielkość", 25, 110, 5, 40, "%"), TARCZA_WYS = TARCZA.liczba("wys", "Wysokość w ręce", 0, 150, 5, 75, "%");
     public static final Tak TARCZA_PRZOD = TARCZA.tak("przod", "Przodem do mnie", true), TARCZA_BLASK = TARCZA.tak("blask", "Światło", true);
     public static final Wybor TARCZA_EFEKT = TARCZA.wybor("efekt", "Efekt światła", 2, pl.licho.bron.Obrona.EFEKTY).gdyTak(() -> TARCZA_BLASK.v);
     public static final Liczba TARCZA_MOC = TARCZA.liczba("moc", "Moc światła", 10, 100, 5, 85, "%").gdyTak(() -> TARCZA_BLASK.v), TARCZA_EFEKT_T = TARCZA.liczba("efekt_t", "Szybkość efektu", .2, 3, .1, 1, "×").gdyTak(() -> TARCZA_BLASK.v && TARCZA_EFEKT.v > 0);
