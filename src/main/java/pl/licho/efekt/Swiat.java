@@ -308,7 +308,7 @@ public final class Swiat {
     private static boolean pokazac(Entity e, boolean pierwsza) {
         if (e.isInvisible()) return false;
         if (e == MC.getCameraEntity()) return !pierwsza && Moduly.HIT_JA.v;
-        if (e instanceof Player) return Moduly.HIT_GRACZE.v;
+        if (pl.licho.Gra.gracz(e)) return Moduly.HIT_GRACZE.v;
         if (e instanceof ItemEntity || e instanceof ExperienceOrb) return Moduly.HIT_PRZEDM.v;
         if (e instanceof Projectile) return Moduly.HIT_POCISKI.v;
         if (e instanceof LivingEntity && !(e instanceof ArmorStand)) return Moduly.HIT_MOBY.v;

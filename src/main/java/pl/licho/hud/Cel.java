@@ -2,7 +2,7 @@ package pl.licho.hud;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
-import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -31,7 +31,7 @@ final class Cel extends Element {
     @Override protected int coIleMs() { return 50; }
     @Override protected void odswiez() {
         Minecraft mc = Minecraft.getInstance();
-        LivingEntity c = Walka.cel instanceof LivingEntity l && mc.player != null && (l instanceof Player || moby.v) && !l.isInvisibleTo(mc.player) ? l : null;
+        LivingEntity c = Walka.cel instanceof LivingEntity l && mc.player != null && (pl.licho.Gra.gracz(l) || moby.v) && !l.isInvisibleTo(mc.player) ? l : null;
         if (c != kto) { kto = c; od = pl.licho.Zegar.ms(); ile = 0; czytane = false; }
         if (c == null || czytane && !mc.player.hasLineOfSight(c)) return;
         czytane = true; nazwa = c.getName().getString(); ile = 0;
@@ -41,7 +41,7 @@ final class Cel extends Element {
     @Override protected void rysuj(Rys r) {
         String n = kto == null ? "Przeciwnik" : nazwa;
         int ce = kto == null ? 0 : Walka.combo, t = kto == null || !totemy.v ? 0 : Walka.totemy(kto);
-        boolean glowa = kto instanceof AbstractClientPlayer;
+        boolean glowa = kto instanceof ClientAvatarEntity;
         int x = glowa ? 76 : 16, dl = r.szer(n, Styl.DUZA), rz = zbroja.v ? ile * 28 : 0;
         String c = ce > 1 ? "combo " + ce : "", to = t > 0 ? "totemy " + t : "";
         int dol = r.szer(c, Styl.MALA) + (to.isEmpty() ? 0 : r.szer(to, Styl.MALA) + 14);
@@ -51,7 +51,7 @@ final class Cel extends Element {
         r.prost(0, 0, sz, h, 0xD814110A);
         r.prost(0, h, sz, 3, kolEtykiety.kolor());
         if (u < 1 && kto != null) return;
-        if (glowa) PlayerFaceRenderer.draw(r.g, ((AbstractClientPlayer) kto).getSkin(), 12, h / 2 - 26, 52);
+        if (glowa) PlayerFaceRenderer.draw(r.g, ((ClientAvatarEntity) kto).getSkin(), 12, h / 2 - 26, 52);
         r.duzy(n, x, 12, kolWartosci.kolor());
         if (zbroja.v) for (int i = 0; i < ile; i++) { r.g.pose().pushMatrix(); r.g.pose().translate(x + i * 28, 32); r.g.pose().scale(1.5f, 1.5f); r.g.renderItem(rzeczy[i], 0, 0); r.g.pose().popMatrix(); }
         int y = h - 20;

@@ -68,7 +68,7 @@ public final class Licho implements ClientModInitializer {
             String p = d == null ? null : pl.licho.ust.Profile.wejscie(d.ip);
             if (p != null) mc.gui.setOverlayMessage(Component.literal(pl.licho.Jezyk.t("Włączam profil: ") + p), false);
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> Konfig.zapisz(true));
+        ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> { Konfig.zapisz(true); pl.licho.siec.Licznik.koniec(); });
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((typ, r, pomoc, ctx) -> { if (r instanceof AvatarRenderer<?> a) { pomoc.register(new NaGlowie(a)); pomoc.register(new pl.licho.stroj.Stroj(a)); } });
     }
 
@@ -88,7 +88,7 @@ public final class Licho implements ClientModInitializer {
         pl.licho.hud.Wyspa.tick();
         pl.licho.efekt.Pogoda.tick();
         Zoom.tick(mc); Rozgladanie.tick(mc);
-        pl.licho.siec.Lobby.tick(); pl.licho.siec.Party.tick();
+        pl.licho.siec.Lobby.tick(); pl.licho.siec.Party.tick(); pl.licho.siec.Licznik.tick();
         pl.licho.start.Tapety.takt(); Menu.takt();
         // Po powrocie z launchera peleryna i zestaw wchodzą od razu, bez ponownego uruchamiania gry.
         boolean okno = mc.isWindowActive(); if (okno && !oknoBylo) pl.licho.konto.ZLaunchera.wczytaj(); oknoBylo = okno;

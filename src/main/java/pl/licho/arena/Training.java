@@ -28,7 +28,8 @@ public final class Training {
     /** Cele i pojedynek: im krócej, tym lepiej. Fale i 60 sekund: im więcej, tym lepiej. */
     private static boolean shorter(int m){return m<3;}
     static String show(int m,double v){return shorter(m)?String.format(Locale.ROOT,"%.1f s",v):m==3?t("rundy: ","rounds: ")+(int)v:t("pokonani: ","defeated: ")+(int)v;}
-    private static String key(int m){return m+"-"+level+"-"+foes;}
+    // Nowe boty walczą inaczej, więc pojedynek, fale i 60 sekund mają osobne rekordy. Stare zostają w pliku.
+    private static String key(int m){return (m==1?"":"bot-")+m+"-"+level+"-"+foes;}
     static String record(int m){var r=records.get(key(m));return r==null?"":shorter(m)?show(m,r.getAsDouble()):""+r.getAsInt();}
     static synchronized boolean save(int m,double v,int combo,int accuracy){
         if(v<=0)return false;

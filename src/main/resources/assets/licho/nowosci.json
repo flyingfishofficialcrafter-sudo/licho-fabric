@@ -13,12 +13,17 @@
    {
     "znak": "miecz",
     "tytul": "Arena z wynikami",
-    "opis": "Cztery tryby, trzy mapy i przeciwnicy, którzy robią uniki i trzymają tarcze. Arena liczy combo i celność, zapisuje rekordy i historię."
+    "opis": "Cztery tryby, trzy mapy i boty, które biegają, skaczą po krytyk, strzelają z łuku i osłaniają się jak gracze. Arena liczy combo i celność, zapisuje rekordy i historię."
    },
    {
     "znak": "zwoj",
     "tytul": "Licho Tune rozmawia",
     "opis": "Napisz, w co grasz i co Ci przeszkadza. Tune pokaże listę zmian z powodem, zastosuje tylko zaznaczone i cofnie je jednym kliknięciem."
+   },
+   {
+    "znak": "licho",
+    "tytul": "Kto teraz gra",
+    "opis": "Launcher pokazuje, ile osób gra teraz na Lichu. Twój nick zobaczy tylko twórca i tylko wtedy, gdy się zgodzisz."
    },
    {
     "znak": "tryb",

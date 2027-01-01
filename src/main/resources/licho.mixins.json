@@ -19,7 +19,7 @@
     "CameraMixin",
     "CameraTypeMixin",
     "ChatComponentMixin",
-    "ClientLevelMixin",
+    "ClientLevelMixin", "ClientMannequinMixin", "LevelStorageSourceMixin",
     "ClientPacketListenerMixin",
     "ConnectScreenMixin",
     "PackConfirmScreenMixin",

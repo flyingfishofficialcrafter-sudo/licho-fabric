@@ -113,11 +113,11 @@ public final class Walka {
             if (!(OFIARY[i] instanceof LivingEntity e)) continue;
             if (e.isDeadOrDying()) {
                 if (t - KIEDY[i] < 5000) { if (!pl.licho.powtorki.Powtorka.trwa()) pl.licho.ust.Studio.kills++; pl.licho.bron.Zbrojownia.zabojstwo(); Dzwieki.zabojstwo(); }
-                if (t - KIEDY[i] < 5000 && e instanceof Player) pl.licho.powtorki.Nagrywanie.znacznik("zabojstwo");
-                if (t - KIEDY[i] < 5000 && e instanceof Player) pl.licho.hud.Wyspa.zabojstwo(e.getName().getString(), wTraf, wKryt);
-                if (t - KIEDY[i] < 5000 && (e instanceof Player || pl.licho.hud.Podsumowanie.moby.v)) koniecWalki(true, e.getName().getString());
+                if (t - KIEDY[i] < 5000 && Gra.gracz(e)) pl.licho.powtorki.Nagrywanie.znacznik("zabojstwo");
+                if (t - KIEDY[i] < 5000 && Gra.gracz(e)) pl.licho.hud.Wyspa.zabojstwo(e.getName().getString(), wTraf, wKryt);
+                if (t - KIEDY[i] < 5000 && (Gra.gracz(e) || pl.licho.hud.Podsumowanie.moby.v)) koniecWalki(true, e.getName().getString());
                 if (t - KIEDY[i] < 5000 && pl.licho.efekt.Finisher.pasuje(e)) pl.licho.efekt.Finisher.start(e);
-                else if (t - KIEDY[i] < 5000 && Moduly.OKO.wl && (!Moduly.OKO_GRACZE.v || e instanceof Player)) Swiat.zabojstwo(e);
+                else if (t - KIEDY[i] < 5000 && Moduly.OKO.wl && (!Moduly.OKO_GRACZE.v || Gra.gracz(e))) Swiat.zabojstwo(e);
                 OFIARY[i] = null;
             } else if (e.isRemoved() || t - KIEDY[i] > 10000) OFIARY[i] = null;
         }

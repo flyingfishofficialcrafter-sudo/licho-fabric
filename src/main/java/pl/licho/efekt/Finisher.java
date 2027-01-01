@@ -47,7 +47,7 @@ public final class Finisher {
     static boolean jest() { for (Pokaz p : P) if (p.rodz >= 0) return true; return false; }
 
     // ------------------------------------------------------------------ początek
-    public static boolean pasuje(LivingEntity e) { return Moduly.FINISHER.wl && (!Moduly.FIN_GRACZE.v || e instanceof Player) && !Potoki.SWIATLO.zle; }
+    public static boolean pasuje(LivingEntity e) { return Moduly.FINISHER.wl && (!Moduly.FIN_GRACZE.v || pl.licho.Gra.gracz(e)) && !Potoki.SWIATLO.zle; }
     public static void start(LivingEntity e) {
         int s = pl.licho.ust.Studio.finish(Moduly.FIN_STYL.v);
         if (s == LOSOWO) {

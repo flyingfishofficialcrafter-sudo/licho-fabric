@@ -35,16 +35,20 @@ public final class Arena {
     private static int wave, delay, points, tick;
     private static int rounds, hits, swings, combo, best, start, limit, pause;
     private static boolean dead;
-    private static final List<Mob> team=new ArrayList<>();
+    private static final List<Bot> team=new ArrayList<>();
     private static final int Y=64;
     static String t(String pl,String en){return Jezyk.angielski()?en:pl;}
     public static boolean running(){return active!=null;}
+    /** Bot z areny liczy się w efektach i na ekranie jak drugi gracz. */
+    public static boolean bot(Entity e){return active!=null&&e instanceof net.minecraft.world.entity.decoration.Mannequin;}
+    /** Folder areny: wchodzi się do niej tylko z ekranu Licha, więc lista światów go pomija. */
+    public static boolean folder(String n){return n.matches("Licho-Arena-[a-f0-9]{16}");}
     public static void register(){
         ServerLifecycleEvents.SERVER_STARTED.register(s->{
             if(!s.isSingleplayer()||!TITLE.equals(s.getWorldData().getLevelName()))return;
             try{
                 String id=Files.readString(ROOT.resolve("launcher/arena-id.txt")).strip();
-                if(id.matches("Licho-Arena-[a-f0-9]{16}")&&!Files.isSymbolicLink(ROOT.resolve("saves").resolve(id))
+                if(folder(id)&&!Files.isSymbolicLink(ROOT.resolve("saves").resolve(id))
                     &&s.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().equals(ROOT.resolve("saves").resolve(id))){
                     if(!id.equals(folder))mode=1;
                     folder=id;
@@ -90,7 +94,7 @@ public final class Arena {
             Path saves=ROOT.resolve("saves"),key=ROOT.resolve("launcher/arena-id.txt");
             Files.createDirectories(key.getParent());
             String id=Files.isRegularFile(key)?Files.readString(key).strip():"";
-            if(id.matches("Licho-Arena-[a-f0-9]{16}") && !Files.isSymbolicLink(saves.resolve(id)) &&
+            if(folder(id) && !Files.isSymbolicLink(saves.resolve(id)) &&
                 Files.isRegularFile(saves.resolve(id).resolve("level.dat"))){
                 folder=id;
                 mc.createWorldOpenFlows().openWorld(id,()->{folder=null;mc.setScreen(new pl.licho.start.Start());});
@@ -184,16 +188,6 @@ public final class Arena {
         if(Training.kit==2)p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
         System.out.println("[Licho] Arena mode="+mode);
     }
-    private static void stat(Mob m,net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a,double v){
-        var x=m.getAttribute(a);if(x!=null)x.setBaseValue(v);
-    }
-    private static void gear(Mob m,int level,boolean ranged){
-        m.setItemSlot(EquipmentSlot.HEAD,new ItemStack(level==2?Items.DIAMOND_HELMET:Items.GOLDEN_HELMET));
-        if(level>0)m.setItemSlot(EquipmentSlot.CHEST,new ItemStack(level==2?Items.DIAMOND_CHESTPLATE:Items.CHAINMAIL_CHESTPLATE));
-        m.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(ranged?Items.BOW:level==2?Items.IRON_SWORD:level==1?Items.STONE_SWORD:Items.WOODEN_SWORD));
-        if(level==2&&!ranged)m.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
-        for(var slot:EquipmentSlot.values())m.setDropChance(slot,0);
-    }
     private static void spawn(ServerLevel w,ServerPlayer p){
         wave++;
         int level=Training.level;
@@ -208,42 +202,26 @@ public final class Arena {
         p.setHealth(Math.min(20,p.getHealth()+4));
     }
     private static void add(ServerLevel w,ServerPlayer p,int i,int count,int level,boolean ranged){
-        Mob m=ranged?EntityType.SKELETON.create(w,EntitySpawnReason.EVENT):EntityType.HUSK.create(w,EntitySpawnReason.EVENT);
-        if(m==null)return;
-        double x=(i-(count-1)/2.0)*(count>4?3.4:5);
-        m.snapTo(.5+x,Y+1,mode==1?-2.5:mode==2?-.5:-4.5,0,0);
-        if(!ranged)stat(m,net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,(mode==2?.31:.265)+(level-1)*.025);
-        if(!ranged)stat(m,net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,level==0?1.5:level==1?3:4);
-        if(mode==1)stat(m,net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,1);
-        m.setPersistenceRequired();m.addTag(TAG);
-        gear(m,mode==1?0:level,ranged);
-        m.setNoAi(mode==1);
-        m.setCustomName(Component.literal(mode==1?t("Cel ","Target ")+(i+1):ranged?t("Łucznik","Archer"):t("Strażnik","Guard")));
-        m.setCustomNameVisible(true);
-        if(mode!=1)m.setTarget(p);
-        if(w.addFreshEntity(m))team.add(m);
+        // od czwartej fali jeden przeciwnik jest o poziom lepszy
+        int l=mode==3&&wave>3&&i==0?Math.min(2,level+1):level;
+        var b=new Bot(w,p,mode==1?Bot.CEL:ranged?Bot.LUCZNIK:Bot.NOWICJUSZ+l,l,Training.kit);
+        double x=(i-(count-1)/2.0)*(count>4?3.4:mode==1?5:4),z=mode==1?-2.5:p.getZ()>0?-7.5:8.5;
+        b.snapTo(.5+x,Y+1,z,z<0?0:180,0);b.setYHeadRot(b.getYRot());b.setYBodyRot(b.getYRot());
+        b.addTag(TAG);
+        if(w.addFreshEntity(b))team.add(b);
     }
-    /** Przeciwnik krąży, doskakuje i odchodzi po trafieniu, a na trudnym podnosi tarczę. */
-    private static void move(ServerPlayer p,Mob m,int i){
-        if(mode==1){
-            if(Training.level==0)return;
-            double a=(tick+i*37)*(Training.level==1?.055:.11),x=(i-1)*5+.5+Math.sin(a)*(Training.level==1?1.3:1.9)*(Training.level==2&&Math.sin(a*.37)>0?-1:1);
-            double y=Y+1+(Training.level==2?Math.max(0,Math.sin(a*1.7))*.9:0);
-            m.setPos(x,y,-2.5);return;
-        }
-        if(!(m instanceof net.minecraft.world.entity.monster.zombie.Husk)||!m.onGround())return;
-        double dx=p.getX()-m.getX(),dz=p.getZ()-m.getZ(),d=Math.sqrt(dx*dx+dz*dz);
-        if(d<.4||d>7)return;
-        int beat=tick+i*23,side=(beat/(Training.level==2?17:29)+m.getId())%2==0?1:-1;
-        double k=Training.level==0?.012:Training.level==1?.045:.07,f=0;
-        if(Training.level>0&&m.hurtTime>0)f=-.05;
-        else if(Training.level==2&&d>2.6&&d<4.4&&beat%34==0){m.getJumpControl().jump();f=.16;}
-        m.setDeltaMovement(m.getDeltaMovement().add((dx*f-dz*k*side)/d,0,(dz*f+dx*k*side)/d));
-        if(Training.level==2){
-            boolean up=beat%110<34&&d<5&&m.hurtTime==0;
-            if(up&&!m.isUsingItem())m.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
-            else if(!up&&m.isUsingItem())m.stopUsingItem();
-        }
+    /** Gracz trafił bota: ręką liczy się do celności, strzałą tylko do serii. */
+    static void hit(boolean melee){combo++;best=Math.max(best,combo);if(melee){hits++;swings=Math.max(swings,hits);}}
+    /** Cele jeżdżą po torze: wolno na normalnym, szybciej i z podskokami na trudnym. */
+    private static void target(Bot b,int i){
+        if(Training.level==0)return;
+        double a=(tick+i*37)*(Training.level==1?.055:.11),x=(i-1)*5+.5+Math.sin(a)*(Training.level==1?1.3:1.9)*(Training.level==2&&Math.sin(a*.37)>0?-1:1);
+        b.setPos(x,Y+1+(Training.level==2?Math.max(0,Math.sin(a*1.7))*.9:0),-2.5);
+    }
+    /** W zwarciu naraz: jeden na łatwym, dwóch na normalnym, trzech na trudnym. Zawsze ci najbliżej. */
+    private static void turns(ServerPlayer p){
+        var l=new ArrayList<>(team);l.sort(Comparator.comparingDouble(b->b.distanceToSqr(p)-(b.tura?4:0)));
+        int n=0;for(var b:l)b.tura=b.kto==Bot.LUCZNIK||n++<=Training.level;
     }
     private static void result(ServerPlayer p,double v){
         boolean rec=Training.save(mode,v,best,swings==0?0:Math.min(100,hits*100/swings));
@@ -268,16 +246,13 @@ public final class Arena {
         tick++;
         if(pause>0){if(--pause==0)restart(w,p);return;}
         if(p.swinging&&p.swingTime==0)swings++;
-        if(p.hurtTime>0&&p.hurtTime==p.hurtDuration)combo=0;
+        if(p.hurtTime>0&&p.hurtTime>=p.hurtDuration-1)combo=0;
         for(int i=team.size()-1;i>=0;i--){
             var mob=team.get(i);
-            if(mob.hurtTime>0&&mob.hurtTime==mob.hurtDuration&&mob.getLastHurtByMob()==p){
-                combo++;best=Math.max(best,combo);
-                var src=mob.getLastDamageSource();if(src!=null&&src.getDirectEntity()==p){hits++;swings=Math.max(swings,hits);}
-            }
             if(!mob.isAlive()){if(mob.isDeadOrDying())points++;team.remove(i);}
-            else move(p,mob,i);
+            else if(mode==1)target(mob,i);
         }
+        if(mode!=1&&tick%8==0)turns(p);
         if(mode==4&&limit>0){
             if(tick>=limit){result(p,points);clear(w);pause=100;return;}
             if(team.size()<Training.foes&&tick%12==0)add(w,p,(int)(tick/12%Training.foes),Training.foes,Training.level,false);

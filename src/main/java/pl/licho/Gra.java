@@ -45,12 +45,15 @@ public final class Gra {
     /** Wiersz nakładki: pierwszy to biały błysk, potem kolor, który gaśnie. */
     public static int wierszBolu(float bol) { return bol <= 0 ? 3 : Math.max(0, Math.min(7, (int) ((10 - bol) * .8f))); }
 
+    /** Gracz albo bot treningowy na arenie. */
+    public static boolean gracz(Entity e) { return e instanceof Player || pl.licho.arena.Arena.bot(e); }
+
     /** Czy istota jest za daleko, żeby ją rysować. */
     public static boolean zaDaleko(Entity e, double x, double y, double z) {
         Minecraft mc = Minecraft.getInstance();
         if (e == mc.player || e.isPassengerOfSameVehicle(mc.player) || e == mc.crosshairPickEntity || e instanceof EnderDragon || e instanceof WitherBoss) return false;
         if (pl.licho.ust.Tune.pomin(e, x, y, z)) return true;
-        double d = e instanceof Player ? Moduly.IST_GRACZE.v : e instanceof ItemEntity || e instanceof ExperienceOrb ? Moduly.IST_PRZEDM.v : e instanceof HangingEntity || e instanceof ArmorStand || e instanceof Display ? Moduly.IST_OZDOBY.v : e instanceof LivingEntity ? Moduly.IST_MOBY.v : Math.max(Moduly.IST_MOBY.v, 64);
+        double d = gracz(e) ? Moduly.IST_GRACZE.v : e instanceof ItemEntity || e instanceof ExperienceOrb ? Moduly.IST_PRZEDM.v : e instanceof HangingEntity || e instanceof ArmorStand || e instanceof Display ? Moduly.IST_OZDOBY.v : e instanceof LivingEntity ? Moduly.IST_MOBY.v : Math.max(Moduly.IST_MOBY.v, 64);
         if (pl.licho.ust.Gotowe.pvp && e instanceof LivingEntity && !(e instanceof Player)
                 && (e.isCurrentlyGlowing() || e.hasCustomName() || e.isVehicle() || e.isPassenger())) return false;
         return e.distanceToSqr(x, y, z) > d * d;
