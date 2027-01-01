@@ -15,13 +15,10 @@ If a scanner reports a detection, stop before running the affected file. Note th
 
 ## Launcher reports
 
-The following observations were recorded on 1 January 2027. The links show the current reports for the original files. The launcher is separate from the client source in this repository. No vendor has confirmed a cause.
+On 1 January 2027, Microsoft Security Intelligence showed **No malware detected** for both the cloud and client scans of the Windows `Licho.exe` from release 0.9.9. The analyst's final determination was still pending at the time of this check. These results apply only to the executable below.
 
-| File | 0.9.8 | 0.9.9 |
-| --- | ---: | ---: |
-| Licho.exe | [5/70](https://www.virustotal.com/gui/file/e5563749d09bcd86cb65b15b1396e1afb0586faff2a28c944cb6f4c753443b41/detection) | [5/70](https://www.virustotal.com/gui/file/e8600c0c0db8cbc33a8c310f3dcdb281eb99345764de3501cf369a6ac0440a71/detection) |
-| Windows ZIP | [1/60](https://www.virustotal.com/gui/file/5095d357182cf15c930e6f17c1b816067ee8c307a7b8727091e1d4d9b84829e2/detection) | [1/55](https://www.virustotal.com/gui/file/e7ddf113eb495d97b34590efd8619ceef756d5bdbee44c64355f925e81724320/detection) |
-| Linux ZIP | [1/58](https://www.virustotal.com/gui/file/40e4af0e83f29fb2bc902f5f95fc3d91df53ed3a7bf836ef5d347b2235523dc3/detection) | [1/56](https://www.virustotal.com/gui/file/0adeeaed108405e93b0bf3896c94897857d5df314952da67e2035fe9dc5856c5/detection) |
-| macOS ZIP | [1/55](https://www.virustotal.com/gui/file/8f62845f34f9e70ddcaa549243456922f789fa97600ca8914cccd74d6b9d10b3/detection) | [1/54](https://www.virustotal.com/gui/file/afa531d40a35e5db3d77cc6b7c9e4be5415959eab23471253aceb2bc71b07a64/detection) |
+```text
+SHA-256  e8600c0c0db8cbc33a8c310f3dcdb281eb99345764de3501cf369a6ac0440a71  Licho.exe
+```
 
-Microsoft on VirusTotal flagged both Windows launchers as Trojan:Win32/Wacatac.B!ml. A local Microsoft Defender scan with definitions 1.469.53.0 reported no threats in these eight files or either client JAR. The discrepancy remains unresolved. Keep protection enabled.
+Earlier scans flagged the Windows executables and ZIP packages for 0.9.8 and 0.9.9. A local Defender scan found no threats. The cause of the differing results hasn't been confirmed. Check the [release hashes](https://www.lichoclient.pl/SHA256SUMS.txt) to identify the exact files. If your security software blocks a file, keep protection enabled and report the detection.

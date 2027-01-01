@@ -4,9 +4,11 @@ Minecraft Java 1.21.11 · **0.9.9** · [Website](https://www.lichoclient.pl/en) 
 
 This repository contains the **in-game client**, resources, build scripts and regression tests. The desktop launcher is developed separately. Building this project produces the client JAR. The downloadable packages also contain the launcher and third-party components.
 
-## Launcher availability
+## Downloads
 
-Launcher downloads for 0.9.8 and 0.9.9 are paused while we investigate security alerts. Do not run these packages. See [specific files and reports](SECURITY.md#launcher-reports). The shield and dropped-item changes on this branch are newer than both packages.
+For a first installation, download the [full 0.9.9 package for your system](https://www.lichoclient.pl/en#systemy). On Windows, keep `Licho.exe`, the WebView2 libraries and the `pakiet` folder together. [Check the release hashes](https://www.lichoclient.pl/SHA256SUMS.txt) and review the [scan results](SECURITY.md#launcher-reports) before installing.
+
+The shield and dropped-item changes on this branch are newer than the 0.9.9 packages.
 
 See [Security and data](SECURITY.md) for what to review. Never post account files, login codes or tokens in public issues.
 
@@ -20,7 +22,7 @@ Use JDK 21. Run `./gradlew build` on macOS or Linux, or `.\gradlew.bat build` on
 
 ## Po polsku
 
-To kod części Licho działającej w grze. Launcher jest rozwijany osobno. [Pobierz paczkę](https://www.lichoclient.pl/#systemy) i porównaj SHA-256 z sumą dla tej samej wersji i systemu. Jeśli antywirus zgłasza zagrożenie, przerwij instalację i pozostaw ochronę włączoną.
+To kod części Licho działającej w grze. Launcher rozwijamy osobno. Do pierwszej instalacji [pobierz pełną paczkę](https://www.lichoclient.pl/#systemy). W Windows trzymaj `Licho.exe`, biblioteki WebView2 i folder `pakiet` w jednym katalogu. Sprawdź [sumy SHA-256](https://www.lichoclient.pl/SHA256SUMS.txt) i [wyniki skanów](SECURITY.md#launcher-reports). Jeśli antywirus zgłasza zagrożenie, przerwij instalację i pozostaw ochronę włączoną.
 
 Licho is an unofficial project. Mojang and Microsoft do not sponsor or endorse it.
 
